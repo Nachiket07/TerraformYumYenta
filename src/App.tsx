@@ -1,20 +1,12 @@
 // import Message from './Message'
-import ListGroup from "./components/ListGroup";
+import './custom.scss'
+import NavBar from "./components/NavBar/NavBar";
 
 function App() {
-  let items = ["Pune", "New york", "London", "Hyderabad", "Mumbai"];
-
-  const handleSelectItem = (item: string) => {
-    console.log(item);
-  };
 
   return (
     <div>
-      <ListGroup
-        items={items}
-        heading="Cities"
-        onSelectItem={handleSelectItem}
-      />
+      <NavBar />
     </div>
   );
 }
