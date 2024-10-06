@@ -1,13 +1,24 @@
 // import Message from './Message'
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
 import './custom.scss'
-import NavBar from "./components/NavBar/NavBar";
+import { NavBar } from "./components/NavBar/NavBar";
+import { Signin } from "./pages/signin"
+import { Instructions } from "./pages/instructions"
+import { Home } from "./pages/home"
+import { About } from "./pages/about"
 
 function App() {
 
   return (
-    <div>
+    <Router>
       <NavBar />
-    </div>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/signin" element={<Signin />} />
+        <Route path="/instructions" element={<Instructions />} />
+        <Route path="/about" element={<About />} />
+      </Routes>
+    </Router>
   );
 }
 
