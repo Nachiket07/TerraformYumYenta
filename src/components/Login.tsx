@@ -10,8 +10,8 @@ function Login({ gotosingup }: Props) {
       <div className="container">
         <div className="row">
           <div className="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div className="card border-0 shadow rounded-3 my-5">
-              <div className="card-body p-2 p-sm-5 c3">
+            <div className="card border-0 shadow rounded-3 my-5 bg-light">
+              <div className="card-body p-2 p-sm-5">
                 <h5 className="card-title text-center mb-5 fw-bold fs-3">
                   Sign In
                 </h5>

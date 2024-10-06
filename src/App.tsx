@@ -9,17 +9,17 @@ import { About } from "./pages/about"
 
 function App() {
 
-  return (
-    <Router>
-      <NavBar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/signin" element={<Signin />} />
-        <Route path="/instructions" element={<Instructions />} />
-        <Route path="/about" element={<About />} />
-      </Routes>
-    </Router>
-  );
+    return (
+        <Router>
+            <NavBar />
+            <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/signin" element={<Signin />} />
+                <Route path="/instructions" element={<Instructions />} />
+                <Route path="/about" element={<About />} />
+            </Routes>
+        </Router>
+    );
 }
 
 export default App;
