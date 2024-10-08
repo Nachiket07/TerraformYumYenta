@@ -1,24 +1,31 @@
 import React from 'react'
 import { Nav, Navbar, NavbarBrand } from 'react-bootstrap'
 import { useLocation } from 'react-router-dom';
+import Container from 'react-bootstrap/Container';
 
 export const NavBar = () => {
-    const location = useLocation()
+    const location = useLocation();
+    const isSignInPage = location.pathname === "/signin";
 
     return (
-        <Navbar bg='dark' variant='dark' className="navbar-fixed-top justify-content-between">
-            <NavbarBrand href="/" className="text-light mx-4 font-weight-bolder">YumYenta</NavbarBrand>
-            <Nav className="d-flex justify-content-between">
-                <Nav.Link className="mx-5" href="/">Home</Nav.Link>
-                <Nav.Link className="mx-5" href="/instructions">How it Works</Nav.Link>
-                <Nav.Link className="mx-5" href="/about">About the Team</Nav.Link>
-            </Nav>
-            {location.pathname !== "/signin" &&
-                <a href="/signin" className='btn btn-outline-secondary text-light mx-4'>Sign In / Sign Up</a>
-            }
-            {location.pathname == "/signin" &&
-                <a href="/signin" className='btn btn-outline-secondary text-light mx-4 disabled invisible'>Sign In / Sign Up</a>
-            }
+        <Navbar bg='dark' expand="lg" variant='dark' className="navbar-fixed-top">
+            <Container fluid className="mx-2">
+                <NavbarBrand href="/" className="text-light font-weight-bolder fs-4">YumYenta</NavbarBrand>
+                <Navbar.Toggle aria-controls="basic-navbar-nav" />
+                <Navbar.Collapse id="basic-navbar-nav">
+                    <Nav className="me-auto">
+                        <Nav.Link className="mx-3" href="/">Home</Nav.Link>
+                        <Nav.Link className="mx-3" href="/instructions">How it Works</Nav.Link>
+                        <Nav.Link className="mx-3" href="/about">About the Team</Nav.Link>
+                    </Nav>
+                    <a
+                        href="/signin"
+                        className={`btn btn-outline-secondary text-light m-2 ${isSignInPage ? 'disabled invisible' : ''}`}
+                    >
+                        Sign In / Sign Up
+                    </a>
+                </Navbar.Collapse>
+            </Container>
         </Navbar>
     )
 }
