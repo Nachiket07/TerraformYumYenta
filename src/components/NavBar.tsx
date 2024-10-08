@@ -18,12 +18,13 @@ export const NavBar = () => {
                         <Nav.Link className="mx-3" href="/instructions">How it Works</Nav.Link>
                         <Nav.Link className="mx-3" href="/about">About the Team</Nav.Link>
                     </Nav>
-                    <a
-                        href="/signin"
-                        className={`btn btn-outline-secondary text-light m-2 ${isSignInPage ? 'disabled invisible' : ''}`}
-                    >
-                        Sign In / Sign Up
-                    </a>
+                    {!isSignInPage && (  // Conditionally render the button only if NOT on sign-in page
+                        <div className="ms-auto">
+                            <a href="/signin" className="btn btn-outline-secondary text-light m-2">
+                                Sign In / Sign Up
+                            </a>
+                        </div>
+                    )}
                 </Navbar.Collapse>
             </Container>
         </Navbar>
