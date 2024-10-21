@@ -1,63 +1,84 @@
-// import { Fragment } from "react/jsx-runtime";
+import { Fragment, useState } from "react";
 
 interface Props {
+  onSignup: (username: string, email: string, password: string) => Promise<void>;
   gotologin: () => void;
 }
 
-function Signup({ gotologin }: Props) {
+function Signup({ onSignup, gotologin }: Props) {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
+    onSignup(username, email, password);
+  };
+
   return (
     <>
       <div className="container">
         <div className="row">
           <div className="col-sm-9 col-md-7 col-lg-5 mx-auto">
             <div className="card flex-row my-5 border-0 shadow rounded-3 overflow-hidden">
-              <div className="card-img-left d-none d-md-flex"></div>
               <div className="card-body p-4 p-sm-5">
                 <h5 className="card-title text-center mb-5 fw-bold fs-3">
                   Register
                 </h5>
-                <form>
+                <form onSubmit={handleSubmit}>
                   <div className="form-floating mb-3">
                     <input
                       type="text"
                       className="form-control"
-                      id="floatingInputUsername"
-                      placeholder="myusername"
+                      placeholder="Username"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
                       required
-                      autoFocus
                     />
-                    <label htmlFor="floatingInputUsername">Username</label>
+                    <label>Username</label>
                   </div>
 
                   <div className="form-floating mb-3">
                     <input
                       type="email"
                       className="form-control"
-                      id="floatingInputEmail"
                       placeholder="name@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
                     />
-                    <label htmlFor="floatingInputEmail">Email address</label>
+                    <label>Email address</label>
                   </div>
+
                   <div className="form-floating mb-3">
                     <input
                       type="password"
                       className="form-control"
-                      id="floatingPassword"
                       placeholder="Password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
                     />
-                    <label htmlFor="floatingPassword">Password</label>
+                    <label>Password</label>
                   </div>
+
                   <div className="form-floating mb-3">
                     <input
                       type="password"
                       className="form-control"
-                      id="floatingPasswordConfirm"
                       placeholder="Confirm Password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      required
                     />
-                    <label htmlFor="floatingPasswordConfirm">
-                      Confirm Password
-                    </label>
+                    <label>Confirm Password</label>
                   </div>
+
                   <div className="d-grid mb-2">
                     <button
                       className="btn btn-lg btn-primary btn-login fw-bold text-uppercase"
@@ -66,6 +87,7 @@ function Signup({ gotologin }: Props) {
                       Register
                     </button>
                   </div>
+
                   <a
                     className="d-block text-center mt-2 small"
                     href="#"

@@ -1,7 +1,8 @@
 import os
 import psycopg2
+from flask_cors import CORS
 from dotenv import load_dotenv
-from flask import Flask, request
+from flask import Flask, request, jsonify
 
 CREATE_DIETARY_PREF_TYPE = (
     "CREATE TYPE dietary_prefs AS ENUM ('vegetarian', 'vegan', 'gluten free');"
@@ -16,29 +17,83 @@ INSERT_NEW_USER = (
 )
 
 load_dotenv()
-
 app = Flask(__name__)
-url = os.getenv("DATABASE_URL")
-connection = psycopg2.connect(url)
 
-#Users API route saurabh
+# Allow CORS for frontend running on http://localhost:5173
+CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
+url = os.getenv("DATABASE_URL")
+
+#Users API route saurabh rao
 @app.route("/home")
 def home():
     return {"home": "home"}
 
-@app.post("/api/create_user")
-def create_user():
+# Route to register user #
+@app.route('/api/signup', methods=['POST'])
+def signup_user():
     data = request.get_json()
-    email = data["email"]
-    username = data["username"]
-    password = data["password"]
-    with connection:
-            with connection.cursor() as cursor:
-                 cursor.execute(CREATE_USERS_TABLE)
-                 cursor.execute(INSERT_NEW_USER,(email,username,password))
-    return{"email":email,"username":username,"password":password},201
+    username = data.get('username')
+    email = data.get('email')
+    password = data.get('password')
+    
+
+    if not username or not email or not password:
+        return jsonify({"error": "All fields are required!"}), 400
 
 
+    try:
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor()
+        cursor.execute(CREATE_USERS_TABLE)
+        cursor.execute(
+            "INSERT INTO users (username, email, password) VALUES (%s, %s, %s)",
+            (username, email, password)  # Store plain text password
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return jsonify({"message": "User signed up successfully!"}), 201
+    except psycopg2.Error as e:
+        return jsonify({"error": str(e)}), 500
+    
+# Route to handle user login
+@app.route('/api/login', methods=['POST'])
+def login_user():
+    data = request.get_json()
+    email = data.get('email')
+    password = data.get('password')
 
-if __name__ == "__main__":
-    app.run(debug=True)
+    if not email or not password:
+        return jsonify({"error": "Email and password are required!"}), 400
+
+    try:
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM users WHERE email = %s",
+            (email,)
+        )
+        
+        user = cursor.fetchone()
+        cursor.close()
+        conn.close()
+
+        if user is None:
+            return jsonify({"error": "Invalid email or password!"}), 401
+
+        stored_password = user[3]  
+        if not stored_password or len(stored_password) == 0:
+            return jsonify({"error": "No password set for this user!"}), 401
+        
+        if password == stored_password:  
+            return jsonify({"message": "Login successful!"}), 200
+        else:
+            return jsonify({"error": "Invalid email or password!"}), 200
+
+    except psycopg2.Error as e:
+        return jsonify({"error": str(e)}), 500
+
+if __name__ == '__main__':
+    # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed
+    app.run(debug=True, host='0.0.0.0', port=5000)
+

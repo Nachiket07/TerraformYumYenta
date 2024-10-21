@@ -1,29 +1,71 @@
-// import Message from './Message'
+import { useState } from "react";
+import { useNavigate } from "react-router-dom"; // Import useNavigate
 import Login from "../components/Login";
 import Signup from "../components/Signup";
-import { useState } from "react";
 
 export function Signin() {
-    const [login, goToLogin] = useState(true);
-    const [signup, goToSingup] = useState(false);
-    return (
-        <>
-            {login && (
-                <Login
-                    gotosingup={() => {
-                        goToSingup(true);
-                        goToLogin(false);
-                    }}
-                ></Login>
-            )}
-            {signup && (
-                <Signup
-                    gotologin={() => {
-                        goToLogin(true);
-                        goToSingup(false);
-                    }}
-                ></Signup>
-            )}
-        </>
-    );
+  const [login, setLogin] = useState(true); // Track which form to display
+  const navigate = useNavigate(); // Initialize navigate
+
+  const handleLogin = async (email: string, password: string) => {
+    try {
+      const response = await fetch("http://localhost:5000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(`Login failed: ${error.message}`);
+      } else {
+        alert("Login successful!");
+        navigate("/"); // Redirect to homepage after successful login
+      }
+    } catch (error) {
+      console.error("Error during login:", error);
+      alert("An error occurred. Please try again.");
+    }
+  };
+
+  const handleSignup = async (
+    username: string,
+    email: string,
+    password: string
+  ) => {
+    try {
+      const response = await fetch("http://localhost:5000/api/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username, email, password }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        alert(`Signup failed: ${error.message}`);
+      } else {
+        alert("Registration successful!");
+        setLogin(true); // Switch to login after signup
+      }
+    } catch (error) {
+      console.error("Error during signup:", error);
+      alert("An error occurred. Please try again.");
+    }
+  };
+
+  return (
+    <>
+      {login ? (
+        <Login onLogin={handleLogin} gotosingup={() => setLogin(false)} />
+      ) : (
+        <Signup onSignup={handleSignup} gotologin={() => setLogin(true)} />
+      )}
+    </>
+  );
 }
+
+export default Signin;

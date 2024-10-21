@@ -1,5 +1,5 @@
-import React from 'react'
-import { Nav, Navbar, NavbarBrand } from 'react-bootstrap'
+import React from 'react';
+import { Nav, Navbar, NavbarBrand } from 'react-bootstrap';
 import { useLocation } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
 
@@ -28,5 +28,4 @@ export const NavBar = () => {
                 </Navbar.Collapse>
             </Container>
         </Navbar>
-    )
-}
+    );

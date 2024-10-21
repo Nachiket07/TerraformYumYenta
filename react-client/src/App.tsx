@@ -6,6 +6,7 @@ import { Signin } from "./pages/signin"
 import { Instructions } from "./pages/instructions"
 import { Home } from "./pages/home"
 import { About } from "./pages/about"
+import "bootstrap/dist/css/bootstrap.min.css";
 
 function App() {
 
