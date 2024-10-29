@@ -8,9 +8,18 @@ export const NavBar = () => {
     const isSignInPage = location.pathname === "/signin";
 
     return (
-        <Navbar bg='dark' expand="lg" variant='dark' className="navbar-fixed-top">
+        <Navbar bg='dark' expand="lg" variant='dark' className="sticky-top">
             <Container fluid className="mx-2">
-                <NavbarBrand href="/" className="text-light font-weight-bolder fs-4">YumYenta</NavbarBrand>
+                <NavbarBrand href="/" className="text-light font-weight-bolder fs-4">
+                    <img
+                        alt=""
+                        src="src/assets/logos/YumYenta-forkandknife-light.svg"
+                        width="35"
+                        height="35"
+                        className="d-inline-block align-top"
+                    />{' '}
+                    YumYenta
+                </NavbarBrand>
                 <Navbar.Toggle aria-controls="basic-navbar-nav" />
                 <Navbar.Collapse id="basic-navbar-nav">
                     <Nav className="me-auto">
