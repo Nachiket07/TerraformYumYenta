@@ -6,7 +6,7 @@ import { Signin } from "./pages/signin"
 import { Instructions } from "./pages/instructions"
 import { Home } from "./pages/home"
 import { About } from "./pages/about"
-
+import { RecipeSuggestion } from "./pages/recipesuggestions";
 function App() {
 
     return (
@@ -17,6 +17,7 @@ function App() {
                 <Route path="/signin" element={<Signin />} />
                 <Route path="/instructions" element={<Instructions />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/recipesuggestions" element = {<RecipeSuggestion/>}/>
             </Routes>
         </Router>
     );

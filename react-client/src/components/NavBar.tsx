@@ -26,6 +26,7 @@ export const NavBar = () => {
                         <Nav.Link className="mx-3" href="/">Home</Nav.Link>
                         <Nav.Link className="mx-3" href="/instructions">How it Works</Nav.Link>
                         <Nav.Link className="mx-3" href="/about">About the Team</Nav.Link>
+                        <Nav.Link className = 'mx-3' href = '/recipesuggestions'>Recipe Suggestion</Nav.Link>
                     </Nav>
                     {!isSignInPage && (  // Conditionally render the button only if NOT on sign-in page
                         <div className="ms-auto">
