@@ -3,6 +3,7 @@ import psycopg2
 from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify
+from SubmitRecipe import submit_recipe
 
 CREATE_DIETARY_PREF_TYPE = (
     "CREATE TYPE dietary_prefs AS ENUM ('vegetarian', 'vegan', 'gluten free');"
@@ -18,6 +19,8 @@ INSERT_NEW_USER = (
 
 load_dotenv()
 app = Flask(__name__)
+
+app.register_blueprint(submit_recipe)
 
 # Allow CORS for frontend running on http://localhost:5173
 CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})

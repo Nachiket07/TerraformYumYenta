@@ -1,0 +1,134 @@
+import os
+from flask import Blueprint, Flask, request, jsonify
+import psycopg2
+import psycopg2.extras
+
+submit_recipe = Blueprint('submit_recipe', __name__)
+
+url = os.getenv("DATABASE_URL")
+
+# Endpoint to fetch ingredients with autocomplete
+@submit_recipe.route('/api/getingredients', methods=['GET'])
+def get_ingredients():
+    query = request.args.get('query', '')
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    cursor.execute("SELECT ingredient_id, name FROM ingredients WHERE name ILIKE %s", (f'%{query}%',))
+    ingredients = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
+    cursor.close()
+    conn.close()
+    return jsonify(ingredients)
+
+# Endpoint to fetch units with autocomplete
+@submit_recipe.route('/api/getunits', methods=['GET'])
+def get_units():
+    query = request.args.get('query', '')
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    cursor.execute("SELECT unit_id, unit FROM ingredient_unit WHERE unit ILIKE %s", (f'%{query}%',))
+    units = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
+    cursor.close()
+    conn.close()
+    return jsonify(units)
+
+# Endpoint to fetch dietary preferences
+@submit_recipe.route('/api/getpreferences', methods=['GET'])
+def get_preferences():
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    cursor.execute("SELECT dietary_pref_id, preference FROM dietary_preferences")
+    preferences = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
+    cursor.close()
+    conn.close()
+    return jsonify(preferences)
+
+# Endpoint to submit a new recipe
+@submit_recipe.route('/api/submitrecipe', methods=['POST'])
+def submit_new_recipe():
+    data = request.json
+    title = data.get('title')
+    image = data.get('image')
+    estimated_time = data.get('estimated_time')
+    description = data.get('description')
+    instructions = data.get('instructions')
+    servings = data.get('servings')
+    ingredients_data = data.get('ingredients', [])
+    dietary_info = data.get('dietary_info', [])
+
+    if not title or not ingredients_data or not dietary_info:
+        return jsonify({'error': 'Missing required fields'}), 400
+
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+
+    try:
+        # Insert new ingredients if needed
+        ingredient_ids = []
+        for ingredient in ingredients_data:
+            ingredient_name = ingredient['name']
+            unit_id = ingredient['unit_id']
+            quantity = ingredient['quantity']
+
+            # Check if ingredient exists
+            cursor.execute("SELECT ingredient_id FROM ingredients WHERE name = %s", (ingredient_name,))
+            ingredient_result = cursor.fetchone()
+            if ingredient_result:
+                ingredient_id = ingredient_result[0]
+            else:
+                # Add new ingredient if it does not exist
+                cursor.execute("INSERT INTO ingredients (name) VALUES (%s) RETURNING ingredient_id", (ingredient_name,))
+                ingredient_id = cursor.fetchone()[0]
+                conn.commit()
+            
+
+            ingredient_ids.append((ingredient_id, unit_id, quantity))
+
+        # Insert new dietary preferences if needed
+        dietary_pref_ids = []
+        for preference in dietary_info:
+            pref_name = preference['name']
+
+            # Check if dietary preference exists
+            cursor.execute("SELECT dietary_pref_id FROM dietary_preferences WHERE preference = %s", (pref_name,))
+            pref_result = cursor.fetchone()
+            if pref_result:
+                dietary_pref_id = pref_result[0]
+            else:
+                # Add new dietary preference if it does not exist
+                cursor.execute("INSERT INTO dietary_preferences (preference) VALUES (%s) RETURNING dietary_pref_id", (pref_name,))
+                dietary_pref_id = cursor.fetchone()[0]
+                conn.commit()
+
+            dietary_pref_ids.append(dietary_pref_id)
+
+        # Insert the recipe with all related data
+        cursor.execute("""
+            INSERT INTO recipes (title, image, estimated_time, description, instructions, servings, ingredients, dietary_info)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING id
+        """, (
+            title,
+            image,
+            estimated_time,
+            description,
+            instructions,
+            servings,
+            ingredient_ids,
+            dietary_pref_ids
+        ))
+        recipe_id = cursor.fetchone()[0]
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+        return jsonify({'message': 'Recipe submitted successfully', 'recipe_id': recipe_id}), 201
+
+    except Exception as e:
+        conn.rollback()
+        cursor.close()
+        conn.close()
+        return jsonify({'error': str(e)}), 500
+
+# Run the Flask app
+if __name__ == '__main__':
+    submit_recipe.run(debug=True)
