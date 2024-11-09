@@ -252,8 +252,13 @@ export const CreateNewRecipe: React.FC = () => {
                 />
             </Form.Group>
             <h3>Ingredients</h3>
+            <Row className="mb-1 text-left">
+                <Col>Ingredients</Col>
+                <Col>Quantity</Col>
+                <Col>Quantity Unit</Col>
+            </Row>
             {ingredients.map((ingredient, index) => (
-                <Row key={index}>
+                <Row key={index} className="mb-1">
                     <Col>
                         <CreatableAsyncSelect
                             cacheOptions
@@ -261,7 +266,8 @@ export const CreateNewRecipe: React.FC = () => {
                             defaultOptions
                             value={ingredient.name} // Display name as { label, value }
                             onChange={(selected) => handleIngredientNameChange(index, selected)}
-                            placeholder="Select or add an ingredient"
+                            placeholder="Add ingredient"
+                            className="text-nowrap"
                         />
                     </Col>
                     <Col>
@@ -279,10 +285,11 @@ export const CreateNewRecipe: React.FC = () => {
                             defaultOptions
                             value={ingredient.unit} // Display unit as { label, value }
                             onChange={(selected) => handleUnitChange(index, selected)}
-                            placeholder="Select or add a unit"
+                            placeholder="Add unit"
+                            className="text-nowrap"
                         />
                     </Col>
-                    <Col xs="auto">
+                    <Col xs="auto" className="d-flex align-items-center mb-1">
                         <span
                             className="text-danger"
                             onClick={() => handleRemoveIngredient(index)}
@@ -294,7 +301,7 @@ export const CreateNewRecipe: React.FC = () => {
                     </Col>
                 </Row>
             ))}
-            <div className="d-flex justify-content-center mt-3">
+            <div className="d-flex justify-content-center mt-3 btn-lg">
                 <span
                     className="text-success"
                     onClick={handleAddIngredient}

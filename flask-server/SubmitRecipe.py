@@ -52,7 +52,7 @@ def submit_new_recipe():
     description = data.get('description')
     instructions = data.get('instructions')
     servings = data.get('servings')
-    ingredients_data = data.get('ingredients', [])
+    ingredients_data = data.get('ingredients_data', [])
     dietary_info = data.get('dietary_info', [])
 
     if not title or not ingredients_data or not dietary_info:
