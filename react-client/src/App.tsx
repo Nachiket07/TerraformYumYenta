@@ -7,7 +7,8 @@ import { Instructions } from "./pages/instructions"
 import { Home } from "./pages/home"
 import { About } from "./pages/about"
 import { CreateRecipe } from "./pages/CreateRecipe";
-import { RecipeSuggestion } from "./pages/recipesuggestions";
+import { RecipeSuggestion } from "./pages/recipesuggestions"; import { CreateRecipe } from "./pages/CreateRecipe";
+
 function App() {
 
     return (
