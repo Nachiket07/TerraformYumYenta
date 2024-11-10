@@ -4,6 +4,7 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify
 from SubmitRecipe import submit_recipe
+from RecipeSuggestions import *
 
 CREATE_DIETARY_PREF_TYPE = (
     "CREATE TYPE dietary_prefs AS ENUM ('vegetarian', 'vegan', 'gluten free');"
@@ -96,6 +97,18 @@ def login_user():
 
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500
+
+@app.route("/api/ingredients", methods=["GET"])
+def ingredient_suggestions():
+    query = request.args.get("query", "")
+    suggestions = get_ingredient_suggestions(query)
+    return jsonify(suggestions)  # Returns ingredient name suggestions
+
+@app.route("/api/recipes", methods=["GET"])
+def recipe_suggestions():
+    query = request.args.get("query", "")
+    suggestions = get_recipe_name_suggestions(query)
+    return jsonify(suggestions)  # Returns recipe name suggestions
 
 if __name__ == '__main__':
     # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed

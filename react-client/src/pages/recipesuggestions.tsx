@@ -13,8 +13,8 @@ const RecipeSuggestion: React.FC = () => {
   const [noSuggestions, setNoSuggestions] = useState(false);
 
   // Flags to toggle between API and local mock data for testing
-  const useApiForIngredients = false;
-  const useApiForRecipes = false;
+  const useApiForIngredients = true;
+  const useApiForRecipes = true;
 
   // Function to fetch ingredient suggestions
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
