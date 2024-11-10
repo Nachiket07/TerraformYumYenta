@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
+    "dotenv": "^16.4.5",
     "node-sass": "^9.0.0",
     "npmenv": "^0.0.1",
     "react": "^18.2.0",
