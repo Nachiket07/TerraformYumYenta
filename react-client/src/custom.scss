@@ -18,3 +18,82 @@ $border-color: #BDBBB6; // Soft neutral border color
 
 // 4. Import Bootstrap
 @import "node_modules/bootstrap/scss/bootstrap.scss";
+
+.recipe-suggestion-container {
+    text-align: center;
+    padding: 20px;
+  }
+  
+  .recipe-suggestion-title {
+    margin-bottom: 20px;
+  }
+  
+  .suggestions-section {
+    margin-top: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 1;
+  }
+  
+  .no-suggestions-text {
+    color: red;
+    margin-top: 10px;
+  }
+  
+  .suggest-button {
+    margin-top: 10px;
+    padding: 10px 20px;
+    background-color: #2F4F4F; // Matches toggle button color
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    display: block;
+    margin-left: auto;
+    margin-right: 0;
+  }
+  
+  .suggest-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+  
+  // New additions for enhanced functionality and error handling
+  
+  // Dropdown styling for suggestions
+  .suggestions-dropdown {
+    position: absolute;
+    top: 100%;
+    width: 100%;
+    max-height: 200px;
+    overflow-y: auto;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 0 0 4px 4px;
+    z-index: 10;
+  }
+  
+  // Red border and error text for "no suggestions" condition
+  .input-error-border {
+    border-color: red !important;
+    outline: 1px solid red;
+  }
+  
+  .input-error-message {
+    color: red;
+    margin-top: 10px;
+  }
+  
+  // Toggle button styles preserved, ensuring active color consistency
+  .toggle-button-active {
+    background-color: #2F4F4F;
+    color: white;
+  }
+  
+  .toggle-button-inactive {
+    background-color: #ccc;
+    color: white;
+  }
