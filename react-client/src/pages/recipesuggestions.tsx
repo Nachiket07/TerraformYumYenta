@@ -26,7 +26,7 @@ const RecipeSuggestion: React.FC = () => {
 
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForIngredients) {
-      const response = await fetch(`http://localhost:5000/api/ingredients?query=${input}`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/ingredients?query=${input}`);
       const data = await response.json();
       return data || [];
     } else {
@@ -37,7 +37,7 @@ const RecipeSuggestion: React.FC = () => {
 
   const fetchRecipeNameSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForRecipes) {
-      const response = await fetch(`http://localhost:5000/api/recipes?query=${input}`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/recipes?query=${input}`);
       const data = await response.json();
       return data || [];
     } else {
