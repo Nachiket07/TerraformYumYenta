@@ -34,7 +34,7 @@ export const CreateNewRecipe: React.FC = () => {
 
     const fetchPreferences = async () => {
         try {
-            const preferencesResponse = await fetch('http://localhost:5000/api/getpreferences');
+            const preferencesResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getpreferences`);
             const preferencesData = await preferencesResponse.json();
             setAllPreferences(preferencesData.map((pref: { id: string, name: string }) => ({
                 label: pref.name,
@@ -51,7 +51,7 @@ export const CreateNewRecipe: React.FC = () => {
 
     // Load options dynamically for ingredient names
     const loadIngredientNames = async (inputValue: string) => {
-        const response = await fetch(`http://localhost:5000/api/getingredients?query=${inputValue}`);
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getingredients?query=${inputValue}`);
         const data = await response.json();
         return data.map((ingredient: { id: string, name: string }) => ({
             label: ingredient.name,
@@ -61,7 +61,7 @@ export const CreateNewRecipe: React.FC = () => {
 
     // Load options dynamically for units
     const loadUnits = async (inputValue: string) => {
-        const response = await fetch(`http://localhost:5000/api/getunits?query=${inputValue}`);
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getunits?query=${inputValue}`);
         const data = await response.json();
         return data.map((unit: { id: string, name: string }) => ({
             label: unit.name,
@@ -169,7 +169,7 @@ export const CreateNewRecipe: React.FC = () => {
 
         try {
 
-            const response = await fetch('http://localhost:5000/api/submitrecipe', {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/submitrecipe`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(recipeData),
