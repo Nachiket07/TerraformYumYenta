@@ -168,7 +168,6 @@ export const CreateNewRecipe: React.FC = () => {
         };
 
         try {
-            alert(JSON.stringify(recipeData));
 
             const response = await fetch('http://localhost:5000/api/submitrecipe', {
                 method: 'POST',
