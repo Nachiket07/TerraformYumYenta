@@ -19,7 +19,7 @@ const RecipeSuggestion: React.FC = () => {
   // Function to fetch ingredient suggestions
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForIngredients) {
-      const response = await fetch(`http://localhost:5000/api/ingredients?query=${input}`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/ingredients?query=${input}`);
       const data = await response.json();
       return data || [];
     } else {
@@ -31,7 +31,7 @@ const RecipeSuggestion: React.FC = () => {
   // Function to fetch recipe name suggestions
   const fetchRecipeNameSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForRecipes) {
-      const response = await fetch(`http://localhost:5000/api/recipes?query=${input}`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/recipes?query=${input}`);
       const data = await response.json();
       return data || [];
     } else {
@@ -80,7 +80,7 @@ const RecipeSuggestion: React.FC = () => {
   // Send selected ingredients to the backend
   const sendIngredients = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/suggest', {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/suggest`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -102,7 +102,7 @@ const RecipeSuggestion: React.FC = () => {
   // Send selected recipe name to the backend
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
-      const response = await fetch('http://localhost:5000/api/selectedRecipe', {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/selectedRecipe`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -124,7 +124,7 @@ const RecipeSuggestion: React.FC = () => {
   return (
     <div style={{ textAlign: 'center', padding: '20px' }}>
       <h1 style={{ marginBottom: '20px' }}>Search Recipe</h1>
-      
+
       <ToggleButtons onToggle={handleToggle} activeType={searchType} />
 
       <div style={{ marginTop: '20px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto' }}>
