@@ -23,7 +23,7 @@ app = Flask(__name__)
 app.register_blueprint(submit_recipe)
 
 # Allow CORS for frontend running on http://localhost:5173
-CORS(app, resources={r"/api/*": {"origins": "http://localhost:5173"}})
+CORS(app, resources={r"/api/*": {"origins": ["http://127.0.0.1:5173","http://localhost:5173"]}})
 
 url = os.getenv("DATABASE_URL")
 

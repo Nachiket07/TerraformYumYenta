@@ -2,6 +2,7 @@ import os
 from flask import Blueprint, Flask, request, jsonify
 import psycopg2
 import psycopg2.extras
+import json
 
 submit_recipe = Blueprint('submit_recipe', __name__)
 
@@ -54,6 +55,7 @@ def submit_new_recipe():
     servings = data.get('servings')
     ingredients_data = data.get('ingredients_data', [])
     dietary_info = data.get('dietary_info', [])
+    approval_status = 'Pending'
 
     if not title or not ingredients_data or not dietary_info:
         return jsonify({'error': 'Missing required fields'}), 400
@@ -65,9 +67,9 @@ def submit_new_recipe():
         # Insert new ingredients if needed
         ingredient_ids = []
         for ingredient in ingredients_data:
-            ingredient_name = ingredient['name']
-            unit_id = ingredient['unit_id']
-            quantity = ingredient['quantity']
+            ingredient_name = ingredient[0]
+            unit_name = ingredient[1]
+            quantity = ingredient[2]
 
             # Check if ingredient exists
             cursor.execute("SELECT ingredient_id FROM ingredients WHERE name = %s", (ingredient_name,))
@@ -80,13 +82,23 @@ def submit_new_recipe():
                 ingredient_id = cursor.fetchone()[0]
                 conn.commit()
             
-
-            ingredient_ids.append((ingredient_id, unit_id, quantity))
+            # Check if unit exists
+            cursor.execute("SELECT unit_id FROM ingredient_unit WHERE unit = %s", (unit_name,))
+            unit_result = cursor.fetchone()
+            if unit_result:
+                unit_id = unit_result[0]
+            else:
+                # Add new ingredient if it does not exist
+                cursor.execute("INSERT INTO ingredient_unit (unit) VALUES (%s) RETURNING unit_id", (unit_name,))
+                unit_id = cursor.fetchone()[0]
+                conn.commit()
+            
+            ingredient_ids.append([ingredient_id, unit_id, quantity])
 
         # Insert new dietary preferences if needed
         dietary_pref_ids = []
         for preference in dietary_info:
-            pref_name = preference['name']
+            pref_name = preference
 
             # Check if dietary preference exists
             cursor.execute("SELECT dietary_pref_id FROM dietary_preferences WHERE preference = %s", (pref_name,))
@@ -103,9 +115,9 @@ def submit_new_recipe():
 
         # Insert the recipe with all related data
         cursor.execute("""
-            INSERT INTO recipes (title, image, estimated_time, description, instructions, servings, ingredients, dietary_info)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            RETURNING id
+            INSERT INTO recipes (title, image, estimated_time, description, instructions, servings, ingredients, dietary_info, approvalstatus)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            RETURNING recipe_id
         """, (
             title,
             image,
@@ -114,7 +126,8 @@ def submit_new_recipe():
             instructions,
             servings,
             ingredient_ids,
-            dietary_pref_ids
+            dietary_pref_ids,
+            approval_status
         ))
         recipe_id = cursor.fetchone()[0]
         conn.commit()

@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
 import CreatableSelect from 'react-select/creatable';
 import CreatableAsyncSelect from 'react-select/async-creatable';
+import React, { useState, useEffect } from 'react';
 import { MultiValue } from 'react-select';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
@@ -114,14 +114,14 @@ export const CreateNewRecipe: React.FC = () => {
     const onFileUpload = async () => {
         if (!recipeImage) return;
 
-        const clientId = "043b3f9fbfcb74b";
+        const clientId = "8b17c3300cb637f";
         const auth = "Client-ID " + clientId;
 
         const formData = new FormData();
         formData.append("image", recipeImage);
 
         try {
-            const response = await fetch("https://api.imgur.com/3/image/", {
+            const response = await fetch("https://api.imgur.com/3/image", {
                 method: "POST",
                 headers: {
                     Authorization: auth,
@@ -150,17 +150,26 @@ export const CreateNewRecipe: React.FC = () => {
         }
 
         const recipeData = {
-            name: recipeName,
+            title: recipeName,
             image: imageUrl,
             estimated_time: estimatedTime,
             description: description,
             instructions: instructions,
             servings: servings,
-            ingredients_data: ingredients,
-            dietary_info: recipePreferences.map((pref) => pref.value),
+            ingredients_data: ingredients.map((ingredient) => {
+                const container = []
+                container[0] = ingredient.name?.label;
+                container[1] = ingredient.unit?.label;
+                container[2] = ingredient.quantity;
+
+                return container;
+            }),
+            dietary_info: recipePreferences.map((pref) => pref.label),
         };
 
         try {
+            alert(JSON.stringify(recipeData));
+
             const response = await fetch('http://localhost:5000/api/submitrecipe', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -169,6 +178,7 @@ export const CreateNewRecipe: React.FC = () => {
 
             if (response.ok) {
                 alert('Recipe submitted successfully!');
+                window.location.reload();
             } else {
                 alert('Failed to submit recipe. Please try again.');
             }
@@ -185,6 +195,8 @@ export const CreateNewRecipe: React.FC = () => {
             <Form.Group className="mb-3" controlId="formRecipeName">
                 <Form.Label>Recipe Name</Form.Label>
                 <Form.Control
+                    className="bg-white"
+                    size="lg"
                     type="text"
                     placeholder="Enter Recipe Name"
                     value={recipeName}
@@ -200,6 +212,7 @@ export const CreateNewRecipe: React.FC = () => {
                     placeholder="Provide a description of the recipe being submitted..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
+                    className="bg-white"
                     required
                 />
             </Form.Group>
@@ -216,7 +229,7 @@ export const CreateNewRecipe: React.FC = () => {
             </Form.Group>
             <Form.Group controlId="formFile" className="mb-3">
                 <Form.Label>Picture of Recipe (optional)</Form.Label>
-                <Form.Control type="file" onChange={handleImageChange} />
+                <Form.Control type="file" onChange={handleImageChange} className="bg-white" />
             </Form.Group>
             <Row className='mb-3'>
                 <Form.Group as={Col} className="mb-3" controlId="formRecipeEstimatedTime">
@@ -226,6 +239,7 @@ export const CreateNewRecipe: React.FC = () => {
                         placeholder=""
                         value={estimatedTime}
                         onChange={(e) => setEstimatedTime(Number(e.target.value))}
+                        className="bg-white"
                         required
                     />
                 </Form.Group>
@@ -236,6 +250,7 @@ export const CreateNewRecipe: React.FC = () => {
                         placeholder=""
                         value={servings}
                         onChange={(e) => setServings(Number(e.target.value))}
+                        className="bg-white"
                         required
                     />
                 </Form.Group>
@@ -248,14 +263,20 @@ export const CreateNewRecipe: React.FC = () => {
                     placeholder="Provide step-by-step instructions..."
                     value={instructions}
                     onChange={(e) => setInstructions(e.target.value)}
+                    className="bg-white"
                     required
                 />
             </Form.Group>
             <h3>Ingredients</h3>
-            <Row className="mb-1 text-left">
-                <Col>Ingredients</Col>
+            <Row className="">
+                <Col>Ingredient</Col>
                 <Col>Quantity</Col>
                 <Col>Quantity Unit</Col>
+                <Col xs="auto" className="d-flex align-items-center mb-1 invisible">
+                    <span>
+                        <FaTrash />
+                    </span>
+                </Col>
             </Row>
             {ingredients.map((ingredient, index) => (
                 <Row key={index} className="mb-1">
@@ -276,6 +297,7 @@ export const CreateNewRecipe: React.FC = () => {
                             placeholder="Quantity"
                             value={ingredient.quantity}
                             onChange={(e) => handleIngredientQuantityChange(index, e.target.value)}
+                            className="bg-white"
                         />
                     </Col>
                     <Col>
