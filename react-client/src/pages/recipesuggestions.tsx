@@ -80,13 +80,7 @@ const RecipeSuggestion: React.FC = () => {
   // Send selected ingredients to the backend
   const sendIngredients = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/suggest', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ ingredients: selectedIngredients }),
-      });
+      const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${selectedIngredients}`,);
 
       if (!response.ok) {
         throw new Error('Failed to send ingredients');
@@ -102,8 +96,8 @@ const RecipeSuggestion: React.FC = () => {
   // Send selected recipe name to the backend
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
-      const response = await fetch('http://localhost:5000/api/selectedRecipe', {
-        method: 'POST',
+      const response = await fetch('http://localhost:5000//api/pagination/recipe', {
+        method: 'GET',
         headers: {
           'Content-Type': 'application/json',
         },
