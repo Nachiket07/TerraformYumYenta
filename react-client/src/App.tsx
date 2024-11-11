@@ -17,7 +17,7 @@ function App() {
         <Route path="/signin" element={<Signin />} />
         <Route path="/instructions" element={<Instructions />} />
         <Route path="/about" element={<About />} />
-        <Route path="/rd" element={<RecipeDetails />} />
+        <Route path="/rd/:userid" element={<RecipeDetails />} />
       </Routes>
     </Router>
   );

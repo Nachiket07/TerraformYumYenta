@@ -11,8 +11,12 @@ import Feedback from "../components/feedbackCards";
 import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
 import { Navbar, Nav, Button } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+
 
 export default function RecipeDetails() {
+
+    const { userid } = useParams();
 
     // fixed image size
     const imgstyle = {
@@ -61,7 +65,9 @@ return (
             <div>
                 <Navbar expand="lg" className="bg-light m-0 p-0">
                     <Container>
-                    <Navbar.Brand className="col-lg-10 text-break">The Recipe Title</Navbar.Brand>
+                    <Navbar.Brand className="col-lg-10 text-break">The Recipe Title
+                    <p>Current User ID: {userid}</p>
+                    </Navbar.Brand>
                         {/* Toggle button for collapse (hamburger icon) */}
                         <Navbar.Toggle aria-controls="navbarResponsive" />
 
@@ -84,7 +90,7 @@ return (
         </div>
         <div className="row border m-1 p-1 justify-content-evenly">
             <div className="col-8 border justify-content-center">
-                <img src="./images.jpg" alt="no image" className="rounded" style={imgstyle}/>
+                <img src="../assets/images/images.jpg" alt="no image" className="rounded" style={imgstyle}/>
             </div>
             <div className="col-3 border p-1">
                 <p>meal type</p>
