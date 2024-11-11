@@ -1,25 +1,26 @@
 // import Message from './Message'
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom"
-import './custom.scss'
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import "./custom.scss";
 import { NavBar } from "./components/NavBar";
-import { Signin } from "./pages/signin"
-import { Instructions } from "./pages/instructions"
-import { Home } from "./pages/home"
-import { About } from "./pages/about"
+import { Signin } from "./pages/signin";
+import { Instructions } from "./pages/instructions";
+import { Home } from "./pages/home";
+import { About } from "./pages/about";
+import RecipeDetails from "./pages/recipeDetails";
 
 function App() {
-
-    return (
-        <Router>
-            <NavBar />
-            <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/signin" element={<Signin />} />
-                <Route path="/instructions" element={<Instructions />} />
-                <Route path="/about" element={<About />} />
-            </Routes>
-        </Router>
-    );
+  return (
+    <Router>
+      <NavBar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/signin" element={<Signin />} />
+        <Route path="/instructions" element={<Instructions />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/rd" element={<RecipeDetails />} />
+      </Routes>
+    </Router>
+  );
 }
 
 export default App;
