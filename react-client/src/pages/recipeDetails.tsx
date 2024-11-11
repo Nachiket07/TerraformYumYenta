@@ -90,7 +90,7 @@ return (
         </div>
         <div className="row border m-1 p-1 justify-content-evenly">
             <div className="col-8 border justify-content-center">
-                <img src="../assets/images/images.jpg" alt="no image" className="rounded" style={imgstyle}/>
+                <img src="../src/assets/images/images.jpg" alt="no image" className="rounded" style={imgstyle}/>
             </div>
             <div className="col-3 border p-1">
                 <p>meal type</p>

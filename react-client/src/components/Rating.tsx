@@ -34,7 +34,7 @@ return (
     <div className="container p-0">
         <div className="row p-0 m-0 border-0">
             <div className="col-1 border-0 d-none d-lg-inline">
-                <img className="image-fluid rounded-circle" src='./images.jpg' alt='No image' 
+                <img className="image-fluid rounded-circle" src='../src/assets/images/images.jpg' alt='No image' 
                                 style={{
                                         width: "85px",          // Set width and height to the same value
                                         height: "85px",

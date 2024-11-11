@@ -6,7 +6,7 @@ const ProfileInfo = () => {
         <>
         <div className= 'card p-2 m-2' style={{}}>
             <h3><center>Creator</center></h3>
-            <img className='card-img-top' src='./images.jpg' alt='No image' />
+            <img className='card-img-top' src='../src/assets/images/images.jpg' alt='No image' />
             <div className='card-body'>
                 <h5 className='card-title'>{userData.username}</h5>
                 <p className='card-text m-1 p-1' style={{height:'auto'}}>{userData.profileBio}</p>

@@ -119,7 +119,7 @@ return (
         )}
         {currentCards.map(card => (
             <div key={card.id} style={styles.card}>
-                <img className='card-img-top' src='./images.jpg' alt='No image' 
+                <img className='card-img-top' src='../src/assets/images/images.jpg' alt='No image' 
                                  style={{width: "100px", // Set width and height to the same value
                                         height: "100px",
                                         borderRadius: "50%",      // This makes it circular

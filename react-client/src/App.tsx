@@ -22,21 +22,10 @@ function App() {
                 <Route path="/createrecipe" element={<CreateRecipe />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
+                <Route path="/rd/:userid" element={<RecipeDetails />} />
             </Routes>
         </Router>
     );
-  return (
-    <Router>
-      <NavBar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/signin" element={<Signin />} />
-        <Route path="/instructions" element={<Instructions />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/rd/:userid" element={<RecipeDetails />} />
-      </Routes>
-    </Router>
-  );
 }
 
 export default App;
