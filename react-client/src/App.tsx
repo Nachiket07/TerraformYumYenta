@@ -22,7 +22,7 @@ function App() {
                 <Route path="/createrecipe" element={<CreateRecipe />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
-                <Route path="/rd/:userid" element={<RecipeDetails />} />
+                <Route path="/rd" element={<RecipeDetails />} />
             </Routes>
         </Router>
     );

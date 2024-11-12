@@ -11,12 +11,12 @@ import Feedback from "../components/feedbackCards";
 import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
 import { Navbar, Nav, Button } from 'react-bootstrap';
-import { useParams } from 'react-router-dom';
 
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { lineBreak } from "html2canvas/dist/types/css/property-descriptors/line-break";
 
 export default function RecipeDetails() {
-
-    const { userid } = useParams();
 
     // fixed image size
     const imgstyle = {
@@ -52,8 +52,59 @@ export default function RecipeDetails() {
     // responsive buttons
     const handleButtonClick = (button) => {
         console.log(`Button ${button} clicked`);
-      };
+    };
     
+
+
+    const [recipeDetails, setRecipeDetails] = useState('');
+    const[called,giveCall]=useState(false);
+    const[ingredientlist,setIngredientList]=useState([])
+    var [instructionsList,setInstructionsList]=useState([])
+    // var setInstructionsList = []
+    //   const [error, setError] = useState(null);
+    
+    // Step 1: Extract the `title` from the URL query parameter
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const title = searchParams.get("title");
+
+    
+    const sendIngredients = async () => {
+        try {
+          const response = await fetch(`http://localhost:5000/api/details?title=${title}`,);
+            // console.log(response)
+            // alert(response)
+          if (!response.ok) {
+            throw new Error('Failed to get the Recipe');
+          }
+    
+          const data = await response.json();
+          setRecipeDetails(data)
+          setIngredientList(data['ingredients'])
+          setInstructionsList(data['instructions'].split("\n"))
+          console.log('Response from API:', setInstructionsList);
+        } catch (error) {
+          console.error('Error:', error);
+        }
+      };
+      if (!called){
+        sendIngredients()
+        giveCall(true)
+      }
+      else {
+        console.log('not called')
+      }
+    
+    //   // Step 3: Handle loading, errors, and display the fetched data
+    //   if (error) {
+    //     return <p>Error: {error}</p>;
+    //   }
+    
+    //   if (!recipeDetails) {
+    //     return <p>Loading...</p>;
+    //   }
+
+
 
 
 return (
@@ -65,9 +116,7 @@ return (
             <div>
                 <Navbar expand="lg" className="bg-light m-0 p-0">
                     <Container>
-                    <Navbar.Brand className="col-lg-10 text-break">The Recipe Title
-                    <p>Current User ID: {userid}</p>
-                    </Navbar.Brand>
+                    <Navbar.Brand className="col-lg-10 text-break">{recipeDetails['title']}</Navbar.Brand>
                         {/* Toggle button for collapse (hamburger icon) */}
                         <Navbar.Toggle aria-controls="navbarResponsive" />
 
@@ -92,27 +141,34 @@ return (
             <div className="col-8 border justify-content-center">
                 <img src="../src/assets/images/images.jpg" alt="no image" className="rounded" style={imgstyle}/>
             </div>
-            <div className="col-3 border p-1">
-                <p>meal type</p>
-                <p>cuisine</p>
-                <p>dietary info</p>
-                <p>estimated time</p>
-                <p>rating</p>
-                <p>created by</p>
-                <p>creation date</p>
+            <div className="col-3 border-0 p-2 m-2">
+                <h6><b>Meal Type: </b>{recipeDetails['meal_type']}</h6>
+                <h6><b>Cuisine: </b>{recipeDetails['meal_type']}</h6>
+                {/* <h6><b>Dietary Info: </b>{recipeDetails['dietary_preferences']}</h6> */}
+                <h6><b>Estimated Time: </b>{recipeDetails['estimated_time']}</h6>
+                <h6><b>Rating: </b>5/5</h6>
+                <h6><b>Created By: </b>{recipeDetails['created_by']}</h6>
+                <h6><b>Created Date: </b>{recipeDetails['creation_date']}</h6>
             </div>
         </div>
         <div className="row border m-1 p-1 justify-content-start">
             <div className="col-lg-9 col-12 mx-auto">
-                <div className="border m-1 p-1">description</div>
-                <div className="border m-1 p-1">ingredients</div>
+                {/* <div className="border m-1 p-1">description</div> */}
+                <div className="border m-1 p-1"><h4>Ingredients:</h4>
+                    <ul>
+                        {ingredientlist.map(item=>(
+                                                                <li>{item.name} {item.quantity} {item.unit}</li>
+                                                                ))}
+                        {/* {ingredientlist} */}
+                    </ul>
+                </div>
             </div>
         <div className="col-3 border-0 mx-auto d-none d-lg-inline">
             <ProfileInfo />
         </div>
         </div>
         <div className="row border m-1 p-1 justify-content-evenly">
-            <div>instructions</div>
+            <div><h4>Instructions:</h4><ol>{instructionsList.map(instruction=>(<li>{instruction}</li>))}</ol></div>
         </div>
         </div>
         <div className="row border m-1 p-1 justify-content-evenly">

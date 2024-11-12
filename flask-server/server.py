@@ -283,7 +283,7 @@ def get_recipe_details():
             WHERE title = %s
         """, (recipe_title,))
         recipe = cursor.fetchone()
-
+        
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
 
