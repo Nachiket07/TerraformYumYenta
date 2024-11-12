@@ -2,3 +2,6 @@ flask
 python-dotenv
 psycopg2-binary
 flask_cors
+flask_bcrypt
+flask-session
+redis

@@ -9,20 +9,23 @@ export function Signin() {
 
   const handleLogin = async (email: string, password: string) => {
     try {
-      const response = await fetch("http://localhost:5000/api/login", {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+
         },
         body: JSON.stringify({ email, password }),
+        credentials: 'include'
       });
 
       if (!response.ok) {
         const error = await response.json();
         alert(`Login failed: ${error.message}`);
       } else {
-        alert("Login successful!");
+        console.log("Login successful!");
         navigate("/"); // Redirect to homepage after successful login
+        window.location.reload();
       }
     } catch (error) {
       console.error("Error during login:", error);
@@ -36,7 +39,7 @@ export function Signin() {
     password: string
   ) => {
     try {
-      const response = await fetch("http://localhost:5000/api/signup", {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/signup`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -46,7 +49,7 @@ export function Signin() {
 
       if (!response.ok) {
         const error = await response.json();
-        alert(`Signup failed: ${error.message}`);
+        alert(`Signup failed: ${error.error}`);
       } else {
         alert("Registration successful!");
         setLogin(true); // Switch to login after signup
