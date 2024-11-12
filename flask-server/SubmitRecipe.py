@@ -55,6 +55,7 @@ def submit_new_recipe():
     servings = data.get('servings')
     ingredients_data = data.get('ingredients_data', [])
     dietary_info = data.get('dietary_info', [])
+    created_by=data.get('created_by')
     approval_status = 'Pending'
 
     if not title or not ingredients_data or not dietary_info:
@@ -115,8 +116,8 @@ def submit_new_recipe():
 
         # Insert the recipe with all related data
         cursor.execute("""
-            INSERT INTO recipes (title, image, estimated_time, description, instructions, servings, ingredients, dietary_info, approvalstatus)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            INSERT INTO recipes (title, image, estimated_time, description, instructions, servings, ingredients, dietary_info, created_by, approvalstatus)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING recipe_id
         """, (
             title,
@@ -127,6 +128,7 @@ def submit_new_recipe():
             servings,
             ingredient_ids,
             dietary_pref_ids,
+            created_by,
             approval_status
         ))
         recipe_id = cursor.fetchone()[0]

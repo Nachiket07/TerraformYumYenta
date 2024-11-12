@@ -7,6 +7,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Button from 'react-bootstrap/Button';
 import { FaTrash, FaPlus } from 'react-icons/fa';
+import { getCurrentUserId } from './UserAPIs'
 
 interface Ingredient {
     name: OptionType | null;
@@ -26,6 +27,7 @@ export const CreateNewRecipe: React.FC = () => {
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [estimatedTime, setEstimatedTime] = useState(0);
     const [servings, setServings] = useState(0);
+    const [creatingUser, setCreatingUser] = useState(-1);
     const [description, setDescription] = useState('');
     const [instructions, setInstructions] = useState('');
     const [ingredients, setIngredients] = useState<Ingredient[]>([{ name: null, quantity: 0, unit: null }]);
@@ -45,8 +47,15 @@ export const CreateNewRecipe: React.FC = () => {
         }
     };
 
+    const fetchUserId = async () => {
+        const id = await getCurrentUserId();
+        setCreatingUser(id);
+    };
+
     useEffect(() => {
         fetchPreferences();
+        fetchUserId();
+
     }, []);
 
     // Load options dynamically for ingredient names
@@ -165,6 +174,7 @@ export const CreateNewRecipe: React.FC = () => {
                 return container;
             }),
             dietary_info: recipePreferences.map((pref) => pref.label),
+            created_by: creatingUser
         };
 
         try {

@@ -8,6 +8,8 @@ import { About } from "./pages/about";
 import { CreateRecipe } from "./pages/CreateRecipe";
 import RecipeSuggestion from "./pages/recipesuggestions";
 import RecipeDetails from "./pages/recipeDetails"; // Import your RecipeDetails page
+import { UserProfile } from "./pages/UserProfile";
+import { EditUserPreferences } from "./pages/EditPreferences";
 
 function App() {
     return (
@@ -15,14 +17,17 @@ function App() {
             <NavBar />
             <Routes>
                 <Route path="/" element={<Home />} />
+                <Route path="/home" element={<Home />} />
                 <Route path="/signin" element={<Signin />} />
                 <Route path="/instructions" element={<Instructions />} />
                 <Route path="/createrecipe" element={<CreateRecipe />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
                 <Route path="/rd" element={<RecipeDetails />} />
-            </Routes>
-        </Router>
+                <Route path="/userprofile" element={<UserProfile />} />
+                <Route path="/editpreferences" element={<EditUserPreferences />} />
+            </Routes >
+        </Router >
     );
 }
 
