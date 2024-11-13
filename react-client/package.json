@@ -10,7 +10,9 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
-    "node-sass": "^9.0.0",
+    "bootstrap-icons": "^1.11.3",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^2.5.2",
     "npmenv": "^0.0.1",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.5",
