@@ -1,5 +1,5 @@
 
-export const getCurrentUserId = async () => {
+export const getCurrentUser = async () => {
     try {
         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/@me`, {
             method: 'GET',
@@ -8,21 +8,30 @@ export const getCurrentUserId = async () => {
 
         if (!response.ok) {
             console.error('Failed to fetch current user:', response.statusText);
-            return -1;  // Return -1 if there was an issue with the response
+            return { "id": -1, "username": "" };  // Return -1 if there was an issue with the response
         }
 
         const data = await response.json();
         if (data.user_id > -1) {
-            return data.user_id;
+            return { "id": data.user_id, "username": data.username };
         }
         else {
-            return -1;
+            return { "id": -1, "username": "" };
         }
     } catch (error) {
         console.error('Error fetching current user:', error);
-        return -1;  // Return -1 if an error occurred
+        return { "id": -1, "username": "" };  // Return -1 if an error occurred
     }
 };
+
+export const getUsername = async () => {
+    try {
+
+    }
+    catch (error) {
+
+    }
+}
 
 
 export const userLogout = async () => {

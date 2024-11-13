@@ -7,7 +7,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Button from 'react-bootstrap/Button';
 import { FaTrash, FaPlus } from 'react-icons/fa';
-import { getCurrentUserId } from './UserAPIs'
+import { getCurrentUser } from './UserAPIs'
 
 interface Ingredient {
     name: OptionType | null;
@@ -48,8 +48,8 @@ export const CreateNewRecipe: React.FC = () => {
     };
 
     const fetchUserId = async () => {
-        const id = await getCurrentUserId();
-        setCreatingUser(id);
+        const userData = await getCurrentUser();
+        setCreatingUser(userData.id);
     };
 
     useEffect(() => {
