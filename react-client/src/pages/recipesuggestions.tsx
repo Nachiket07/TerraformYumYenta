@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ToggleButtons from '../components/RecipeSuggestions/ToggleButtons';
 import InputWithSuggestions from '../components/RecipeSuggestions/InputWithSuggestions';
 import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredients';
 import { Suggestion } from '../components/RecipeSuggestions/types';
+import { default as FavButton } from '../components/favButton';
+
 
 const RecipeSuggestion: React.FC = () => {
   const [searchType, setSearchType] = useState('ingredient');
@@ -11,12 +13,17 @@ const RecipeSuggestion: React.FC = () => {
   const [recipeNameSuggestions, setRecipeNameSuggestions] = useState<Suggestion[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [noSuggestions, setNoSuggestions] = useState(false);
+  const [ingredientSearchResults, setIngredientSearchResults] = useState<any[]>([]);
+  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null); // For single recipe result
+  const [recipes, setRecipes] = useState<any[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [showPagination, setShowPagination] = useState(false);
+  const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
 
-  // Flags to toggle between API and local mock data for testing
   const useApiForIngredients = true;
   const useApiForRecipes = true;
 
-  // Function to fetch ingredient suggestions
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForIngredients) {
       const response = await fetch(`http://localhost:5000/api/ingredients?query=${input}`);
@@ -28,7 +35,6 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
-  // Function to fetch recipe name suggestions
   const fetchRecipeNameSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForRecipes) {
       const response = await fetch(`http://localhost:5000/api/recipes?query=${input}`);
@@ -40,16 +46,23 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
-  // Toggle between search types and clear suggestions/input accordingly
   const handleToggle = (type: string) => {
     setSearchType(type);
     setRecipeNameSuggestions([]);
     setInputValue('');
     setNoSuggestions(false);
     setSuggestEnabled(selectedIngredients.length > 0);
+
+    if (type === 'ingredient') {
+      setRecipes(ingredientSearchResults); // Restore ingredient search results
+      setShowPagination(true); // Show pagination for ingredient search
+    } else {
+      setRecipes([]); // Clear ingredient search results
+      setShowPagination(false); // Hide pagination for name search
+      if (nameSearchResults) setRecipes([nameSearchResults]); // Show name search result if it exists
+    }
   };
 
-  // Add selected ingredient to the list and enable the suggest button
   const handleIngredientSelect = (ingredient: string) => {
     if (!selectedIngredients.includes(ingredient)) {
       setSelectedIngredients([...selectedIngredients, ingredient]);
@@ -57,14 +70,12 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
-  // Remove selected ingredient from the list
   const handleRemoveIngredient = (ingredient: string) => {
     const updatedIngredients = selectedIngredients.filter(item => item !== ingredient);
     setSelectedIngredients(updatedIngredients);
     setSuggestEnabled(updatedIngredients.length > 0);
   };
 
-  // Fetch suggestions based on input value and update the noSuggestions flag
   const handleInputChange = async (input: string) => {
     setInputValue(input);
     if (searchType === 'ingredient') {
@@ -77,42 +88,62 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
-  // Send selected ingredients to the backend
   const sendIngredients = async () => {
     try {
-      const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${selectedIngredients}`,);
-
+      const ingredientsQuery = selectedIngredients.join(',');
+      const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
+      
       if (!response.ok) {
-        throw new Error('Failed to send ingredients');
+        throw new Error('Failed to fetch recipes');
       }
 
       const data = await response.json();
-      console.log('Response from API:', data);
+      setRecipes(data.recipes);
+      setIngredientSearchResults(data.recipes); // Store ingredient search results
+      setTotalPages(data.total_pages);
+      setShowPagination(true); // Show pagination only after "Suggest" is clicked
+      setNoDataMessage(data.recipes.length === 0 ? 'No recipes found for the selected ingredients.' : '');
     } catch (error) {
       console.error('Error:', error);
+      setNoDataMessage('An error occurred while fetching recipes.');
     }
   };
 
-  // Send selected recipe name to the backend
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
-      const response = await fetch('http://localhost:5000//api/pagination/recipe', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ recipeName }),
-      });
-
+      const response = await fetch(`http://localhost:5000/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
+      
       if (!response.ok) {
-        throw new Error('Failed to send selected recipe');
+        throw new Error('Failed to fetch recipe details');
       }
 
       const data = await response.json();
-      console.log('Response from API for selected recipe:', data);
+      setRecipes([data.recipes[0]]); // Display single recipe in table format
+      setNameSearchResults(data.recipes[0]); // Store result for Name Search
+      setShowPagination(false); // Hide pagination for single recipe result
+      setNoDataMessage(data.recipes.length === 0 ? 'No recipe found for the selected name.' : '');
     } catch (error) {
       console.error('Error:', error);
+      setNoDataMessage('An error occurred while fetching the recipe.');
     }
+  };
+
+  const loadPage = async (page: number) => {
+    setCurrentPage(page);
+    if (searchType === 'ingredient') {
+      await sendIngredients();
+    }
+  };
+
+  const getPaginationNumbers = () => {
+    const pages = [];
+    const start = Math.max(currentPage - 1, 1);
+    const end = Math.min(currentPage + 1, totalPages);
+
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
   };
 
   return (
@@ -140,7 +171,7 @@ const RecipeSuggestion: React.FC = () => {
             )}
             <SelectedIngredients ingredients={selectedIngredients} onRemoveIngredient={handleRemoveIngredient} />
             <button
-              onClick={sendIngredients}
+              onClick={() => loadPage(1)}
               disabled={!suggestEnabled}
               style={{
                 marginTop: '10px',
@@ -164,7 +195,6 @@ const RecipeSuggestion: React.FC = () => {
               placeholder="Enter recipe name"
               fetchSuggestions={fetchRecipeNameSuggestions}
               onSelectSuggestion={(recipe) => {
-                console.log('Selected Recipe:', recipe);
                 sendSelectedRecipe(recipe);
               }}
               style={{
@@ -178,6 +208,72 @@ const RecipeSuggestion: React.FC = () => {
               <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>
             )}
           </>
+        )}
+
+        {/* No Data Message */}
+        {noDataMessage && (
+          <div style={{ color: 'red', marginTop: '20px' }}>{noDataMessage}</div>
+        )}
+
+
+     
+{/* Recipe Table Display */}
+{recipes.length > 0 && (
+  <table style={{
+    width: '100%',
+    marginTop: '20px',
+    borderCollapse: 'collapse',
+    border: '2px solid black'
+  }}>
+    <thead>
+      <tr>
+        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Title</th>
+        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Image</th>
+        <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Like</th>
+      </tr>
+    </thead>
+    <tbody>
+      {recipes.map((recipe, index) => (
+        <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
+          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+            <a href={`/recipe/${encodeURIComponent(recipe.title)}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+              {recipe.title}
+            </a>
+          </td>
+          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+            <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
+          </td>
+          <td style={{ padding: '10px' }}>
+            <FavButton />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}
+
+
+
+        {/* Pagination Controls */}
+        {showPagination && (
+          <div style={{ marginTop: '20px' }}>
+            <button onClick={() => loadPage(currentPage - 1)} disabled={currentPage === 1}>
+              Prev
+            </button>
+            {getPaginationNumbers().map(page => (
+              <button
+                key={page}
+                onClick={() => loadPage(page)}
+                disabled={page === currentPage}
+                style={{ margin: '0 5px', fontWeight: page === currentPage ? 'bold' : 'normal' }}
+              >
+                {page}
+              </button>
+            ))}
+            <button onClick={() => loadPage(currentPage + 1)} disabled={currentPage === totalPages}>
+              Next
+            </button>
+          </div>
         )}
       </div>
     </div>
