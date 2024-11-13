@@ -248,7 +248,9 @@ export const CreateNewRecipe: React.FC = () => {
                         placeholder=""
                         value={estimatedTime}
                         onChange={(e) => setEstimatedTime(Number(e.target.value))}
+                        onWheel={event => event.currentTarget.blur()}
                         className="bg-white"
+                        min="0"
                         required
                     />
                 </Form.Group>
@@ -259,7 +261,9 @@ export const CreateNewRecipe: React.FC = () => {
                         placeholder=""
                         value={servings}
                         onChange={(e) => setServings(Number(e.target.value))}
+                        onWheel={event => event.currentTarget.blur()}
                         className="bg-white"
+                        min="0"
                         required
                     />
                 </Form.Group>
@@ -306,7 +310,9 @@ export const CreateNewRecipe: React.FC = () => {
                             placeholder="Quantity"
                             value={ingredient.quantity}
                             onChange={(e) => handleIngredientQuantityChange(index, e.target.value)}
+                            onWheel={event => event.currentTarget.blur()}
                             className="bg-white"
+                            min="0"
                         />
                     </Col>
                     <Col>
