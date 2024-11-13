@@ -13,6 +13,7 @@ export const NavBar = () => {
     const [currentUser, setCurrentUser] = useState({ id: -2, username: "" });
     const isSignInPage = location.pathname === "/signin";
     const isUserProfilePage = location.pathname === "/userprofile";
+    const isUserPreferencesPage = location.pathname === "/editpreferences";
 
     const fetchUser = async () => {
         const user = await getCurrentUser();
@@ -66,8 +67,8 @@ export const NavBar = () => {
                                 align="end"
                                 title={currentUser.username}
                             >
-                                {!isUserProfilePage && (<Dropdown.Item href="/userprofile">View Profile</Dropdown.Item>)}
-                                <Dropdown.Item href="/editpreferences">Edit Preferences</Dropdown.Item>
+                                {!isUserProfilePage && (<Dropdown.Item onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
+                                {!isUserPreferencesPage && (<Dropdown.Item onClick={() => navigate('/editpreferences')}>Edit Preferences</Dropdown.Item>)}
                                 <Dropdown.Divider />
                                 <Dropdown.Item onClick={(e) => {
                                     e.preventDefault();
@@ -78,6 +79,6 @@ export const NavBar = () => {
                     )}
                 </Navbar.Collapse>
             </Container>
-        </Navbar>
+        </Navbar >
     );
 };
