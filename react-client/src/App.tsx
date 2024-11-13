@@ -1,17 +1,15 @@
-// import Message from './Message'
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import "./custom.scss";
+import './custom.scss';
 import { NavBar } from "./components/NavBar";
-import { Signin } from "./pages/signin"
-import { Instructions } from "./pages/instructions"
-import { Home } from "./pages/home"
-import { About } from "./pages/about"
+import { Signin } from "./pages/signin";
+import { Instructions } from "./pages/instructions";
+import { Home } from "./pages/home";
+import { About } from "./pages/about";
 import { CreateRecipe } from "./pages/CreateRecipe";
-import  RecipeSuggestion  from "./pages/recipesuggestions";
-import RecipeDetails from "./pages/recipeDetails";
+import RecipeSuggestion from "./pages/recipesuggestions";
+import RecipeDetails from "./pages/recipeDetails"; // Import your RecipeDetails page
 
 function App() {
-
     return (
         <Router>
             <NavBar />
@@ -23,6 +21,7 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
                 <Route path="/rd" element={<RecipeDetails />} />
+                <Route path="/recipe/:title" element={<RecipeDetails />} /> 
             </Routes>
         </Router>
     );
