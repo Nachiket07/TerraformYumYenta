@@ -10,6 +10,7 @@ import { CreateRecipe } from "./pages/CreateRecipe";
 import { UserProfile } from "./pages/UserProfile";
 import { EditUserPreferences } from "./pages/EditPreferences";
 import RecipeSuggestion from "./pages/recipesuggestions";
+import ProtectedRoutes from "./components/ProtectedRoutes";
 
 function App() {
 
@@ -21,11 +22,13 @@ function App() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/signin" element={<Signin />} />
                 <Route path="/instructions" element={<Instructions />} />
-                <Route path="/createrecipe" element={<CreateRecipe />} />
                 <Route path="/about" element={<About />} />
-                <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
-                <Route path="/userprofile" element={<UserProfile />} />
-                <Route path="/editpreferences" element={<EditUserPreferences />} />
+                <Route element={<ProtectedRoutes />}>
+                    <Route path="/createrecipe" element={<CreateRecipe />} />
+                    <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
+                    <Route path="/userprofile" element={<UserProfile />} />
+                    <Route path="/editpreferences" element={<EditUserPreferences />} />
+                </Route>
             </Routes>
         </Router>
     );
