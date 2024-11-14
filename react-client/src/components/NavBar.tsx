@@ -65,7 +65,7 @@ export const NavBar = () => {
                                 as={ButtonGroup}
                                 drop="down-centered"
                                 align="end"
-                                title={currentUser.username}
+                                title={<span className="text-light">{currentUser.username}</span>}
                             >
                                 {!isUserProfilePage && (<Dropdown.Item onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
                                 {!isUserPreferencesPage && (<Dropdown.Item onClick={() => navigate('/editpreferences')}>Edit Preferences</Dropdown.Item>)}

@@ -56,7 +56,7 @@ function Login({ onLogin, gotosingup }: Props) {
                 </div>
                 <div className="d-grid mb-2">
                   <button
-                    className="btn btn-lg btn-primary fw-bold text-uppercase"
+                    className="btn btn-lg btn-primary fw-bold text-uppercase text-light"
                     type="submit"
                   >
                     Login

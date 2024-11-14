@@ -81,7 +81,7 @@ function Signup({ onSignup, gotologin }: Props) {
 
                   <div className="d-grid mb-2">
                     <button
-                      className="btn btn-lg btn-primary btn-login fw-bold text-uppercase"
+                      className="btn btn-lg btn-primary btn-login fw-bold text-uppercase text-light"
                       type="submit"
                     >
                       Register

@@ -1,99 +1,20 @@
 // 1. Import Bootstrap's default variables
 
-// 2. Override Bootstrap theme colors based on your palette
-$primary: #73877B; // Muted greenish gray (anchor color)
-$secondary: #839788; // Cool green
-$success: #6A9373; // A shade between green and gray for success
-$info: #BDBBB6; // Light neutral for info
-$warning: #E5D1D0; // Warm pinkish neutral for warning
-$danger: #C97A77; // Soft muted red for danger
-$light: #F5E4D7; // Very soft light beige for light
-$dark: #4F5C56; // Dark gray-green for dark
+// 2. Override Bootstrap theme colors for vibrant greens and softer tans
+$primary: #4D7B63; // Vibrant green-gray for primary
+$secondary: #5E9B7A; // Brighter green for secondary elements
+$success: #3D8A5B; // Rich, vibrant green for success
+$info: #D3D1CC; // Soft, desaturated neutral for info
+$warning: #EDD8D7; // Very light pinkish-neutral for warning, toned down
+$danger: #D75754; // Strong, muted red for danger
+$light: #F5EFE8; // Very soft beige for light background
+$dark: #3A5246; // Deep green-gray for dark elements
 
 // 3. Additional complementary colors
-$body-bg: #F5E4D7; // Matching background color for overall theme consistency
-$link-color: #a2bead; // Primary link color
-$link-hover-color: #d5e7da; // Hover state for links
-$border-color: #BDBBB6; // Soft neutral border color
+$body-bg: #F7F2EB; // Light, desaturated tan for body background
+$link-color: #65A984; // Brighter green for links to make them stand out
+$link-hover-color: #A8D1BF; // Soft mint green for link hover
+$border-color: #D6D4CF; // Light, desaturated neutral for borders
 
 // 4. Import Bootstrap
 @import "node_modules/bootstrap/scss/bootstrap.scss";
-
-.recipe-suggestion-container {
-    text-align: center;
-    padding: 20px;
-  }
-  
-  .recipe-suggestion-title {
-    margin-bottom: 20px;
-  }
-  
-  .suggestions-section {
-    margin-top: 20px;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
-    position: relative;
-    z-index: 1;
-  }
-  
-  .no-suggestions-text {
-    color: red;
-    margin-top: 10px;
-  }
-  
-  .suggest-button {
-    margin-top: 10px;
-    padding: 10px 20px;
-    background-color: #2F4F4F; // Matches toggle button color
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    display: block;
-    margin-left: auto;
-    margin-right: 0;
-  }
-  
-  .suggest-button:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-  
-  // New additions for enhanced functionality and error handling
-  
-  // Dropdown styling for suggestions
-  .suggestions-dropdown {
-    position: absolute;
-    top: 100%;
-    width: 100%;
-    max-height: 200px;
-    overflow-y: auto;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
-    background-color: white;
-    border: 1px solid #ccc;
-    border-radius: 0 0 4px 4px;
-    z-index: 10;
-  }
-  
-  // Red border and error text for "no suggestions" condition
-  .input-error-border {
-    border-color: red !important;
-    outline: 1px solid red;
-  }
-  
-  .input-error-message {
-    color: red;
-    margin-top: 10px;
-  }
-  
-  // Toggle button styles preserved, ensuring active color consistency
-  .toggle-button-active {
-    background-color: #2F4F4F;
-    color: white;
-  }
-  
-  .toggle-button-inactive {
-    background-color: #ccc;
-    color: white;
-  }
