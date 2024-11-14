@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { getCurrentUser } from './UserAPIs';
 
 interface User {
     id: number;
@@ -14,6 +15,15 @@ const UserContext = createContext<UserContextProps | undefined>(undefined);
 
 export const UserRetrieve: React.FC<{ children: ReactNode }> = ({ children }) => {
     const [currentUser, setCurrentUser] = useState<User>({ id: -1, username: '' });
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            const user = await getCurrentUser();
+            setCurrentUser(user);
+        };
+
+        fetchUser();
+    }, []);
 
     return (
         <UserContext.Provider value={{ currentUser, setCurrentUser }}>
