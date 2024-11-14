@@ -4,6 +4,7 @@ import InputWithSuggestions from '../components/RecipeSuggestions/InputWithSugge
 import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredients';
 import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
+import { useNavigate } from 'react-router-dom';
 
 
 const RecipeSuggestion: React.FC = () => {
@@ -20,6 +21,8 @@ const RecipeSuggestion: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [showPagination, setShowPagination] = useState(false);
   const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
+
+  const navigate = useNavigate(); // useNavigate for programmatic navigation
 
   const useApiForIngredients = true;
   const useApiForRecipes = true;
@@ -236,7 +239,7 @@ const RecipeSuggestion: React.FC = () => {
               {recipes.map((recipe, index) => (
                 <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-                    <a href={`/rd?title=${encodeURIComponent(recipe.title)}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <a onClick={() => navigate(`/rd?title=${encodeURIComponent(recipe.title)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                       {recipe.title}
                     </a>
                   </td>

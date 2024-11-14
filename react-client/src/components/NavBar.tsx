@@ -54,7 +54,7 @@ export const NavBar = () => {
                     </Nav>
                     {!isSignInPage && currentUser.id === -1 && (
                         <div className="ms-auto">
-                            <a href="/signin" className="btn btn-outline-secondary text-light m-2">
+                            <a onClick={() => navigate('/signin')} className="btn btn-outline-secondary text-light m-2">
                                 Sign In / Sign Up
                             </a>
                         </div>
