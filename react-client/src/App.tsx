@@ -21,7 +21,6 @@ function App() {
                 <Route path="/about" element={<About />} />
                 <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
                 <Route path="/rd" element={<RecipeDetails />} />
-                <Route path="/recipe/:title" element={<RecipeDetails />} /> 
             </Routes>
         </Router>
     );

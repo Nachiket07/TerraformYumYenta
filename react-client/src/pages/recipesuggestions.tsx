@@ -92,7 +92,7 @@ const RecipeSuggestion: React.FC = () => {
     try {
       const ingredientsQuery = selectedIngredients.join(',');
       const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch recipes');
       }
@@ -112,7 +112,7 @@ const RecipeSuggestion: React.FC = () => {
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
       const response = await fetch(`http://localhost:5000/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch recipe details');
       }
@@ -149,7 +149,7 @@ const RecipeSuggestion: React.FC = () => {
   return (
     <div style={{ textAlign: 'center', padding: '20px' }}>
       <h1 style={{ marginBottom: '20px' }}>Search Recipe</h1>
-      
+
       <ToggleButtons onToggle={handleToggle} activeType={searchType} />
 
       <div style={{ marginTop: '20px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto' }}>
@@ -216,41 +216,41 @@ const RecipeSuggestion: React.FC = () => {
         )}
 
 
-     
-{/* Recipe Table Display */}
-{recipes.length > 0 && (
-  <table style={{
-    width: '100%',
-    marginTop: '20px',
-    borderCollapse: 'collapse',
-    border: '2px solid black'
-  }}>
-    <thead>
-      <tr>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Title</th>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Image</th>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Like</th>
-      </tr>
-    </thead>
-    <tbody>
-      {recipes.map((recipe, index) => (
-        <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
-          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-            <a href={`/recipe/${encodeURIComponent(recipe.title)}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              {recipe.title}
-            </a>
-          </td>
-          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-            <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
-          </td>
-          <td style={{ padding: '10px' }}>
-            <FavButton />
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-)}
+
+        {/* Recipe Table Display */}
+        {recipes.length > 0 && (
+          <table style={{
+            width: '100%',
+            marginTop: '20px',
+            borderCollapse: 'collapse',
+            border: '2px solid black'
+          }}>
+            <thead>
+              <tr>
+                <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Title</th>
+                <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Image</th>
+                <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Like</th>
+              </tr>
+            </thead>
+            <tbody>
+              {recipes.map((recipe, index) => (
+                <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
+                  <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+                    <a href={`/rd?title=${encodeURIComponent(recipe.title)}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                      {recipe.title}
+                    </a>
+                  </td>
+                  <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+                    <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
+                  </td>
+                  <td style={{ padding: '10px' }}>
+                    <FavButton />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
 
 
 
