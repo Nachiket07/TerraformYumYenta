@@ -25,16 +25,23 @@ SESSION_TYPE = 'redis'
 SESSION_PERMANENT = False;
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
-SESSION_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
 
 app.config.from_object(__name__)
 
 bcrypt = Bcrypt(app)
 
-CORS(app, resources={r"/api/*": {"origins": ["https://www.yumyenta.com","https://react-client.fly.dev","http://127.0.0.1:5173","http://localhost:5173"]}},supports_credentials=True)
+CORS(app, resources={r"/api/*": {"origins": [
+    "https://www.yumyenta.com", 
+    "https://yumyenta.com", 
+    "https://react-client.fly.dev", 
+    "http://127.0.0.1:5173", 
+    "http://localhost:5173"
+]}}, supports_credentials=True)
 
 server_session = Session(app)
+server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 

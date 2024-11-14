@@ -134,6 +134,14 @@ def submit_new_recipe():
         recipe_id = cursor.fetchone()[0]
         conn.commit()
 
+        if created_by > -1:
+            cursor.execute("""
+                UPDATE users
+                SET proposed_recipes = array_append(proposed_recipes, %s)
+                WHERE user_id = %s
+            """, (recipe_id, created_by))
+            conn.commit()
+
         cursor.close()
         conn.close()
         return jsonify({'message': 'Recipe submitted successfully', 'recipe_id': recipe_id}), 201

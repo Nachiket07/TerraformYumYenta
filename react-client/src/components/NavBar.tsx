@@ -1,34 +1,28 @@
-import { useEffect, useState } from "react";
+import React from 'react';
+import { useEffect } from "react";
 import { Nav, Navbar, NavbarBrand } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
-import { userLogout, getCurrentUser } from './UserAPIs';
+import { userLogout } from './UserAPIs';
 import ButtonGroup from 'react-bootstrap/ButtonGroup';
 import Dropdown from 'react-bootstrap/Dropdown';
 import DropdownButton from 'react-bootstrap/DropdownButton';
+import { getUser } from "../components/UserContext"; // Import the context
+import YumYentaLogo from '../assets/logos/YumYenta-forkandknife-light.svg';
 
 export const NavBar = () => {
     const location = useLocation();
-    const navigate = useNavigate(); // useNavigate for programmatic navigation
-    const [currentUser, setCurrentUser] = useState({ id: -2, username: "" });
+    const navigate = useNavigate();
+    const { currentUser, setCurrentUser } = getUser(); // Access currentUser from context
     const isSignInPage = location.pathname === "/signin";
     const isUserProfilePage = location.pathname === "/userprofile";
     const isUserPreferencesPage = location.pathname === "/editpreferences";
 
-    const fetchUser = async () => {
-        const user = await getCurrentUser();
-        setCurrentUser({ id: user.id, username: user.username });
-    };
-
     const fetchUserLogout = async () => {
         await userLogout();
-        setCurrentUser({ id: -1, username: "" }); // Reset currentUser after logout
-        navigate('/home'); // Redirect to home after logout
+        setCurrentUser({ id: -1, username: "" });
+        navigate('/home');
     };
-
-    useEffect(() => {
-        fetchUser();
-    }, []);
 
     return (
         <Navbar bg="dark" expand="lg" variant="dark" className="sticky-top">
@@ -36,7 +30,7 @@ export const NavBar = () => {
                 <NavbarBrand onClick={() => navigate('/')} className="text-light font-weight-bolder fs-4">
                     <img
                         alt=""
-                        src="../src/assets/logos/YumYenta-forkandknife-light.svg"
+                        src={YumYentaLogo}
                         width="35"
                         height="35"
                         className="d-inline-block align-top"
@@ -59,7 +53,7 @@ export const NavBar = () => {
                             </a>
                         </div>
                     )}
-                    {currentUser.id > -1 && (
+                    {currentUser.id >= 0 && (
                         <div className="ms-auto mx-2">
                             <DropdownButton
                                 as={ButtonGroup}
@@ -72,13 +66,13 @@ export const NavBar = () => {
                                 <Dropdown.Divider />
                                 <Dropdown.Item onClick={(e) => {
                                     e.preventDefault();
-                                    fetchUserLogout(); // This will navigate to "/home" after logout
+                                    fetchUserLogout();
                                 }}>Logout</Dropdown.Item>
                             </DropdownButton>
                         </div>
                     )}
                 </Navbar.Collapse>
             </Container>
-        </Navbar >
+        </Navbar>
     );
 };
