@@ -11,9 +11,13 @@
   "dependencies": {
     "bootstrap": "^5.3.3",
     "dotenv": "^16.4.5",
+<<<<<<< HEAD
     "bootstrap-icons": "^1.11.3",
     "html2canvas": "^1.4.1",
     "jspdf": "^2.5.2",
+=======
+    "node-sass": "^9.0.0",
+>>>>>>> d24bfc877be70ecfefcea301d7416b62c49db8e6
     "npmenv": "^0.0.1",
     "react": "^18.2.0",
     "react-bootstrap": "^2.10.5",
