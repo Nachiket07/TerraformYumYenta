@@ -114,17 +114,7 @@ const RecipeSuggestion: React.FC = () => {
 
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
-<<<<<<< HEAD
-      const response = await fetch(`http://localhost:5000/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
-=======
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/selectedRecipe`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ recipeName }),
-      });
->>>>>>> d24bfc877be70ecfefcea301d7416b62c49db8e6
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch recipe details');
