@@ -1,5 +1,3 @@
-import React from 'react';
-import { useEffect } from "react";
 import { Nav, Navbar, NavbarBrand } from 'react-bootstrap';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Container from 'react-bootstrap/Container';
@@ -25,7 +23,7 @@ export const NavBar = () => {
     };
 
     return (
-        <Navbar bg="dark" expand="lg" variant="dark" className="sticky-top">
+        <Navbar collapseOnSelect bg="dark" expand="lg" variant="dark" className="sticky-top">
             <Container fluid className="mx-2">
                 <NavbarBrand onClick={() => navigate('/')} className="text-light font-weight-bolder fs-4">
                     <img
@@ -40,18 +38,16 @@ export const NavBar = () => {
                 <Navbar.Toggle aria-controls="basic-navbar-nav" />
                 <Navbar.Collapse id="basic-navbar-nav">
                     <Nav className="me-auto">
-                        <Nav.Link className="mx-3" onClick={() => navigate('/')}>Home</Nav.Link>
-                        <Nav.Link className="mx-3" onClick={() => navigate('/instructions')}>How it Works</Nav.Link>
-                        <Nav.Link className="mx-3" onClick={() => navigate('/about')}>About the Team</Nav.Link>
-                        {currentUser.id >= 0 && <Nav.Link className="mx-3" onClick={() => navigate('/recipesuggestions')}>Recipe Suggestion</Nav.Link>}
-                        {currentUser.id >= 0 && <Nav.Link className="mx-3" onClick={() => navigate('/createrecipe')}>Create Recipe</Nav.Link>}
+                        <Nav.Link eventKey="1" className="mx-3" onClick={() => navigate('/')}>Home</Nav.Link>
+                        <Nav.Link eventKey="2" className="mx-3" onClick={() => navigate('/instructions')}>How it Works</Nav.Link>
+                        <Nav.Link eventKey="3" className="mx-3" onClick={() => navigate('/about')}>About the Team</Nav.Link>
+                        {currentUser.id >= 0 && <Nav.Link eventKey="4" className="mx-3" onClick={() => navigate('/recipesuggestions')}>Recipe Suggestion</Nav.Link>}
+                        {currentUser.id >= 0 && <Nav.Link eventKey="5" className="mx-3" onClick={() => navigate('/createrecipe')}>Create Recipe</Nav.Link>}
                     </Nav>
                     {!isSignInPage && currentUser.id === -1 && (
-                        <div className="ms-auto">
-                            <a onClick={() => navigate('/signin')} className="btn btn-outline-secondary text-light m-2">
-                                Sign In / Sign Up
-                            </a>
-                        </div>
+                        <Nav.Link eventKey="6" className="btn btn-outline-secondary text-light m-2 px-2 py-1" onClick={() => navigate('/signin')}>
+                            Sign In / Sign Up
+                        </Nav.Link>
                     )}
                     {currentUser.id >= 0 && (
                         <div className="ms-auto mx-2">
@@ -61,8 +57,8 @@ export const NavBar = () => {
                                 align="end"
                                 title={<span className="text-light">{currentUser.username}</span>}
                             >
-                                {!isUserProfilePage && (<Dropdown.Item onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
-                                {!isUserPreferencesPage && (<Dropdown.Item onClick={() => navigate('/editpreferences')}>Edit Preferences</Dropdown.Item>)}
+                                {!isUserProfilePage && (<Dropdown.Item eventKey="7" onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
+                                {!isUserPreferencesPage && (<Dropdown.Item eventKey="8" onClick={() => navigate('/editpreferences')}>Edit Preferences</Dropdown.Item>)}
                                 <Dropdown.Divider />
                                 <Dropdown.Item onClick={(e) => {
                                     e.preventDefault();

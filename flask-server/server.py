@@ -4,11 +4,14 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from SubmitRecipe import submit_recipe
+from ForgotPassword import forgot_password
 from psycopg2 import sql
 from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
 from flask_session import Session
+from flask_mail import Mail, Message
 import redis
+
 
 CREATE_USERS_TABLE = (
     "CREATE TABLE IF NOT EXISTS users (user_id SERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, username TEXT NOT NULL UNIQUE, password TEXT NOT NULL, dietary_pref dietary_prefs[]);"
@@ -28,6 +31,17 @@ PERMANENT_SESSION_LIFETIME = 3600
 SESSION_COOKIE_SAMESITE = 'None'
 SESSION_COOKIE_SECURE = True
 
+# configuration of mail 
+app.config['MAIL_SERVER']='smtp.gmail.com'
+app.config['MAIL_PORT'] = 465
+app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
+#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+app.config['MAIL_USE_TLS'] = False
+app.config['MAIL_USE_SSL'] = True
+mail = Mail(app)
+
+
 app.config.from_object(__name__)
 
 bcrypt = Bcrypt(app)
@@ -44,6 +58,8 @@ server_session = Session(app)
 server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
+app.register_blueprint(forgot_password)
+
 
 # Allow CORS for frontend running on http://localhost:5173
 
