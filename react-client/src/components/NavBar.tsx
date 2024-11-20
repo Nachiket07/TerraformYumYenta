@@ -53,12 +53,11 @@ export const NavBar = () => {
                         <div className="ms-auto mx-2">
                             <DropdownButton
                                 as={ButtonGroup}
-                                drop="down-centered"
-                                align="end"
+                                align={{ lg: 'end' }}
                                 title={<span className="text-light">{currentUser.username}</span>}
                             >
                                 {!isUserProfilePage && (<Dropdown.Item eventKey="7" onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
-                                {!isUserPreferencesPage && (<Dropdown.Item eventKey="8" onClick={() => navigate('/editpreferences')}>Edit Preferences</Dropdown.Item>)}
+                                {!isUserPreferencesPage && (<Dropdown.Item eventKey="8" onClick={() => navigate('/editpreferences')}>Edit Profile</Dropdown.Item>)}
                                 <Dropdown.Divider />
                                 <Dropdown.Item onClick={(e) => {
                                     e.preventDefault();

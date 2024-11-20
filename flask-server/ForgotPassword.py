@@ -4,6 +4,9 @@ import psycopg2
 import psycopg2.extras
 from flask_mail import Mail, Message
 from flask_cors import CORS
+import string
+import random
+
 
 forgot_password = Blueprint('forgot_password', __name__)
 
@@ -23,6 +26,7 @@ CORS(forgot_password, resources={r"/api/*": {"origins": [
 @forgot_password.route('/api/forgotpassword', methods=['GET'])
 def forgotPassword():
     from server import mail
+    from server import bcrypt
     
     query = request.args.get('query', '')
     conn = psycopg2.connect(url)
@@ -34,15 +38,25 @@ def forgotPassword():
         return {'message': 'Email not found in the system'}, 404
 
     userEmail = result[0]
+
+    oneTimePassword = ''.join(random.choices(string.ascii_letters,k=10))
+    storedOneTimePasword = bcrypt.generate_password_hash(oneTimePassword).decode('utf8')
+    
+    cursor.execute("""
+        UPDATE users
+        SET one_time_password = %s
+        WHERE email = %s
+    """, (storedOneTimePasword, userEmail))
+    conn.commit()
     cursor.close()
     conn.close()
 
     msg = Message( 
-                'Test Email', 
+                'YumYenta - Password Reset', 
                 sender ='yumyenta@gmail.com', 
                 recipients = [userEmail] 
                ) 
-    msg.body = 'Hello Flask message sent from Flask-Mail'
+    msg.body = 'Hello, your one-time password is: '+oneTimePassword
     mail.send(msg) 
 
     return jsonify(userEmail)

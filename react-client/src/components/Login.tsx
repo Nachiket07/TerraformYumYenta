@@ -23,7 +23,6 @@ function Login({ onLogin, gotosingup }: Props) {
     e.preventDefault();
     try {
       await onLogin(email, password); // Await onLogin call
-      navigate("/"); // Navigate to homepage on success
     } catch (error) {
       console.error("Login failed:", error);
       alert("Login failed. Please check your credentials.");
@@ -47,7 +46,7 @@ function Login({ onLogin, gotosingup }: Props) {
         const data = await response.json();
 
         if (response.ok) {
-          alert('Email submitted successfully!');
+          alert('If that email is associated with a valid account, an email will be sent containing a one-time password. Please use that password to sign-in and update your existing password from the Edit Profile page!');
           return;
         } else {
           alert(data['message']);
@@ -129,7 +128,7 @@ function Login({ onLogin, gotosingup }: Props) {
                         <Form.Label>Please enter the email associated with your account:</Form.Label>
                         <Form.Control
                           type="email"
-                          placeholder="email or username"
+                          placeholder="example@example.com"
                           value={forgotpassEmail}
                           onChange={(e) => setForgotpassEmail(e.target.value)}
                           autoFocus

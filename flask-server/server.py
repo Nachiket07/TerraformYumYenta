@@ -156,22 +156,39 @@ def login_user():
         user = cursor.fetchone()
         cursor.close()
         conn.close()
-        id = 0
-        password = 2
+        user_id = user[0]
+        password = user[2]
+        one_time_password = user[23]
 
         if user is None:
             return jsonify({"error": "Invalid email or password!"}), 401
 
-        stored_password = user[password]  
-        print(stored_password)
+        stored_password = password
+
         if not stored_password or len(stored_password) == 0:
             return jsonify({"error": "No password set for this user!"}), 401
         
+        if one_time_password:
+            if (bcrypt.check_password_hash(one_time_password,input_password)):
+                session["user_id"]=user_id
+                
+                conn = psycopg2.connect(url)
+                cursor = conn.cursor()
+                cursor.execute("""
+                UPDATE users
+                SET one_time_password = ''
+                WHERE user_id = %s
+                """, (user_id,))
+                conn.commit()
+                cursor.close()
+                conn.close()
+                return jsonify({"message": "Login successful!"}), 200
+
         if (bcrypt.check_password_hash(stored_password,input_password)):  
-            session["user_id"]=user[id]
+            session["user_id"]=user_id
             return jsonify({"message": "Login successful!"}), 200
         else:
-            return jsonify({"error": "Invalid email or password!"}), 200
+            return jsonify({"message": "Invalid email or password!"}), 401
 
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500

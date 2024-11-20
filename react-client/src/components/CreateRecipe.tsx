@@ -185,14 +185,17 @@ export const CreateNewRecipe: React.FC = () => {
                 body: JSON.stringify(recipeData),
             });
 
+            const data = await response.json();
+
             if (response.ok) {
                 alert('Recipe submitted successfully!');
                 window.location.reload();
-            } else {
-                alert('Failed to submit recipe. Please try again.');
             }
-        } catch (error) {
-            console.error('Error submitting recipe:', error);
+            else {
+                alert(data['message']);
+            }
+        }
+        catch (error) {
             alert('An error occurred. Please try again later.');
         }
     };
@@ -241,7 +244,7 @@ export const CreateNewRecipe: React.FC = () => {
                 <Form.Control type="file" onChange={handleImageChange} className="bg-white" />
             </Form.Group>
             <Row className='mb-3'>
-                <Form.Group as={Col} className="mb-3" controlId="formRecipeEstimatedTime">
+                <Form.Group as={Col} xs={12} md={6} className="mb-3" controlId="formRecipeEstimatedTime">
                     <Form.Label>Estimated Time (minutes)</Form.Label>
                     <Form.Control
                         type="number"
@@ -254,7 +257,7 @@ export const CreateNewRecipe: React.FC = () => {
                         required
                     />
                 </Form.Group>
-                <Form.Group as={Col} className="mb-3" controlId="formRecipeEstimatedServings">
+                <Form.Group as={Col} xs={12} md={6} className="mb-3" controlId="formRecipeEstimatedServings">
                     <Form.Label>Number of Servings</Form.Label>
                     <Form.Control
                         type="number"
@@ -268,23 +271,11 @@ export const CreateNewRecipe: React.FC = () => {
                     />
                 </Form.Group>
             </Row>
-            <h3>Instructions</h3>
-            <Form.Group className="mb-3" controlId="formRecipeInstructions">
-                <Form.Control
-                    as="textarea"
-                    rows={6}
-                    placeholder="Provide step-by-step instructions..."
-                    value={instructions}
-                    onChange={(e) => setInstructions(e.target.value)}
-                    className="bg-white"
-                    required
-                />
-            </Form.Group>
             <h3>Ingredients</h3>
-            <Row className="">
-                <Col>Ingredient</Col>
-                <Col>Quantity</Col>
-                <Col>Quantity Unit</Col>
+            <Row className="text-center">
+                <Col xs={12} md={4}>Ingredient</Col>
+                <Col xs={6} md={3}>Quantity</Col>
+                <Col xs={6} md={4}>Quantity Unit</Col>
                 <Col xs="auto" className="d-flex align-items-center mb-1 invisible">
                     <span>
                         <FaTrash />
@@ -292,8 +283,8 @@ export const CreateNewRecipe: React.FC = () => {
                 </Col>
             </Row>
             {ingredients.map((ingredient, index) => (
-                <Row key={index} className="mb-1">
-                    <Col>
+                <Row key={index} className="mb-1 align-items-center text-center text-md-start">
+                    <Col xs={12} md={4}>
                         <CreatableAsyncSelect
                             cacheOptions
                             loadOptions={loadIngredientNames}
@@ -304,7 +295,7 @@ export const CreateNewRecipe: React.FC = () => {
                             className="text-nowrap"
                         />
                     </Col>
-                    <Col>
+                    <Col xs={6} md={3}>
                         <Form.Control
                             type="number"
                             placeholder="Quantity"
@@ -315,7 +306,7 @@ export const CreateNewRecipe: React.FC = () => {
                             min="0"
                         />
                     </Col>
-                    <Col>
+                    <Col xs={6} md={4}>
                         <CreatableAsyncSelect
                             cacheOptions
                             loadOptions={loadUnits}
@@ -338,6 +329,7 @@ export const CreateNewRecipe: React.FC = () => {
                     </Col>
                 </Row>
             ))}
+
             <div className="d-flex justify-content-center mt-3 btn-lg">
                 <span
                     className="text-success"
