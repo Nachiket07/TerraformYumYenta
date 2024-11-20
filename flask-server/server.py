@@ -28,14 +28,14 @@ SESSION_TYPE = 'redis'
 SESSION_PERMANENT = False;
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
-SESSION_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 
 # configuration of mail 
 app.config['MAIL_SERVER']='smtp.gmail.com'
 app.config['MAIL_PORT'] = 465
 app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
-app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
 #app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
 app.config['MAIL_USE_TLS'] = False
 app.config['MAIL_USE_SSL'] = True
