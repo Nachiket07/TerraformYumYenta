@@ -25,11 +25,16 @@ load_dotenv()
 app = Flask(__name__)
 
 SESSION_TYPE = 'redis'
-SESSION_PERMANENT = False;
+SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
+#Dev variables
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_SECURE = False
+#Prod variables
+#SESSION_COOKIE_SAMESITE = 'None'
+#SESSION_COOKIE_SECURE = True
+
 
 # configuration of mail 
 app.config['MAIL_SERVER']='smtp.gmail.com'
@@ -59,9 +64,6 @@ server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
-
-
-# Allow CORS for frontend running on http://localhost:5173
 
 url = os.getenv("DATABASE_URL")
 
