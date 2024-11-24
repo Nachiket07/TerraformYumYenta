@@ -4,11 +4,14 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from SubmitRecipe import submit_recipe
+from ForgotPassword import forgot_password
 from psycopg2 import sql
 from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
 from flask_session import Session
+from flask_mail import Mail, Message
 import redis
+
 
 CREATE_USERS_TABLE = (
     "CREATE TABLE IF NOT EXISTS users (user_id SERIAL PRIMARY KEY, email TEXT NOT NULL UNIQUE, username TEXT NOT NULL UNIQUE, password TEXT NOT NULL, dietary_pref dietary_prefs[]);"
@@ -22,11 +25,27 @@ load_dotenv()
 app = Flask(__name__)
 
 SESSION_TYPE = 'redis'
-SESSION_PERMANENT = False;
+SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
-SESSION_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SECURE = True
+#Dev variables
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
+#Prod variables
+#SESSION_COOKIE_SAMESITE = 'None'
+#SESSION_COOKIE_SECURE = True
+
+
+# configuration of mail 
+app.config['MAIL_SERVER']='smtp.gmail.com'
+app.config['MAIL_PORT'] = 465
+app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
+#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+app.config['MAIL_USE_TLS'] = False
+app.config['MAIL_USE_SSL'] = True
+mail = Mail(app)
+
 
 app.config.from_object(__name__)
 
@@ -44,8 +63,7 @@ server_session = Session(app)
 server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
-
-# Allow CORS for frontend running on http://localhost:5173
+app.register_blueprint(forgot_password)
 
 url = os.getenv("DATABASE_URL")
 
@@ -140,22 +158,39 @@ def login_user():
         user = cursor.fetchone()
         cursor.close()
         conn.close()
-        id = 0
-        password = 2
+        user_id = user[0]
+        password = user[2]
+        one_time_password = user[23]
 
         if user is None:
             return jsonify({"error": "Invalid email or password!"}), 401
 
-        stored_password = user[password]  
-        print(stored_password)
+        stored_password = password
+
         if not stored_password or len(stored_password) == 0:
             return jsonify({"error": "No password set for this user!"}), 401
         
+        if one_time_password:
+            if (bcrypt.check_password_hash(one_time_password,input_password)):
+                session["user_id"]=user_id
+                
+                conn = psycopg2.connect(url)
+                cursor = conn.cursor()
+                cursor.execute("""
+                UPDATE users
+                SET one_time_password = ''
+                WHERE user_id = %s
+                """, (user_id,))
+                conn.commit()
+                cursor.close()
+                conn.close()
+                return jsonify({"message": "Login successful!"}), 200
+
         if (bcrypt.check_password_hash(stored_password,input_password)):  
-            session["user_id"]=user[id]
+            session["user_id"]=user_id
             return jsonify({"message": "Login successful!"}), 200
         else:
-            return jsonify({"error": "Invalid email or password!"}), 200
+            return jsonify({"message": "Invalid email or password!"}), 401
 
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500

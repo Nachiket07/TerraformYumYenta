@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom"; // Import useNavigate
+import Modal from "react-bootstrap/Modal";
+import Button from 'react-bootstrap/Button';
+import Form from 'react-bootstrap/Form';
 
 interface Props {
   onLogin: (email: string, password: string) => Promise<void>;
@@ -8,18 +11,53 @@ interface Props {
 
 function Login({ onLogin, gotosingup }: Props) {
   const [email, setEmail] = useState("");
+  const [forgotpassEmail, setForgotpassEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate(); // Initialize navigate
+
+  const [showForgotPass, setShowForgotPass] = useState(false);
+  const handleShowForgotPass = () => setShowForgotPass(true);
+  const handleCloseForgotPass = () => setShowForgotPass(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await onLogin(email, password); // Await onLogin call
-      navigate("/"); // Navigate to homepage on success
     } catch (error) {
       console.error("Login failed:", error);
       alert("Login failed. Please check your credentials.");
     }
+  };
+
+  const handleForgotPassSubmit = async (inputValue: string) => {
+    // Regular expression for basic email validation
+    const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+
+    // Check if the input matches the email pattern
+    if (!emailPattern.test(inputValue)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    if (forgotpassEmail) {
+      try {
+
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/forgotpassword?query=${inputValue}`);
+        const data = await response.json();
+
+        if (response.ok) {
+          alert('If that email is associated with a valid account, an email will be sent containing a one-time password. Please use that password to sign-in and update your existing password from the Edit Profile page!');
+          return;
+        } else {
+          alert(data['message']);
+        }
+      } catch (error) {
+        console.error('Error sending email', error);
+        alert('Error sending email');
+      }
+    }
+
+    //setShowForgotPass(false);
   };
 
   return (
@@ -69,6 +107,44 @@ function Login({ onLogin, gotosingup }: Props) {
                 >
                   Don't have an account? Sign Up
                 </a>
+                <a
+                  className="d-block text-center mt-2 small"
+                  href="#"
+                  onClick={handleShowForgotPass}
+                >
+                  Forgot Password?
+                </a>
+                <Modal
+                  aria-labelledby="contained-modal-title-vcenter"
+                  centered
+                  show={showForgotPass}
+                  onHide={handleCloseForgotPass}>
+                  <Modal.Header closeButton>
+                    <Modal.Title>Reset Password</Modal.Title>
+                  </Modal.Header>
+                  <Modal.Body>
+                    <Form>
+                      <Form.Group className="mb-3" controlId="forgotPasswordForm">
+                        <Form.Label>Please enter the email associated with your account:</Form.Label>
+                        <Form.Control
+                          type="email"
+                          placeholder="example@example.com"
+                          value={forgotpassEmail}
+                          onChange={(e) => setForgotpassEmail(e.target.value)}
+                          autoFocus
+                        />
+                      </Form.Group>
+                    </Form>
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button variant="secondary" onClick={handleCloseForgotPass}>
+                      Close
+                    </Button>
+                    <Button variant="primary" onClick={() => handleForgotPassSubmit(forgotpassEmail)}>
+                      Reset Password
+                    </Button>
+                  </Modal.Footer>
+                </Modal>
               </form>
             </div>
           </div>

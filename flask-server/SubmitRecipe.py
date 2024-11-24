@@ -58,8 +58,22 @@ def submit_new_recipe():
     created_by=data.get('created_by')
     approval_status = 'Pending'
 
-    if not title or not ingredients_data or not dietary_info:
-        return jsonify({'error': 'Missing required fields'}), 400
+    if not title:
+        return jsonify({'message': 'Missing recipe title'}), 401
+    
+    if not ingredients_data:
+        return jsonify({'message': 'Missing ingredients'}), 401
+    
+    if not instructions:
+        return jsonify({'message': 'Missing instructions'}), 401
+    
+    for ingredient in ingredients_data:
+        if not ingredient[0]:
+            return jsonify({'message': 'Missing ingredient name'}), 401
+        if not ingredient[1]:
+            return jsonify({'message': 'Missing ingredient unit'}), 401
+        if not ingredient[2]:
+            return jsonify({'message': 'Missing ingredient quantity'}), 401
 
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
