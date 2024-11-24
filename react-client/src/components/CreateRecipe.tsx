@@ -271,6 +271,18 @@ export const CreateNewRecipe: React.FC = () => {
                     />
                 </Form.Group>
             </Row>
+            <h3>Instructions</h3>
+            <Form.Group className="mb-3" controlId="formRecipeInstructions">
+                <Form.Control
+                    as="textarea"
+                    rows={6}
+                    placeholder="Provide step-by-step instructions..."
+                    value={instructions}
+                    onChange={(e) => setInstructions(e.target.value)}
+                    className="bg-white"
+                    required
+                />
+            </Form.Group>
             <h3>Ingredients</h3>
             <Row className="text-center">
                 <Col xs={12} md={4}>Ingredient</Col>
