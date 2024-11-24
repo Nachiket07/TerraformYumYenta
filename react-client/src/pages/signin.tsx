@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Login from "../components/Login";
 import Signup from "../components/Signup";
 import { getCurrentUser } from "../components/UserAPIs";
-import { getUser } from "../components/UserContext"; // Import the context
+import { getUser } from "../components/UserContext";
 
 export function Signin() {
   const [login, setLogin] = useState(true);

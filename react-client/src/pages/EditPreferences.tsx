@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import { MultiValue } from "react-select";
-import { getUser } from "../components/UserContext"; // Import the context
+import { getUser } from "../components/UserContext";
+import UpdatePassword from "../components/UpdatePassword"
+import { Container } from "react-bootstrap";
 
 interface OptionType {
   value: string;
@@ -11,7 +13,7 @@ interface OptionType {
 const EditUserPreferences: React.FC = () => {
   const [allPreferences, setAllPreferences] = useState<OptionType[]>([]);
   const [userPreferences, setUserPreferences] = useState<OptionType[]>([]);
-  const userId = getUser().currentUser.id; // Replace this with the current user's ID fetched dynamically
+  const userId = getUser().currentUser.id;
 
   // Fetch all available dietary preferences
   const fetchAllPreferences = async () => {
@@ -81,59 +83,53 @@ const EditUserPreferences: React.FC = () => {
   }, []);
 
   return (
-    <div style={{ padding: "20px", maxWidth: "600px", margin: "auto", fontFamily: "Arial, sans-serif" }}>
-      <h3 style={{ textAlign: "center", marginBottom: "20px", color: "#2c3e50" }}>Edit Dietary Preferences</h3>
-      <Select
-        isMulti
-        options={allPreferences}
-        value={userPreferences}
-        onChange={handlePreferenceChange}
-        placeholder="Select dietary preferences"
-        noOptionsMessage={() => "No match found"}
-        styles={{
-          control: (base) => ({
-            ...base,
-            borderColor: "#bdc3c7",
-            borderRadius: "5px",
-            boxShadow: "none",
-            "&:hover": { borderColor: "#34495e" },
-          }),
-          multiValue: (base) => ({
-            ...base,
-            backgroundColor: "#ecf0f1",
-          }),
-          multiValueLabel: (base) => ({
-            ...base,
-            color: "#2c3e50",
-          }),
-          multiValueRemove: (base) => ({
-            ...base,
-            color: "#e74c3c",
-            "&:hover": {
-              backgroundColor: "#e74c3c",
-              color: "white",
-            },
-          }),
-        }}
-      />
-      <button
-        onClick={updateUserPreferences}
-        style={{
-          marginTop: "20px",
-          padding: "10px 20px",
-          backgroundColor: "#73877B", // Matches the navigation bar
-          color: "#fff",
-          border: "none",
-          borderRadius: "5px",
-          cursor: "pointer",
-          fontSize: "16px",
-          fontWeight: "bold",
-          width: "100%",
-        }}
-      >
-        Save Preferences
-      </button>
-    </div>
+    <div className="container my-3">
+      <div className="row justify-content-center">
+        <div className="col-md-6">
+          <h3 className="text-center">Edit Dietary Preferences</h3>
+          <Select
+            isMulti
+            options={allPreferences}
+            value={userPreferences}
+            onChange={handlePreferenceChange}
+            placeholder="Select dietary preferences"
+            noOptionsMessage={() => "No match found"}
+            styles={{
+              control: (base) => ({
+                ...base,
+                borderColor: "#bdc3c7",
+                borderRadius: "5px",
+                boxShadow: "none",
+                "&:hover": { borderColor: "#34495e" },
+              }),
+              multiValue: (base) => ({
+                ...base,
+                backgroundColor: "#ecf0f1",
+              }),
+              multiValueLabel: (base) => ({
+                ...base,
+                color: "#2c3e50",
+              }),
+              multiValueRemove: (base) => ({
+                ...base,
+                color: "#e74c3c",
+                "&:hover": {
+                  backgroundColor: "#e74c3c",
+                  color: "white",
+                },
+              }),
+            }}
+          />
+          <button
+            onClick={updateUserPreferences}
+            className="btn btn-primary my-2"
+          >
+            Save Preferences
+          </button>
+        </div>
+      </div>
+      <UpdatePassword />
+    </div >
   );
 };
 

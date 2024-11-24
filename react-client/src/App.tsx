@@ -8,7 +8,7 @@ import { About } from "./pages/about";
 import { CreateRecipe } from "./pages/CreateRecipe";
 import RecipeDetails from "./pages/recipeDetails";
 import { UserProfile } from "./pages/UserProfile";
-import { EditUserPreferences } from "./pages/EditPreferences";
+import EditUserPreferences from "./pages/EditPreferences";
 import RecipeSuggestion from "./pages/recipesuggestions";
 import ProtectedRoutes from "./components/ProtectedRoutes";
 import { UserRetrieve } from "./components/UserContext";
