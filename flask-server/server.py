@@ -10,6 +10,7 @@ from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
 from flask_session import Session
 from flask_mail import Mail, Message
+from Editprofile import *
 import redis
 
 
@@ -56,7 +57,8 @@ CORS(app, resources={r"/api/*": {"origins": [
     "https://yumyenta.com", 
     "https://react-client.fly.dev", 
     "http://127.0.0.1:5173", 
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "http://localhost:5000"
 ]}}, supports_credentials=True)
 
 server_session = Session(app)
@@ -64,6 +66,7 @@ server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
+app.register_blueprint(edit_profile)
 
 url = os.getenv("DATABASE_URL")
 
@@ -454,7 +457,6 @@ def get_recipe_details():
             cursor.close()
         if conn:
             conn.close()
-
 
 if __name__ == '__main__':
     # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed
