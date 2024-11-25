@@ -61,5 +61,53 @@ def forgotPassword():
 
     return jsonify(userEmail)
 
+
+# Route to handle upating a users password
+@forgot_password.route('/api/updatepassword', methods=['POST'])
+def update_password():
+    from server import bcrypt
+
+    data = request.get_json()
+    userId = data.get('userId')
+    currentPassword = data.get('currentPassword')
+    newPassword = data.get('newPassword')
+    storedNewPasword = bcrypt.generate_password_hash(newPassword).decode('utf8')
+
+    try:
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT password FROM users WHERE user_id = %s",
+            (userId,)
+        )
+        
+        storedPassword = cursor.fetchone()[0]
+        cursor.close()
+        conn.close()
+
+        if storedPassword is None:
+            return jsonify({"error": "Error finding account, try again later!"}), 401
+
+        if (bcrypt.check_password_hash(storedPassword,currentPassword)):  
+            try:
+                conn = psycopg2.connect(url)
+                cursor = conn.cursor()
+                cursor.execute("""
+                    UPDATE users
+                    SET password = %s
+                    WHERE user_id = %s
+                """, (storedNewPasword, userId))
+                conn.commit()
+                cursor.close()
+                conn.close()
+                return jsonify({"message": "Password Update Successful!"}), 200
+            except psycopg2.Error as e:
+                return jsonify({"error": str(e)}), 500
+        else:
+            return jsonify({"message": "Incorrect current password!"}), 401
+
+    except psycopg2.Error as e:
+        return jsonify({"error": str(e)}), 500
+
 if __name__ == '__main__':
     forgot_password.run(debug=True)
