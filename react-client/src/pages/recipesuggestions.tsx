@@ -4,13 +4,7 @@ import InputWithSuggestions from '../components/RecipeSuggestions/InputWithSugge
 import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredients';
 import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 import { useNavigate } from 'react-router-dom';
->>>>>>> remotes/origin/release/Iteration-2
-=======
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
 
 
 const RecipeSuggestion: React.FC = () => {
@@ -27,14 +21,8 @@ const RecipeSuggestion: React.FC = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [showPagination, setShowPagination] = useState(false);
   const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
   const navigate = useNavigate(); // useNavigate for programmatic navigation
->>>>>>> remotes/origin/release/Iteration-2
-=======
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
 
   const useApiForIngredients = true;
   const useApiForRecipes = true;
@@ -106,18 +94,8 @@ const RecipeSuggestion: React.FC = () => {
   const sendIngredients = async () => {
     try {
       const ingredientsQuery = selectedIngredients.join(',');
-<<<<<<< HEAD
-<<<<<<< HEAD
-      const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
-      
-=======
       const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
 
->>>>>>> remotes/origin/release/Iteration-2
-=======
-      const response = await fetch(`http://localhost:5000/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
-      
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
       if (!response.ok) {
         throw new Error('Failed to fetch recipes');
       }
@@ -136,18 +114,8 @@ const RecipeSuggestion: React.FC = () => {
 
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
-<<<<<<< HEAD
-<<<<<<< HEAD
-      const response = await fetch(`http://localhost:5000/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
-      
-=======
       const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
 
->>>>>>> remotes/origin/release/Iteration-2
-=======
-      const response = await fetch(`http://localhost:5000/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
-      
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
       if (!response.ok) {
         throw new Error('Failed to fetch recipe details');
       }
@@ -251,47 +219,6 @@ const RecipeSuggestion: React.FC = () => {
         )}
 
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
-     
-{/* Recipe Table Display */}
-{recipes.length > 0 && (
-  <table style={{
-    width: '100%',
-    marginTop: '20px',
-    borderCollapse: 'collapse',
-    border: '2px solid black'
-  }}>
-    <thead>
-      <tr>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Title</th>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Image</th>
-        <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Like</th>
-      </tr>
-    </thead>
-    <tbody>
-      {recipes.map((recipe, index) => (
-        <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
-          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-            <a href={`/recipe/${encodeURIComponent(recipe.title)}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              {recipe.title}
-            </a>
-          </td>
-          <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-            <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
-          </td>
-          <td style={{ padding: '10px' }}>
-            <FavButton />
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-)}
-<<<<<<< HEAD
-=======
 
         {/* Recipe Table Display */}
         {recipes.length > 0 && (
@@ -327,9 +254,6 @@ const RecipeSuggestion: React.FC = () => {
             </tbody>
           </table>
         )}
->>>>>>> remotes/origin/release/Iteration-2
-=======
->>>>>>> 2734e2c82dfc799e7c6d36ce0dcae1c0e9325966
 
 
 
