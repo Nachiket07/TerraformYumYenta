@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Login from "../components/Login";
 import Signup from "../components/Signup";
 import { getCurrentUser } from "../components/UserAPIs";
-import { getUser } from "../components/UserContext"; // Import the context
+import { getUser } from "../components/UserContext";
 
 export function Signin() {
   const [login, setLogin] = useState(true);
@@ -28,6 +28,7 @@ export function Signin() {
         const user = await getCurrentUser();
         setCurrentUser({ id: user.id, username: user.username }); // Update context state
         console.log("Login successful!");
+
         navigate("/");
       }
     } catch (error) {
@@ -51,8 +52,9 @@ export function Signin() {
         const error = await response.json();
         alert(`Signup failed: ${error.error}`);
       } else {
+        navigate("/");
         alert("Registration successful!");
-        setLogin(true);
+        handleLogin(email, password);
       }
     } catch (error) {
       console.error("Error during signup:", error);
