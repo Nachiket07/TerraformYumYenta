@@ -158,7 +158,7 @@ def login_user():
         conn = psycopg2.connect(url)
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT * FROM users WHERE email = %s",
+            "SELECT user_id,password,one_time_password FROM users WHERE email = %s",
             (email,)
         )
         
@@ -166,8 +166,8 @@ def login_user():
         cursor.close()
         conn.close()
         user_id = user[0]
-        password = user[2]
-        one_time_password = user[23]
+        password = user[1]
+        one_time_password = user[2]
 
         if user is None:
             return jsonify({"error": "Invalid email or password!"}), 401
