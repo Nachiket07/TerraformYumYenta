@@ -28,6 +28,7 @@ export function Signin() {
         const user = await getCurrentUser();
         setCurrentUser({ id: user.id, username: user.username }); // Update context state
         console.log("Login successful!");
+
         navigate("/");
       }
     } catch (error) {
@@ -51,8 +52,9 @@ export function Signin() {
         const error = await response.json();
         alert(`Signup failed: ${error.error}`);
       } else {
+        navigate("/");
         alert("Registration successful!");
-        setLogin(true);
+        handleLogin(email, password);
       }
     } catch (error) {
       console.error("Error during signup:", error);
