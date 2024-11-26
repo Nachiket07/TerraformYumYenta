@@ -4,7 +4,7 @@ import SearchRecipes from "../components/Admin/SearchRecipe";
 
 const AdminScreen = () => {
     return (
-        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", backgroundColor: "#f9f9f9" }}>
+        <div style={{ padding: "20px" }}>
             {/* Header */}
             <h2 style={{ textAlign: "center", marginBottom: "30px", color: "#2f4f4f" }}>
                 Admin Approval Panel
@@ -20,7 +20,6 @@ const AdminScreen = () => {
                     style={{
                         flex: 1,
                         marginRight: "20px",
-                        backgroundColor: "#fff",
                         border: "1px solid #ddd",
                         borderRadius: "8px",
                         padding: "20px",
@@ -35,7 +34,6 @@ const AdminScreen = () => {
                     style={{
                         flex: 1,
                         marginLeft: "20px",
-                        backgroundColor: "#fff",
                         border: "1px solid #ddd",
                         borderRadius: "8px",
                         padding: "20px",

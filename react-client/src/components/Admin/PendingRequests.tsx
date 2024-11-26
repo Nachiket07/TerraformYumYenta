@@ -79,11 +79,11 @@ const PendingRequests = () => {
                 </tbody>
             </table>
             <div style={{ marginTop: "10px" }}>
-                <button onClick={handlePrevPage} disabled={currentPage === 1}>
+                <button className="btn btn-primary" onClick={handlePrevPage} disabled={currentPage === 1}>
                     Previous
                 </button>
                 <span style={{ margin: "0 10px" }}>Page {currentPage}</span>
-                <button onClick={handleNextPage} disabled={currentPage * itemsPerPage >= dummyData.length}>
+                <button className="btn btn-primary" onClick={handleNextPage} disabled={currentPage * itemsPerPage >= dummyData.length}>
                     Next
                 </button>
             </div>

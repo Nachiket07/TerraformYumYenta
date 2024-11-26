@@ -53,14 +53,14 @@ const UpdatePassword: React.FC = () => {
     };
 
     return (
-        <div className="container mt-3 justify-content-center">
+        <div className="container mt-5 justify-content-center">
             <div className="row justify-content-center">
                 <div className="col-md-6">
                     <h3 className="text-center">Update Password</h3>
                     {message && <div className="alert alert-success">{message}</div>}
                     {error && <div className="alert alert-danger">{error}</div>}
                     <form onSubmit={handleSubmit}>
-                        <div className="mb-2">
+                        <div className="mb-3">
                             <label htmlFor="currentPassword" className="form-label">
                                 Current Password
                             </label>
@@ -102,7 +102,7 @@ const UpdatePassword: React.FC = () => {
                             />
                         </div>
 
-                        <button type="submit" className="btn btn-primary">
+                        <button type="submit" className="btn btn-primary my-2 w-100">
                             Update Password
                         </button>
                     </form>

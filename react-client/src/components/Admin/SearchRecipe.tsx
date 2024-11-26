@@ -154,16 +154,9 @@ const SearchRecipes = () => {
                 )}
             </div>
             <button
+                className="btn btn-primary mt-2"
                 onClick={handleSearch}
                 disabled={isSearchButtonDisabled}
-                style={{
-                    marginTop: "10px",
-                    backgroundColor: "blue",
-                    color: "white",
-                    padding: "5px 10px",
-                    border: "none",
-                    borderRadius: "4px",
-                }}
             >
                 Search
             </button>

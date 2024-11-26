@@ -125,11 +125,13 @@ const EditUserPreferences: React.FC = () => {
   return (
     <div className="container my-3">
       <div className="row justify-content-center">
+        <h1 className="text-center">Edit Profile</h1>
+        <hr></hr>
         <div className="col-md-6">
-          <h3 className="text-center">Edit Profile</h3>
+          <h3 className="text-center my-3">Edit Profile Picture</h3>
 
           {/* Profile Picture Section */}
-          <div className="text-center my-3">
+          <div className="text-center">
             {currentPicture ? (
               <img
                 src={currentPicture} // Display Base64-encoded picture
@@ -162,7 +164,7 @@ const EditUserPreferences: React.FC = () => {
             />
             <button
               onClick={handlePictureUpload}
-              className="btn btn-success"
+              className="btn btn-primary my-2 w-100"
               style={{ marginTop: "10px" }}
               disabled={!newPicture}
             >
@@ -171,7 +173,7 @@ const EditUserPreferences: React.FC = () => {
           </div>
 
           {/* Dietary Preferences Section */}
-          <h4 className="text-center">Edit Dietary Preferences</h4>
+          <h3 className="text-center mt-5 mb-3">Edit Dietary Preferences</h3>
           <Select
             isMulti
             options={allPreferences}
