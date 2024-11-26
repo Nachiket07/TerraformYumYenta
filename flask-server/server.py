@@ -386,7 +386,7 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date
+            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date, approvalstatus, recipe_id
             FROM recipes
             WHERE title = %s
         """, (recipe_title,))
@@ -405,6 +405,8 @@ def get_recipe_details():
         servings = recipe[4]
         dietary_info = recipe[5]
         creation_date = recipe[6]
+        approvalstatus = recipe[7]
+        recipeid = recipe[8]
 
         # Step 2: Process ingredients
         ingredients_data = []
@@ -450,6 +452,8 @@ def get_recipe_details():
             "servings": servings,
             "dietary_preferences": dietary_preferences,
             "creation_date": creation_date,
+            "approvalstatus": approvalstatus,
+            "recipeid": recipeid,
             "created_by": "yumyunta"
         }
 
@@ -715,8 +719,12 @@ def update_approval():
         # Get data from request
         data = request.json
         user_id = data.get('user_id')
+        #user_id = session.get("user_id") #Not sure why this is not working!
+        print(user_id)
+        print(session)
         recipe_id = data.get('recipe_id')
         approvalstatus = data.get('approval_status')
+        reason = data.get('reason')
 
         if not user_id or not recipe_id or not approvalstatus:
             return jsonify({"error": "Missing required fields"}), 400
@@ -737,10 +745,11 @@ def update_approval():
         update_recipe_query = sql.SQL("""
             UPDATE recipes
             SET approvalstatus = %s,
-                last_update_date = %s
+                last_update_date = %s,
+                rejected_reason = %s                   
             WHERE recipe_id = %s
         """)
-        cursor.execute(update_recipe_query, (approvalstatus, today, recipe_id))
+        cursor.execute(update_recipe_query, (approvalstatus, today, reason, recipe_id))
 
         # Fetch current reviewed_recipes for the user
         fetch_user_query = sql.SQL("SELECT reviewed_recipes FROM users WHERE user_id = %s")

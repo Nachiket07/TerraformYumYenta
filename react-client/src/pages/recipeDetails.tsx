@@ -27,6 +27,8 @@ interface RecipeDetails {
     created_by: string;
     creation_date: string;
     ingredients: Ingredient[];
+    approvalstatus: string;
+    recipeid: string
     instructions: string;
 }
 
@@ -163,10 +165,10 @@ export default function RecipeDetails() {
                         <Feedback />
                     </div>
                 </div>}
-                {currentUser.id > 0 && <div className="row border m-1 p-1 justify-content-evenly">
-                    <MyPopup />
+                {currentUser.id > 0 && currentUser.isadmin && recipeDetails?.approvalstatus == "Pending" && <div className="row border m-1 p-1 justify-content-evenly">
+                    <MyPopup recipeId={recipeDetails?.recipeid} userId={currentUser.id} />
                 </div>}
             </div>
         </>
     );
-}
+}   
