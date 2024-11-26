@@ -1,60 +1,56 @@
+from flask import Blueprint, request, jsonify, session  # Import session explicitly
 import psycopg2
-from flask import Blueprint, request, jsonify
-from psycopg2 import sql
 import os
 
-# Load database URL from environment variables
 url = os.getenv("DATABASE_URL")
 
-# Create a blueprint for user preferences
 edit_profile = Blueprint('edit_profile', __name__)
+
+@edit_profile.route('/api/getpreferences', methods=['GET'])
+def get_all_preferences():
+    """
+    Fetch all dietary preferences
+    """
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT dietary_pref_id, preference FROM dietary_preferences")
+        preferences = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
+        return jsonify(preferences)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
 
 @edit_profile.route('/api/getuserpreferences', methods=['GET'])
 def get_user_preferences():
     """
     Fetch user-specific dietary preferences
     """
-    user_id = request.args.get('user_id', None)
-
+    user_id = session.get("user_id")  # Restored session-based user identification
     if not user_id:
-        return jsonify({'error': 'Missing user_id'}), 400
+        return jsonify({"error": "User not logged in"}), 401
 
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
-
     try:
-        # Fetch dietary preferences for the user
-        cursor.execute("""
-            SELECT dietary_preferences 
-            FROM users 
-            WHERE user_id = %s
-        """, (user_id,))
+        cursor.execute("SELECT dietary_preferences FROM users WHERE user_id = %s", (user_id,))
         result = cursor.fetchone()
 
-        if not result or result[0] is None:
-            return jsonify([])  # No preferences set
+        if not result or not result[0]:
+            return jsonify([])
 
-        # Convert fetched Decimal IDs to a list of strings
-        dietary_pref_ids = [str(pref_id) for pref_id in result[0]]
-
-        # Fetch preference names for the preference IDs
-        cursor.execute("""
-            SELECT dietary_pref_id, preference 
-            FROM dietary_preferences 
-            WHERE dietary_pref_id = ANY(%s::integer[])
-        """, (dietary_pref_ids,))
+        preference_ids = result[0]
+        cursor.execute("SELECT dietary_pref_id, preference FROM dietary_preferences WHERE dietary_pref_id = ANY(%s)", (preference_ids,))
         preferences = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
-
-        cursor.close()
-        conn.close()
-
         return jsonify(preferences)
-
     except Exception as e:
-        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
         cursor.close()
         conn.close()
-        return jsonify({'error': str(e)}), 500
 
 
 @edit_profile.route('/api/setuserpreferences', methods=['POST'])
@@ -62,40 +58,25 @@ def update_user_preferences():
     """
     Update user-specific dietary preferences
     """
+    user_id = session.get("user_id")  # Restored session-based user identification
     data = request.json
-    user_id = data.get('user_id')
-    preferences = data.get('preferences', [])  # List of preference IDs
+    preferences = data.get('preferences', [])
 
     if not user_id:
-        return jsonify({'error': 'Missing user_id'}), 400
+        return jsonify({'error': 'User not logged in'}), 401
 
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
 
     try:
-        if preferences:  # If preferences are provided
-            # Format preferences as a PostgreSQL array string
+        if preferences:
             preferences_array = "{" + ",".join(preferences) + "}"
-
-            # Validate preference IDs (ensure they exist in the dietary_preferences table)
-            cursor.execute("""
-                SELECT dietary_pref_id 
-                FROM dietary_preferences 
-                WHERE dietary_pref_id = ANY(%s::integer[])
-            """, (preferences,))
-            valid_preferences = [str(row[0]) for row in cursor.fetchall()]  # Ensure IDs are strings
-
-            if set(preferences) != set(valid_preferences):
-                return jsonify({'error': 'One or more invalid dietary preference IDs'}), 400
-
-            # Update the user's dietary preferences
             cursor.execute("""
                 UPDATE users 
                 SET dietary_preferences = %s 
                 WHERE user_id = %s
             """, (preferences_array, user_id))
-
-        else:  # If no preferences are provided (user removed all preferences)
+        else:
             cursor.execute("""
                 UPDATE users 
                 SET dietary_preferences = NULL 
@@ -103,17 +84,68 @@ def update_user_preferences():
             """, (user_id,))
 
         conn.commit()
-        cursor.close()
-        conn.close()
         return jsonify({'message': 'Preferences updated successfully'})
-
     except Exception as e:
         conn.rollback()
+        return jsonify({'error': str(e)}), 500
+    finally:
         cursor.close()
         conn.close()
-        return jsonify({'error': str(e)}), 500
+
+import base64  # Import Base64 for encoding binary data
+
+@edit_profile.route('/api/getuserpicture', methods=['GET'])
+def get_user_picture():
+    """
+    Fetch the user's profile picture
+    """
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "User not logged in"}), 401
+
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT profile_picture FROM users WHERE user_id = %s", (user_id,))
+        result = cursor.fetchone()
+
+        if result and result[0]:  # Check if profile_picture exists
+            # Encode the binary data to Base64
+            base64_picture = base64.b64encode(result[0]).decode('utf-8')
+            return jsonify({"picture_url": f"data:image/jpeg;base64,{base64_picture}"}), 200
+        else:
+            return jsonify({"picture_url": None}), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
 
 
-# Run the Flask app
-if __name__ == '__main__':
-    edit_profile.run(debug=True)
+
+@edit_profile.route('/api/updateuserpicture', methods=['POST'])
+def update_user_picture():
+    """
+    Update the user's profile picture
+    """
+    user_id = session.get("user_id")
+    if not user_id:
+        return jsonify({"error": "User not logged in"}), 401
+
+    picture_file = request.files.get('profile_picture')
+    if not picture_file:
+        return jsonify({"error": "No file provided"}), 400
+
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    try:
+        cursor.execute("UPDATE users SET profile_picture = %s WHERE user_id = %s", (picture_file.read(), user_id))
+        conn.commit()
+        return jsonify({"message": "Profile picture updated successfully!"}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()

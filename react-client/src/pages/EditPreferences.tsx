@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
-import { MultiValue } from "react-select";
-import { getUser } from "../components/UserContext";
-import UpdatePassword from "../components/UpdatePassword"
-import { Container } from "react-bootstrap";
+import UpdatePassword from "../components/UpdatePassword";
 
 interface OptionType {
   value: string;
@@ -13,13 +10,17 @@ interface OptionType {
 const EditUserPreferences: React.FC = () => {
   const [allPreferences, setAllPreferences] = useState<OptionType[]>([]);
   const [userPreferences, setUserPreferences] = useState<OptionType[]>([]);
-  const userId = getUser().currentUser.id;
+  const [currentPicture, setCurrentPicture] = useState<string | null>(null); // Stores Base64 profile picture
+  const [newPicture, setNewPicture] = useState<File | null>(null);
+
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   // Fetch all available dietary preferences
   const fetchAllPreferences = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getpreferences`);
-      if (!response.ok) throw new Error("Failed to fetch dietary preferences");
+      const response = await fetch(`${backendUrl}/api/getpreferences`, {
+        credentials: "include",
+      });
       const data = await response.json();
       setAllPreferences(
         data.map((pref: { id: number; name: string }) => ({
@@ -35,8 +36,9 @@ const EditUserPreferences: React.FC = () => {
   // Fetch user-specific dietary preferences
   const fetchUserPreferences = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/getuserpreferences?user_id=${userId}`);
-      if (!response.ok) throw new Error("Failed to fetch user preferences");
+      const response = await fetch(`${backendUrl}/api/getuserpreferences`, {
+        credentials: "include",
+      });
       const data = await response.json();
       setUserPreferences(
         data.map((pref: { id: number; name: string }) => ({
@@ -49,87 +51,144 @@ const EditUserPreferences: React.FC = () => {
     }
   };
 
-  // Update user-specific dietary preferences
-  const updateUserPreferences = async () => {
+  // Fetch user profile picture
+  const fetchUserPicture = async () => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/setuserpreferences`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: userId,
-          preferences: userPreferences.map((pref) => pref.value), // Send only the IDs
-        }),
+      const response = await fetch(`${backendUrl}/api/getuserpicture`, {
+        credentials: "include",
       });
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to update preferences");
-      }
-      alert("Preferences updated successfully!");
+      const data = await response.json();
+      setCurrentPicture(data.picture_url || null); // Set the Base64 picture URL
     } catch (error) {
-      console.error("Error updating preferences:", error);
-      alert(`Failed to update preferences: ${error}`);
+      console.error("Error fetching user picture:", error);
     }
   };
 
-  // Handle changes in the Select component
-  const handlePreferenceChange = (selected: MultiValue<OptionType>) => {
-    setUserPreferences(selected as OptionType[]);
+  // Handle picture upload
+  const handlePictureUpload = async () => {
+    if (!newPicture) return;
+
+    const formData = new FormData();
+    formData.append("profile_picture", newPicture);
+
+    try {
+      const response = await fetch(`${backendUrl}/api/updateuserpicture`, {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (response.ok) {
+        await fetchUserPicture(); // Refresh the profile picture
+        alert("Profile picture updated successfully!");
+      } else {
+        alert("Failed to update the picture.");
+      }
+    } catch (error) {
+      console.error("Error uploading picture:", error);
+    }
   };
 
-  // Fetch data on component mount
+  // Handle dietary preference changes
+  const handlePreferenceChange = (selected: OptionType[]) => {
+    setUserPreferences(selected);
+  };
+
+  // Update user preferences
+  const updateUserPreferences = async () => {
+    try {
+      const response = await fetch(`${backendUrl}/api/setuserpreferences`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          preferences: userPreferences.map((pref) => pref.value),
+        }),
+      });
+
+      if (response.ok) {
+        alert("Preferences updated successfully!");
+      } else {
+        alert("Failed to update preferences.");
+      }
+    } catch (error) {
+      console.error("Error updating preferences:", error);
+    }
+  };
+
   useEffect(() => {
     fetchAllPreferences();
     fetchUserPreferences();
+    fetchUserPicture();
   }, []);
 
   return (
     <div className="container my-3">
       <div className="row justify-content-center">
         <div className="col-md-6">
-          <h3 className="text-center">Edit Dietary Preferences</h3>
+          <h3 className="text-center">Edit Profile</h3>
+
+          {/* Profile Picture Section */}
+          <div className="text-center my-3">
+            {currentPicture ? (
+              <img
+                src={currentPicture} // Display Base64-encoded picture
+                alt="User Profile"
+                style={{
+                  width: "150px",
+                  height: "150px",
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  marginBottom: "10px",
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: "150px",
+                  height: "150px",
+                  borderRadius: "50%",
+                  backgroundColor: "#ccc",
+                  display: "inline-block",
+                  marginBottom: "10px",
+                }}
+              />
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setNewPicture(e.target.files?.[0] || null)}
+              className="form-control my-2"
+            />
+            <button
+              onClick={handlePictureUpload}
+              className="btn btn-success"
+              style={{ marginTop: "10px" }}
+              disabled={!newPicture}
+            >
+              Upload Picture
+            </button>
+          </div>
+
+          {/* Dietary Preferences Section */}
+          <h4 className="text-center">Edit Dietary Preferences</h4>
           <Select
             isMulti
             options={allPreferences}
             value={userPreferences}
-            onChange={handlePreferenceChange}
+            onChange={(selected) => handlePreferenceChange(selected as OptionType[])}
             placeholder="Select dietary preferences"
-            noOptionsMessage={() => "No match found"}
-            styles={{
-              control: (base) => ({
-                ...base,
-                borderColor: "#bdc3c7",
-                borderRadius: "5px",
-                boxShadow: "none",
-                "&:hover": { borderColor: "#34495e" },
-              }),
-              multiValue: (base) => ({
-                ...base,
-                backgroundColor: "#ecf0f1",
-              }),
-              multiValueLabel: (base) => ({
-                ...base,
-                color: "#2c3e50",
-              }),
-              multiValueRemove: (base) => ({
-                ...base,
-                color: "#e74c3c",
-                "&:hover": {
-                  backgroundColor: "#e74c3c",
-                  color: "white",
-                },
-              }),
-            }}
           />
           <button
             onClick={updateUserPreferences}
-            className="btn btn-primary my-2"
+            className="btn btn-primary my-2 w-100"
           >
             Save Preferences
           </button>
         </div>
       </div>
       <UpdatePassword />
-    </div >
+    </div>
   );
 };
 
