@@ -1,7 +1,7 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useState ,useEffect} from "react";
 import { getUser } from "../components/UserContext"; // Import the context
-// import RecipeCards from "../components/RecipeCards";
+import RecipeCards from "../components/RecipeCards";
 import { getCurrentUser } from "../components/UserAPIs";
 
 export function UserProfile() {
@@ -77,8 +77,6 @@ console.log(profileDetails?.title)
                     <p>About yourself.</p>
                     <p className="p-0 m-0"><strong>Name: </strong>Username</p>
                     <p className="p-0 m-0"><strong>Email: </strong>email</p>
-                    <p className="p-0 m-0"><strong>DOB: </strong>Date of birth</p>
-                    <p className="p-0 m-0"><strong>Profession: </strong>software engineer</p>
                     <p className="p-0 m-0"><strong>Active since: </strong>always</p>
                 </div>
             </div>
@@ -112,8 +110,8 @@ console.log(profileDetails?.title)
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4>Recipies Submitted</h4>
-                    {/* <RecipeCards /> */}
+                    <h4 className="">Recipies Submitted</h4>
+                    <RecipeCards />
                 </div>
             </div>
         </div>
