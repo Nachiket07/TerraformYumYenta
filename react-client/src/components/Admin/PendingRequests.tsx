@@ -10,7 +10,7 @@ const PendingRequests = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
 
-    const useDummyData = false;
+    const useDummyData = true;
     const itemsPerPage = 10;
 
     const dummyData: Recipe[] = Array.from({ length: 25 }, (_, i) => ({

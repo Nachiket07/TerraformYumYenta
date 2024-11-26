@@ -18,7 +18,7 @@ const SearchRecipes = () => {
     const [searchTriggered, setSearchTriggered] = useState(false);
 
     // Boolean to toggle between server search and dummy data
-    const useServerSearch = true;
+    const useServerSearch = false;
 
     // Items per page for pagination
     const itemsPerPage = 10;
