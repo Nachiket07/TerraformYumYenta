@@ -82,22 +82,25 @@ def getCurrentUser():
         return jsonify({
             "user_id" : -1,
             "username" : "",
-            "email" : ""
+            "email" : "",
+            "isadmin":False
         })
     
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
-    cursor.execute("SELECT user_id,username,email FROM users WHERE user_id = %s", (user_id,))
+    cursor.execute("SELECT user_id,username,email,isadmin FROM users WHERE user_id = %s", (user_id,))
 
     currentUser = cursor.fetchone()
     currentUserId = currentUser[0]
     currentUsername = currentUser[1]
     currentEmail = currentUser[2]
+    isadmin = currentUser[3]
 
     return jsonify({
         "user_id" : currentUserId,
         "username" : currentUsername,
-        "email" : currentEmail
+        "email" : currentEmail,
+        "isadmin": isadmin,
     })
 
 @app.route('/api/logout', methods=['GET'])

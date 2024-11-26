@@ -18,7 +18,7 @@ export const NavBar = () => {
 
     const fetchUserLogout = async () => {
         await userLogout();
-        setCurrentUser({ id: -1, username: "" });
+        setCurrentUser({ id: -1, username: "", isadmin:false });
         navigate('/home');
     };
 
@@ -43,6 +43,7 @@ export const NavBar = () => {
                         <Nav.Link eventKey="3" className="mx-3" onClick={() => navigate('/about')}>About the Team</Nav.Link>
                         {currentUser.id >= 0 && <Nav.Link eventKey="4" className="mx-3" onClick={() => navigate('/recipesuggestions')}>Recipe Suggestion</Nav.Link>}
                         {currentUser.id >= 0 && <Nav.Link eventKey="5" className="mx-3" onClick={() => navigate('/createrecipe')}>Create Recipe</Nav.Link>}
+                        {currentUser.id >= 0 && currentUser.isadmin && <Nav.Link eventKey="9" className="mx-3" onClick={() => navigate('/adminapproval')}>Admin Approval</Nav.Link>}
                     </Nav>
                     {!isSignInPage && currentUser.id === -1 && (
                         <Nav.Link eventKey="6" className="btn btn-outline-secondary text-light m-2 px-2 py-1" onClick={() => navigate('/signin')}>
@@ -57,7 +58,7 @@ export const NavBar = () => {
                                 title={<span className="text-light">{currentUser.username}</span>}
                             >
                                 {!isUserProfilePage && (<Dropdown.Item eventKey="7" onClick={() => navigate('/userprofile')} > View Profile</Dropdown.Item>)}
-                                {!isUserPreferencesPage && (<Dropdown.Item eventKey="8" onClick={() => navigate('/editpreferences')}>Edit Profile</Dropdown.Item>)}
+                                {!isUserPreferencesPage && (<Dropdown.Item eventKey="8" onClick={() => navigate('/edituserpreferences')}>Edit Profile</Dropdown.Item>)}
                                 <Dropdown.Divider />
                                 <Dropdown.Item onClick={(e) => {
                                     e.preventDefault();
