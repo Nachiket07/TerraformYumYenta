@@ -207,11 +207,11 @@ const SearchRecipes = () => {
             {/* Pagination Controls */}
             {!loading && searchResults.length > 0 && (
                 <div style={{ marginTop: "10px" }}>
-                    <button onClick={handlePrevPage} disabled={currentPage === 1}>
+                    <button className="btn btn-primary mt-2" onClick={handlePrevPage} disabled={currentPage === 1}>
                         Previous
                     </button>
                     <span style={{ margin: "0 10px" }}>Page {currentPage}</span>
-                    <button onClick={handleNextPage} disabled={currentPage * itemsPerPage >= searchResults.length}>
+                    <button className="btn btn-primary mt-2" onClick={handleNextPage} disabled={currentPage * itemsPerPage >= searchResults.length}>
                         Next
                     </button>
                 </div>
