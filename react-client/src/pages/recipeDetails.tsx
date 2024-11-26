@@ -10,8 +10,10 @@ import Feedback from "../components/feedbackCards";
 import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
 import { Navbar, Nav } from 'react-bootstrap';
-import { useLocation } from "react-router-dom";
+import { Form, useLocation } from "react-router-dom";
 
+import { getUser } from "../components/UserContext"; // Import the context
+import MyPopup from "../components/AdminRejectPopup";
 // Define types for recipe details
 interface Ingredient {
     name: string;
@@ -86,6 +88,8 @@ export default function RecipeDetails() {
         }
     }, [called]);
 
+    const { currentUser, setCurrentUser } = getUser();
+
     return (
         <>
             <div className="container">
@@ -144,7 +148,7 @@ export default function RecipeDetails() {
                         </div>
                     </div>
                 </div>
-                <div className="row border m-1 p-1 justify-content-evenly">
+                {currentUser.id > 0 && <div className="row border m-1 p-1 justify-content-evenly">
                     <div className="border-0 mx-auto">
                         <h4>Feedback</h4>
                         {!giveFeedback && <button className="border-0 mx-auto" style={buttonStyle} onClick={() => setGiveFeedback(true)}>
@@ -158,7 +162,10 @@ export default function RecipeDetails() {
                     <div className="border-0 mx-auto">
                         <Feedback />
                     </div>
-                </div>
+                </div>}
+                {currentUser.id > 0 && <div className="row border m-1 p-1 justify-content-evenly">
+                    <MyPopup />
+                </div>}
             </div>
         </>
     );
