@@ -8,19 +8,19 @@ export const getCurrentUser = async () => {
 
         if (!response.ok) {
             console.error('Failed to fetch current user:', response.statusText);
-            return { "id": -1, "username": "" };  // Return -1 if there was an issue with the response
+            return { "id": -1, "username": "", "isadmin": false };  // Return -1 if there was an issue with the response
         }
 
         const data = await response.json();
         if (data.user_id > -1) {
-            return { "id": data.user_id, "username": data.username };
+            return { "id": data.user_id, "username": data.username, "isadmin": data.isadmin };
         }
         else {
-            return { "id": -1, "username": "" };
+            return { "id": -1, "username": "", 'isadmin': false };
         }
     } catch (error) {
         console.error('Error fetching current user:', error);
-        return { "id": -1, "username": "" };  // Return -1 if an error occurred
+        return { "id": -1, "username": "", "isadmin":false };  // Return -1 if an error occurred
     }
 };
 
