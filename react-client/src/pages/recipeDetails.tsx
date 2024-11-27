@@ -148,6 +148,7 @@ export default function RecipeDetails() {
                     <div className="row border m-1 p-1 justify-content-evenly">
                         <div>
                             <h4>Instructions:</h4>
+                            <div dangerouslySetInnerHTML={{ __html: instructionsList1 ?? "" }} />
                             <ol>
                                 {instructionsList.map((instruction, index) => (
                                     <li key={index}>{instruction}</li>
