@@ -18,7 +18,7 @@ export const NavBar = () => {
 
     const fetchUserLogout = async () => {
         await userLogout();
-        setCurrentUser({ id: -1, username: "", isadmin:false });
+        setCurrentUser({ id: -1, username: "", isadmin: false });
         navigate('/home');
     };
 
@@ -39,8 +39,6 @@ export const NavBar = () => {
                 <Navbar.Collapse id="basic-navbar-nav">
                     <Nav className="me-auto">
                         <Nav.Link eventKey="1" className="mx-3" onClick={() => navigate('/')}>Home</Nav.Link>
-                        <Nav.Link eventKey="2" className="mx-3" onClick={() => navigate('/instructions')}>How it Works</Nav.Link>
-                        <Nav.Link eventKey="3" className="mx-3" onClick={() => navigate('/about')}>About the Team</Nav.Link>
                         {currentUser.id >= 0 && <Nav.Link eventKey="4" className="mx-3" onClick={() => navigate('/recipesuggestions')}>Recipe Suggestion</Nav.Link>}
                         {currentUser.id >= 0 && <Nav.Link eventKey="5" className="mx-3" onClick={() => navigate('/createrecipe')}>Create Recipe</Nav.Link>}
                         {currentUser.id >= 0 && currentUser.isadmin && <Nav.Link eventKey="9" className="mx-3" onClick={() => navigate('/adminapproval')}>Admin Approval</Nav.Link>}
