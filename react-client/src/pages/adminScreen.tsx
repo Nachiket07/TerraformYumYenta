@@ -43,14 +43,6 @@ const AdminScreen = () => {
                     <SearchRecipes />
                 </div>
             </div>
-
-            {/* Horizontal Separation */}
-            <hr style={{ border: "1px solid #ccc", marginTop: "20px" }} />
-
-            {/* Footer */}
-            <footer style={{ textAlign: "center", marginTop: "20px", color: "#2f4f4f", fontSize: "14px" }}>
-                © 2024 YumYenta Admin Panel. All rights reserved.
-            </footer>
         </div>
     );
 };
