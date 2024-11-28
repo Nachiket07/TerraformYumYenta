@@ -32,21 +32,21 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-SESSION_COOKIE_SAMESITE = 'Lax'
-SESSION_COOKIE_SECURE = False
+#SESSION_COOKIE_SAMESITE = 'Lax'
+#SESSION_COOKIE_SECURE = False
 #Prod variables
-#SESSION_COOKIE_DOMAIN = ".yumyenta.com"
-#SESSION_COOKIE_HTTPONLY = True
-#SESSION_COOKIE_SAMESITE = 'None'  # Use 'Lax' for local dev if needed
-#SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_DOMAIN = ".yumyenta.com"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'None'  # Use 'Lax' for local dev if needed
+SESSION_COOKIE_SECURE = True
 
 
 # configuration of mail 
 app.config['MAIL_SERVER']='smtp.gmail.com'
 app.config['MAIL_PORT'] = 465
 app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
-app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
-#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
 app.config['MAIL_USE_TLS'] = False
 app.config['MAIL_USE_SSL'] = True
 mail = Mail(app)
