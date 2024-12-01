@@ -521,7 +521,8 @@ def get_proposed_recipes():
                 "title": recipe[1],
                 "image": recipe[2],
                 "approval_status": recipe[3],
-                "creation_date": recipe[4].strftime("%Y-%m-%d")
+                "creation_date": recipe[4].strftime("%Y-%m-%d"),
+                "recipe_id": recipe[0]
             }
             for recipe in recipes
         ]

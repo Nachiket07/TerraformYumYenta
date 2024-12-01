@@ -3,38 +3,12 @@ import { useState ,useEffect} from "react";
 import { getUser } from "../components/UserContext"; // Import the context
 import RecipeCards from "../components/RecipeCards";
 import { getCurrentUser } from "../components/UserAPIs";
+import { useNavigate } from "react-router-dom";
 
 export function UserProfile() {
 
-    interface ProfileDetails {
-        title: string;
-        image: string;
-        approval_status: string;
-        creation_date: string;
-    }
-    const [profileDetails, setProfileDetails] = useState<ProfileDetails | null>(null);
     const [called, giveCall] = useState(false);
-    const getProfileInfo = async () => {
-        try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes=${currentUser.id}`);
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipe');
-            }
-    
-            const data: ProfileDetails = await response.json();
-            setProfileDetails(data);
-            console.log('Response from API:', data);
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
-    
-    useEffect(() => {
-        if (!called) {
-            getProfileInfo();
-            giveCall(true);
-        }
-    }, [called]);
+
 
     const imgstyle: React.CSSProperties = {
         // width: '100%',
@@ -52,22 +26,99 @@ export function UserProfile() {
         justifyContent:'center',
         backgroundColor: '#6A9373'
     };
-const { currentUser, setCurrentUser } = getUser();
+    const { currentUser, setCurrentUser } = getUser();
 
-const [isPopupOpen, setIsPopupOpen] = useState(false);
+    const navigate = useNavigate();
+    const handleNavigate = (path:string) => {
+        navigate(path);
+    };
 
-const openPopup = () => setIsPopupOpen(true);
-const closePopup = () => setIsPopupOpen(false);
-console.log(profileDetails?.title)
+    interface recipe {
+        approval_status: string,
+        creation_date: string,
+        image: string | '../src/assets/images/images.jpg',
+        recipe_id: number,
+        title: string,
+    }
+    const [recipeDetails, setRecipeDetails] = useState<recipe[] | null>([]);
+    const GetRecipes = async (uid :number) => {
+        try {
+            const payload = {
+                user_id: currentUser.id,
+            };
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes`,{
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+            // console.log(response)
+            if (!response.ok) {
+                throw new Error('Failed to get the Recipes');
+            }
+console.log(response)
+            const data: {"recipes": recipe[]} = await response.json();
+            setRecipeDetails(data.recipes);
+            console.log('Response from API:', data);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const [currentPicture, setCurrentPicture] = useState<string | '../src/assets/images/images.jpg'>(String); // Stores Base64 profile picture
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const fetchUserPicture = async () => {
+        try {
+            const response = await fetch(`${backendUrl}/api/getuserpicture`, {
+                credentials: "include",
+            });
+            const data = await response.json();
+            setCurrentPicture(data.picture_url || null); // Set the Base64 picture URL
+        } catch (error) {
+            console.error("Error fetching user picture:", error);
+        }
+    };
+
+    const [userPreferences, setUserPreferences] = useState<{value: string;label: string;}[]>([]);
+    const fetchUserPreferences = async () => {
+        try {
+            const response = await fetch(`${backendUrl}/api/getuserpreferences`, {
+                credentials: "include",
+            });
+            const data = await response.json();
+            setUserPreferences(
+                data.map((pref: { id: number; name: string }) => ({
+                    value: String(pref.id),
+                    label: pref.name,
+                }))
+            );
+        } catch (error) {
+            console.error("Error fetching user preferences:", error);
+        }
+    };
+
+    useEffect(() => {
+        if (!called) {
+            GetRecipes(currentUser.id);
+            giveCall(true);
+            fetchUserPicture();
+            fetchUserPreferences();
+        }
+    }, [called]);
+    console.log(userPreferences)
+
     return (
         <div className="container">
             <div className="row m-2 p-2 border border-3 border-success rounded">
                 <div className="col-4 col-lg-3 border-0">
                     <div className="row mx-auto" style={{ aspectRatio: '1 / 1', width: '100%'}}>
-                        <img className='' style={imgstyle} src='../src/assets/images/images.jpg' alt='No image' />
+                        {/* <img className='' style={imgstyle} src='../src/assets/images/images.jpg' alt='No image' /> */}
+                        <img className='' style={imgstyle} src={currentPicture} alt='No image' />
                     </div>
                     <div className="row p-0 m-0">
-                        <button className='mx-auto border-0 mt-3' style={{ objectFit: 'cover', backgroundColor: 'transparent', color: '#6A9373' }}>
+                        <button className='mx-auto border-0 mt-3' style={{ objectFit: 'cover', backgroundColor: 'transparent', color: '#6A9373' }}
+                                onClick={() => handleNavigate('/edituserpreferences')}>
                             <h4><i className="bi bi-pencil"></i> Update <span className="d-none d-lg-inline">Profile</span></h4>
                         </button>
                     </div>
@@ -75,8 +126,9 @@ console.log(profileDetails?.title)
                 <div className="col-8 col-lg-9 border-0 mx-auto">
                     <h2>{currentUser.username}</h2>
                     <p>About yourself.</p>
-                    <p className="p-0 m-0"><strong>Name: </strong>Username</p>
+                    <p className="p-0 m-0"><strong>Name: </strong>{currentUser.username}</p>
                     <p className="p-0 m-0"><strong>Email: </strong>email</p>
+                    <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{userPreferences.map(pref =>(pref.label +','))}</p>
                     <p className="p-0 m-0"><strong>Active since: </strong>always</p>
                 </div>
             </div>
@@ -111,7 +163,7 @@ console.log(profileDetails?.title)
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
                     <h4 className="">Recipies Submitted</h4>
-                    <RecipeCards />
+                    <RecipeCards  recipesData = {recipeDetails} />
                 </div>
             </div>
         </div>

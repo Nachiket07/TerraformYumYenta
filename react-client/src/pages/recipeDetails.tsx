@@ -61,6 +61,7 @@ export default function RecipeDetails() {
     const [called, giveCall] = useState(false);
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
+    const [instructionsList1, setInstructionsList1] = useState<string>();
 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
@@ -76,8 +77,13 @@ export default function RecipeDetails() {
             const data: RecipeDetails = await response.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            setInstructionsList(data.instructions.split("\n"));
-            console.log('Response from API:', data);
+            if(data.instructions.includes("<li>")){
+                setInstructionsList1(data.instructions)
+            }
+            else {
+                setInstructionsList(data.instructions.split("\n"));
+            }
+                console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -142,6 +148,7 @@ export default function RecipeDetails() {
                     <div className="row border m-1 p-1 justify-content-evenly">
                         <div>
                             <h4>Instructions:</h4>
+                            <div dangerouslySetInnerHTML={{ __html: instructionsList1 ?? "" }} />
                             <ol>
                                 {instructionsList.map((instruction, index) => (
                                     <li key={index}>{instruction}</li>
@@ -150,7 +157,7 @@ export default function RecipeDetails() {
                         </div>
                     </div>
                 </div>
-                {currentUser.id > 0 && <div className="row border m-1 p-1 justify-content-evenly">
+                {currentUser.id > 0 && recipeDetails?.approvalstatus == "approved" && <div className="row border m-1 p-1 justify-content-evenly">
                     <div className="border-0 mx-auto">
                         <h4>Feedback</h4>
                         {!giveFeedback && <button className="border-0 mx-auto" style={buttonStyle} onClick={() => setGiveFeedback(true)}>
