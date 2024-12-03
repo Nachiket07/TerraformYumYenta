@@ -1081,11 +1081,21 @@ def saved():
             return jsonify({"message": "No saved recipes found"}), 404
 
         # Query to fetch the recipe titles based on the saved_recipe ids
-        cursor.execute("SELECT title FROM recipes WHERE recipe_id = ANY(%s);", (saved_recipe_ids,))
+        cursor.execute('''SELECT recipe_id, title, image, approvalstatus, creation_date
+                        FROM recipes WHERE recipe_id = ANY(%s);''', (saved_recipe_ids,))
         recipes = cursor.fetchall()
 
         # Extract recipe titles from the query result
-        recipe_titles = [recipe[0] for recipe in recipes]
+        recipe_titles = [
+                    {
+                        "title" : recipe[1],
+                        "image" : recipe[2],
+                        "approval_status":recipe[3],
+                        "creation_date":recipe[4].strftime("%Y-%m-%d"),
+                        "recipe_id":recipe[0]
+                    }
+                    for recipe in recipes
+                ]
 
         # Return the list of recipe titles
         return jsonify({"recipes": recipe_titles})
