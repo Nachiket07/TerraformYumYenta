@@ -795,6 +795,85 @@ def update_approval():
         return jsonify({"error": str(e)}), 500
 
 
+# API to update saved_recipes
+@app.route('/api/update-saved-recipes', methods=['POST'])
+def update_saved_recipes():
+    try:
+        # Parse data from the request body
+        data = request.get_json()
+        user_id = data.get('user_id')
+        recipe_id = int(data.get('recipe_id'))
+
+        if not user_id or not recipe_id:
+            return jsonify({'error': 'user-id and recipe-id are required'}), 400
+
+        # Connect to the database
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        # Fetch the current saved_recipes
+        cursor.execute("SELECT saved_recipes FROM users WHERE user_id = %s", (user_id,))
+        result = cursor.fetchone()
+
+        if result is None:
+            return jsonify({'error': 'User not found'}), 404
+
+        saved_recipes = result[0] or []  # Default to empty list if NULL
+
+        # Update the saved_recipes list
+        if recipe_id not in saved_recipes:
+            saved_recipes.append(recipe_id)
+            cursor.execute(
+            "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
+            (saved_recipes, user_id)
+        )
+            conn.commit()
+            cursor.close()
+            conn.close()
+            return jsonify({'message': 'Recipe added successfully', 'saved_recipes': saved_recipes}), 200    
+        
+        else:
+            return jsonify({'message': 'Already added to your saved recipes'}), 200
+             
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/api/saved', methods=['POST'])
+def saved():
+    user_id = request.json.get('user_id')  # Retrieve user_id from the frontend request
+
+    # Establish a connection to the database
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Query to fetch saved_recipe ids from the user table
+        cursor.execute("SELECT saved_recipes FROM users WHERE user_id = %s;", (user_id,))
+        user = cursor.fetchone()
+        if user is None:
+            return jsonify({"message": "User not found"}), 404
+
+        saved_recipe_ids = user[0]  # Get the saved_recipe column (an array of recipe ids)
+        if not saved_recipe_ids:
+            return jsonify({"message": "No saved recipes found"}), 404
+
+        # Query to fetch the recipe titles based on the saved_recipe ids
+        cursor.execute("SELECT title FROM recipes WHERE recipe_id = ANY(%s);", (saved_recipe_ids,))
+        recipes = cursor.fetchall()
+
+        # Extract recipe titles from the query result
+        recipe_titles = [recipe[0] for recipe in recipes]
+
+        # Return the list of recipe titles
+        return jsonify({"recipes": recipe_titles})
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+
 
 if __name__ == '__main__':
     # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed
