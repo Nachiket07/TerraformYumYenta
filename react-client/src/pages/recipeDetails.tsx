@@ -111,7 +111,7 @@ export default function RecipeDetails() {
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
                                             <DownloadPDF pdfRef={pdfRef} />
-                                            <Favorite />
+                                            <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)}/>
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'URL copied to clipboard'} type={'URL'} />
                                         </Nav>
                                     </Navbar.Collapse>

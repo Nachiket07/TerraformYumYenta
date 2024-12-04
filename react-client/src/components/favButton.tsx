@@ -1,15 +1,45 @@
 import { useState } from "react";
 
-const Favorite = () => {
+interface parameter {
+    user_id: number;
+    recipe_id: number;
+}
+const Favorite: React.FC<parameter> = ({ user_id, recipe_id}) => {
 const [isFavorited, setIsFavorited] = useState(false);
 const toggleFavorite = () => {
     setIsFavorited(!isFavorited); // Toggle the favorite state
+    callSaved(user_id, recipe_id)
 };
 const iconStyle = {
     marginRight: '8px', // Space between icon and text
     // fontSize: '24px', // Adjust icon size
     fontSize: '1.5rem',
     color:"red"
+};
+const callSaved = async (uid: number, rid :number) => {
+    try {
+        const payload = {
+            user_id: uid,
+            recipe_id: rid,
+        };
+        const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/update-saved-recipes`,{
+            method: 'POST',
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+        });
+        // console.log(response)
+        if (!response.ok) {
+            throw new Error('Failed to get the Recipes');
+        }
+        console.log(response)
+        const data: {"message": string} = await response.json();
+        // alert(data.message);
+        console.log('Response from API:', data);
+    } catch (error) {
+        console.error('Error:', error);
+    }
 };
 
 return (
