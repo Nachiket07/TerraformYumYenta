@@ -4,7 +4,7 @@ import { NavBar } from "./components/NavBar";
 import { Signin } from "./pages/signin";
 import { Home } from "./pages/home";
 import { CreateRecipe } from "./pages/CreateRecipe";
-import RecipeDetails from "./pages/recipeDetails";
+import { RecipeDetails } from "./pages/recipeDetails";
 import { UserProfile } from "./pages/UserProfile";
 import EditUserPreferences from "./pages/EditPreferences";
 import RecipeSuggestion from "./pages/recipesuggestions";
