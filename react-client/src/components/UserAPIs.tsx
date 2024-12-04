@@ -12,6 +12,8 @@ export const getCurrentUser = async () => {
         }
 
         const data = await response.json();
+        console.log("Fetched user data:", data);
+
         if (data.user_id > -1) {
             return { "id": data.user_id, "username": data.username, "isadmin": data.isadmin };
         }
@@ -20,7 +22,7 @@ export const getCurrentUser = async () => {
         }
     } catch (error) {
         console.error('Error fetching current user:', error);
-        return { "id": -1, "username": "", "isadmin":false };  // Return -1 if an error occurred
+        return { "id": -1, "username": "", "isadmin": false };  // Return -1 if an error occurred
     }
 };
 
