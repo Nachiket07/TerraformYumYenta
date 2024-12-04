@@ -44,6 +44,7 @@ export const UserRetrieve: React.FC<{ children: ReactNode }> = ({ children }) =>
 };
 
 export const getUser = () => {
+    console.log("wtf");
     const context = useContext(UserContext);
     if (!context) throw new Error("getUser must be used within a UserRetrieve");
     return context;

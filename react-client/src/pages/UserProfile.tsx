@@ -99,32 +99,13 @@ export function UserProfile() {
         }
     };
 
-    const GetViewedRecipes = async (uid: number) => {
+    const [currentPicture, setCurrentPicture] = useState<string | '../src/assets/images/images.jpg'>(String); // Stores Base64 profile picture
+    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const fetchUserPicture = async () => {
         try {
-            const payload = {
-                user_id: uid,
-            };
-            const response = await fetch(`${backendUrl}/api/get_viewed_recipes`, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
+            const response = await fetch(`${backendUrl}/api/getuserpicture`, {
+                credentials: "include",
             });
-
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipes');
-            }
-            const data = await response.json();
-            setRecentlyViewedRecipeDetails(data.recipes || []);
-        } catch (error) {
-            console.error('Error fetching recently viewed recipes:', error);
-        }
-    };
-
-    const fetchUserPicture = async (uid: number) => {
-        try {
-            const response = await fetch(`${backendUrl}/api/getuserpicture?user_id=${uid}`);
             const data = await response.json();
             setCurrentPicture(data.picture_url || null);
         } catch (error) {
