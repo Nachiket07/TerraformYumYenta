@@ -1,5 +1,5 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
-import { useState ,useEffect} from "react";
+import { useState, useEffect } from "react";
 import { getUser } from "../components/UserContext"; // Import the context
 import RecipeCards from "../components/RecipeCards";
 import { getCurrentUser } from "../components/UserAPIs";
@@ -14,22 +14,22 @@ export function UserProfile() {
         // width: '100%',
         // height: 'auto',
         objectFit: 'cover' as 'cover',
-        borderRadius:'50%',
-        padding:'0px',
-        margin:'0px'
+        borderRadius: '50%',
+        padding: '0px',
+        margin: '0px'
     };
-    const statStyle : React.CSSProperties = { 
-        aspectRatio: '1 / 1', 
-        width: '100%', 
-        display:'flex',
-        alignItems:'center',
-        justifyContent:'center',
+    const statStyle: React.CSSProperties = {
+        aspectRatio: '1 / 1',
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#6A9373'
     };
     const { currentUser, setCurrentUser } = getUser();
 
     const navigate = useNavigate();
-    const handleNavigate = (path:string) => {
+    const handleNavigate = (path: string) => {
         navigate(path);
     };
 
@@ -40,13 +40,13 @@ export function UserProfile() {
         recipe_id: number,
         title: string,
     }
-    const [recipeDetails, setRecipeDetails] = useState<recipe[] | null>([]);
-    const GetRecipes = async (uid :number) => {
+    const [submittedRecipeDetails, setSubmittedRecipeDetails] = useState<recipe[] | null>([]);
+    const GetSubmittedRecipes = async (uid: number) => {
         try {
             const payload = {
                 user_id: currentUser.id,
             };
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes`,{
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes`, {
                 method: 'POST',
                 headers: {
                     "Content-Type": "application/json",
@@ -57,9 +57,35 @@ export function UserProfile() {
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
-console.log(response)
-            const data: {"recipes": recipe[]} = await response.json();
-            setRecipeDetails(data.recipes);
+            console.log(response)
+            const data: { "recipes": recipe[] } = await response.json();
+            setSubmittedRecipeDetails(data.recipes);
+            console.log('Response from API:', data);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const [recentlyViewedRecipeDetails, setRecentlyViewedRecipeDetails] = useState<recipe[] | null>([]);
+    const GetViewedRecipes = async (uid: number) => {
+        try {
+            const payload = {
+                user_id: currentUser.id,
+            };
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_viewed_recipes`, {
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+            // console.log(response)
+            if (!response.ok) {
+                throw new Error('Failed to get the Recipes');
+            }
+            console.log(response)
+            const data: { "recipes": recipe[] } = await response.json();
+            setRecentlyViewedRecipeDetails(data.recipes);
             console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
@@ -80,7 +106,7 @@ console.log(response)
         }
     };
 
-    const [userPreferences, setUserPreferences] = useState<{value: string;label: string;}[]>([]);
+    const [userPreferences, setUserPreferences] = useState<{ value: string; label: string; }[]>([]);
     const fetchUserPreferences = async () => {
         try {
             const response = await fetch(`${backendUrl}/api/getuserpreferences`, {
@@ -100,7 +126,8 @@ console.log(response)
 
     useEffect(() => {
         if (!called) {
-            GetRecipes(currentUser.id);
+            GetSubmittedRecipes(currentUser.id);
+            GetViewedRecipes(currentUser.id);
             giveCall(true);
             fetchUserPicture();
             fetchUserPreferences();
@@ -112,13 +139,13 @@ console.log(response)
         <div className="container">
             <div className="row m-2 p-2 border border-3 border-success rounded">
                 <div className="col-4 col-lg-3 border-0">
-                    <div className="row mx-auto" style={{ aspectRatio: '1 / 1', width: '100%'}}>
+                    <div className="row mx-auto" style={{ aspectRatio: '1 / 1', width: '100%' }}>
                         {/* <img className='' style={imgstyle} src='../src/assets/images/images.jpg' alt='No image' /> */}
                         <img className='' style={imgstyle} src={currentPicture} alt='No image' />
                     </div>
                     <div className="row p-0 m-0">
                         <button className='mx-auto border-0 mt-3' style={{ objectFit: 'cover', backgroundColor: 'transparent', color: '#6A9373' }}
-                                onClick={() => handleNavigate('/edituserpreferences')}>
+                            onClick={() => handleNavigate('/edituserpreferences')}>
                             <h4><i className="bi bi-pencil"></i> Update <span className="d-none d-lg-inline">Profile</span></h4>
                         </button>
                     </div>
@@ -128,7 +155,7 @@ console.log(response)
                     <p>About yourself.</p>
                     <p className="p-0 m-0"><strong>Name: </strong>{currentUser.username}</p>
                     <p className="p-0 m-0"><strong>Email: </strong>email</p>
-                    <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{userPreferences.map(pref =>(pref.label +','))}</p>
+                    <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{userPreferences.map(pref => (pref.label + ','))}</p>
                     <p className="p-0 m-0"><strong>Active since: </strong>always</p>
                 </div>
             </div>
@@ -162,8 +189,14 @@ console.log(response)
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recipies Submitted</h4>
-                    <RecipeCards  recipesData = {recipeDetails} />
+                    <h4 className="">Recipes Submitted</h4>
+                    <RecipeCards recipesData={submittedRecipeDetails} />
+                </div>
+            </div>
+            <div className="row m-2 p-3 border border-3 border-success rounded" >
+                <div className="col-12">
+                    <h4 className="">Recently Viewed</h4>
+                    <RecipeCards recipesData={recentlyViewedRecipeDetails} />
                 </div>
             </div>
         </div>

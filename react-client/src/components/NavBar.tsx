@@ -18,7 +18,7 @@ export const NavBar = () => {
 
     const fetchUserLogout = async () => {
         await userLogout();
-        setCurrentUser({ id: -1, username: "", isadmin:false });
+        setCurrentUser({ id: -1, username: "", isadmin: false });
         navigate('/home');
     };
 

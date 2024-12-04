@@ -1,6 +1,4 @@
 import React, { useRef, useState, useEffect } from "react";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Container from "react-bootstrap/Container";
 import RatingWithComment from "../components/Rating";
@@ -32,7 +30,7 @@ interface RecipeDetails {
     instructions: string;
 }
 
-export default function RecipeDetails() {
+export const RecipeDetails = () => {
 
     const imgstyle: React.CSSProperties = {
         width: '100%',
@@ -57,46 +55,76 @@ export default function RecipeDetails() {
         console.log(`Button ${button} clicked`);
     };
 
-    const [recipeDetails, setRecipeDetails] = useState<RecipeDetails | null>(null);
+    const [recipeDetails, setRecipeDetails] = useState<RecipeDetails>({
+        title: "",
+        estimated_time: "",
+        created_by: "",
+        creation_date: "",
+        ingredients: [],
+        approvalstatus: "",
+        recipeid: "",
+        instructions: ""
+    });
     const [called, giveCall] = useState(false);
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
+    const { currentUser, setCurrentUser } = getUser();
 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
-    const title = searchParams.get("title") || ""; // Ensure `title` is a string, even if null
+    const recipe_id = searchParams.get("recipe_id") || "";
 
-    const sendIngredients = async () => {
+    const recipeDataPreprocessing = async () => {
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/details?title=${title}`);
-            if (!response.ok) {
+            const getResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/details?recipe_id=${recipe_id}`);
+            if (!getResponse.ok) {
                 throw new Error('Failed to get the Recipe');
             }
 
-            const data: RecipeDetails = await response.json();
+            const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            if(data.instructions.includes("<li>")){
+            if (data.instructions.includes("<li>")) {
                 setInstructionsList1(data.instructions)
             }
             else {
                 setInstructionsList(data.instructions.split("\n"));
             }
-                console.log('Response from API:', data);
+            console.log('Response from API:', data);
+
+            if (currentUser.id > -1) {
+                const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeID: data.recipeid, user_id: currentUser.id }),
+                });
+
+                if (!setResponse.ok) {
+                    const error = await setResponse.json();
+                    alert(`adding recipe failed: ${error.error}`);
+                }
+            }
+
         } catch (error) {
             console.error('Error:', error);
         }
     };
 
+    const setAsRecentlyViewed = async () => {
+        try {
+
+        } catch (error) {
+            console.error("Error during signup:", error);
+            alert("An error occurred. Please try again.");
+        }
+    };
     useEffect(() => {
         if (!called) {
-            sendIngredients();
+            recipeDataPreprocessing();
             giveCall(true);
         }
     }, [called]);
-
-    const { currentUser, setCurrentUser } = getUser();
 
     return (
         <>

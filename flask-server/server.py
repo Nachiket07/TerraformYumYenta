@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from SubmitRecipe import submit_recipe
 from ForgotPassword import forgot_password
+from RecipeDetails import recipe_details
 from psycopg2 import sql
 from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
@@ -71,6 +72,7 @@ server_session.init_app(app)
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
 app.register_blueprint(edit_profile)
+app.register_blueprint(recipe_details)
 
 url = os.getenv("DATABASE_URL")
 
@@ -254,7 +256,7 @@ def get_recipes_by_ingredients():
         offset = (page - 1) * per_page
 
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE ingredients && ARRAY[{}]::numeric[]
             LIMIT %s OFFSET %s
@@ -275,14 +277,14 @@ def get_recipes_by_ingredients():
         # Step 3: Format results
         results = []
         for recipe in recipes:
-            # recipe_id = recipe[0]
-            title = recipe[0]
-            description = recipe[1]
-            image = recipe[2]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             
 
             recipe_output = {
-            
+                'recipe_id': recipe_id,
                 'title': title,
                 'description': description,
                 'image': image,
@@ -325,7 +327,7 @@ def get_recipes():
 
         # Step 1: Retrieve recipe IDs by matching recipe names
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE title = ANY(%s)
             LIMIT %s OFFSET %s
@@ -345,12 +347,14 @@ def get_recipes():
         # Step 3: Process each recipe and its ingredients
         results = []
         for recipe in recipes:
-            image = recipe[2]
-            title = recipe[0]
-            description = recipe[1]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             #ingredients = 
             # Step 6: Format recipe output as per the required format
             recipe_output = {
+                "recipe_id": recipe_id,
                 "title": title,
                 "description": description,
                 "image":image,
@@ -373,8 +377,8 @@ def get_recipes():
 
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
-    recipe_title = request.args.get('title')
-    if not recipe_title:
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
         return jsonify({"error": "Recipe title is required"}), 400
 
     conn = None
@@ -386,10 +390,10 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date, approvalstatus, recipe_id
+            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date, approvalstatus,title
             FROM recipes
-            WHERE title = %s
-        """, (recipe_title,))
+            WHERE recipe_id = %s
+        """, (recipe_id,))
         recipe = cursor.fetchone()
         
         if not recipe:
@@ -406,7 +410,8 @@ def get_recipe_details():
         dietary_info = recipe[5]
         creation_date = recipe[6]
         approvalstatus = recipe[7]
-        recipeid = recipe[8]
+        recipe_title = recipe[8]
+        recipeid = recipe_id
 
         # Step 2: Process ingredients
         ingredients_data = []
@@ -470,70 +475,6 @@ def get_recipe_details():
             cursor.close()
         if conn:
             conn.close()
-
-@app.route('/api/get_submitted_recipes', methods=['POST'])
-def get_proposed_recipes():
-    data = request.json
-    user_identifier = data.get('user_id') or data.get('username')
-
-    if not user_identifier:
-        return jsonify({"error": "Please provide user_id or username"}), 400
-
-    try:
-        conn = get_db_connection()
-        cur = conn.cursor()
-
-        # Handle user_id or username based on input type
-        if isinstance(user_identifier, int):  # Check for user_id
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE user_id = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        else:  # Assume username
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE username = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        
-        user = cur.fetchone()
-
-        if not user:
-            return jsonify({"error": "User not found"}), 404
-
-        proposed_recipes = user[0]  # This is already an array of recipe IDs
-        if not proposed_recipes:
-            return jsonify({"error": "No proposed recipes found"}), 404
-
-        # Fetch recipes details from the recipes table
-        query_recipes = sql.SQL("""
-            SELECT recipe_id, title, image, approvalstatus, creation_date
-            FROM recipes
-            WHERE recipe_id = ANY(%s)
-        """)
-        cur.execute(query_recipes, (proposed_recipes,))
-        recipes = cur.fetchall()
-
-        # Prepare response data
-        recipes_data = [
-            {
-                "title": recipe[1],
-                "image": recipe[2],
-                "approval_status": recipe[3],
-                "creation_date": recipe[4].strftime("%Y-%m-%d"),
-                "recipe_id": recipe[0]
-            }
-            for recipe in recipes
-        ]
-
-        cur.close()
-        conn.close()
-
-        return jsonify({"recipes": recipes_data}), 200
-
-    except psycopg2.Error as e:
-        return jsonify({"error": f"Database error: {str(e)}"}), 500
 
 @app.route('/api/admin/pending-recipes', methods=['GET'])
 def get_pending_recipes():

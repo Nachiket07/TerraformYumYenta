@@ -239,7 +239,7 @@ const RecipeSuggestion: React.FC = () => {
               {recipes.map((recipe, index) => (
                 <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-                    <a onClick={() => navigate(`/rd?title=${encodeURIComponent(recipe.title)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.recipe_id)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                       {recipe.title}
                     </a>
                   </td>
