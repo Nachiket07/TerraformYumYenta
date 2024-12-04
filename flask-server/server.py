@@ -1047,17 +1047,23 @@ def update_saved_recipes():
         if recipe_id not in saved_recipes:
             saved_recipes.append(recipe_id)
             cursor.execute(
-            "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
-            (saved_recipes, user_id)
-        )
+                "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
+                (saved_recipes, user_id)
+            )
             conn.commit()
             cursor.close()
-            conn.close()
-            return jsonify({'message': 'Recipe added successfully', 'saved_recipes': saved_recipes}), 200    
-        
+            conn.close() 
+            return jsonify({'message': 'Recipe saved successfully'}), 200    
         else:
-            return jsonify({'message': 'Already added to your saved recipes'}), 200
-             
+            saved_recipes.remove(recipe_id)
+            cursor.execute(
+                "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
+                (saved_recipes, user_id)
+            )
+            conn.commit()
+            cursor.close()
+            conn.close() 
+            return jsonify({'message': 'Recipe removed from saved recipes'}), 200    
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
