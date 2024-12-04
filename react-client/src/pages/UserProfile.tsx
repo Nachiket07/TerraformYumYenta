@@ -159,7 +159,7 @@ export function UserProfile() {
             }
             console.log(response)
             const data: { "recipes": recipe[] } = await response.json();
-            setRecipeDetails(data.recipes);
+            setRecentlyViewedRecipeDetails(data.recipes);
             console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
@@ -234,8 +234,8 @@ export function UserProfile() {
                     <p className="p-0 m-0"><strong>Email: </strong>{userProfileInfo?.email}</p>
                     <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{userPreferences.map(pref => (pref.label + ','))}</p>
                     <p className="p-0 m-0"><strong>Active since: </strong>{userProfileInfo?.creation_date}</p>
-                </div>
-            </div>
+                </div >
+            </div >
             <div className="row m-2 p-1 justify-content-around border border-3 border-success rounded">
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
@@ -265,6 +265,17 @@ export function UserProfile() {
                 </div>
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
+                <div className="col-12">                    <h4 className="">Recipes Submitted</h4>
+                    <RecipeCards recipesData={submittedRecipeDetails} />
+                </div>
+            </div>
+            <div className="row m-2 p-3 border border-3 border-success rounded" >
+                <div className="col-12">
+                    <h4 className="">Recently Viewed</h4>
+                    <RecipeCards recipesData={recentlyViewedRecipeDetails} />
+                </div >
+            </div >
+            <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
                     <h4 className="">Recipes Submitted</h4>
                     <RecipeCards recipesData={submittedRecipeDetails} />
@@ -282,6 +293,6 @@ export function UserProfile() {
                     <RecipeCards recipesData={savedRecipeDetails} />
                 </div>
             </div>
-        </div>
+        </div >
     );
 }

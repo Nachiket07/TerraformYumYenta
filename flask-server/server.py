@@ -374,7 +374,6 @@ def get_recipes():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
 @app.route('/api/addFeedback', methods=['POST'])
 def update_feedback():
     data = request.get_json()
@@ -524,11 +523,10 @@ def get_comments_for_recipe():
     finally:
         cursor.close()
         conn.close()
-
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
     recipe_id = request.args.get('recipe_id')
-    if not recipe_id:
+    if not recipe_title:
         return jsonify({"error": "Recipe title is required"}), 400
 
     conn = None
@@ -540,7 +538,7 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, approvalstatus, recipe_id
+            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, approvalstatus, title
             FROM recipes
             WHERE recipe_id = %s
         """, (recipe_id,))
