@@ -386,10 +386,12 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date, approvalstatus, recipe_id
+            SELECT array_to_string(meal_type,', '), estimated_time, instructions, 
+            ingredients, servings, array_to_string(dietary_info,', '), creation_date, approvalstatus, recipe_id
+            ,description, image, created_by
             FROM recipes
             WHERE title = %s
-        """, (recipe_title,))
+        """, [recipe_title])
         recipe = cursor.fetchone()
         
         if not recipe:
@@ -407,6 +409,10 @@ def get_recipe_details():
         creation_date = recipe[6]
         approvalstatus = recipe[7]
         recipeid = recipe[8]
+        description = recipe[9]
+        image = recipe[10]
+        creator = recipe[11]
+        # favorite = recipe[12]
 
         # Step 2: Process ingredients
         ingredients_data = []
@@ -431,7 +437,7 @@ def get_recipe_details():
                     "unit": unit_name,
                     "quantity": quantity
                 })
-
+                
         # Step 3: Process dietary preferences
         dietary_preferences = []
         for dietary_id in dietary_info:
@@ -442,6 +448,19 @@ def get_recipe_details():
                 dietary_preferences.append(preference)
             print("Dietary Preference:", preference)  # Debugging
 
+        # intermediate steps: to fetch creator name, favorite or not
+        if creator > 0:
+            cursor.execute('select username from users where user_id = %s',(creator,))
+            creator = cursor.fetchone()
+            creator = creator[0]
+        else:
+            creator = 'YumYenta'
+        
+        # if favorite:
+        #     pass
+        # else:
+        #     favorite = False
+            
         # Step 4: Construct response
         response = {
             "title": recipe_title,
@@ -454,7 +473,10 @@ def get_recipe_details():
             "creation_date": creation_date,
             "approvalstatus": approvalstatus,
             "recipeid": recipeid,
-            "created_by": "yumyunta"
+            "created_by": creator,
+            "description" : description,
+            "image":image
+            # "favorite": favorite
         }
 
         return jsonify(response), 200
@@ -843,6 +865,36 @@ def update_saved_recipes():
             return jsonify({'message': 'Recipe removed from saved recipes'}), 200    
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@app.route('/api/isSaved', methods=['POST'])
+def isSaved():
+    user_id = request.json.get('user_id')
+    recipe_id = request.json.get('recipe_id')
+    if not user_id or not recipe_id:
+        return jsonify({"error": "user_id and recipe_id are required"}), 400
+    
+    # Establish a connection to the database
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('select true isfavorite from users where user_id = %s and %s = any(saved_recipes)',[user_id,recipe_id])
+        otp = cursor.fetchone()
+        # if otp is None:
+        #     return jsonify({"message": "User not found"}), 404
+        flag = otp[0]
+        if flag is None:
+            flag = False
+        else:
+            flag = True
+        return jsonify({"isfavorite": flag})
+    
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()    
 
 @app.route('/api/saved', methods=['POST'])
 def saved():

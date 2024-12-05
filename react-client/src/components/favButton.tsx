@@ -3,8 +3,10 @@ import { useState } from "react";
 interface parameter {
     user_id: number;
     recipe_id: number;
+    // favorite:boolean | any;
 }
 const Favorite: React.FC<parameter> = ({ user_id, recipe_id}) => {
+const [isSaved,setIsSaved] =useState<boolean>(false)
 const [isFavorited, setIsFavorited] = useState(false);
 const toggleFavorite = () => {
     setIsFavorited(!isFavorited); // Toggle the favorite state
@@ -16,6 +18,7 @@ const iconStyle = {
     fontSize: '1.5rem',
     color:"red"
 };
+
 const callSaved = async (uid: number, rid :number) => {
     try {
         const payload = {
@@ -35,7 +38,7 @@ const callSaved = async (uid: number, rid :number) => {
         }
         console.log(response)
         const data: {"message": string} = await response.json();
-        // alert(data.message);
+        alert(data.message);
         console.log('Response from API:', data);
     } catch (error) {
         console.error('Error:', error);
