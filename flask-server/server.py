@@ -1067,6 +1067,36 @@ def update_saved_recipes():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/isSaved', methods=['POST'])
+def isSaved():
+    user_id = request.json.get('user_id')
+    recipe_id = request.json.get('recipe_id')
+    if not user_id or not recipe_id:
+        return jsonify({"error": "user_id and recipe_id are required"}), 400
+    
+    # Establish a connection to the database
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('select true isfavorite from users where user_id = %s and %s = any(saved_recipes)',[user_id,recipe_id])
+        otp = cursor.fetchone()
+        # if otp is None:
+        #     return jsonify({"message": "User not found"}), 404
+        flag = otp[0]
+        if flag is None:
+            flag = False
+        else:
+            flag = True
+        return jsonify({"isfavorite": flag})
+    
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()    
+
 @app.route('/api/saved', methods=['POST'])
 def saved():
     user_id = request.json.get('user_id')  # Retrieve user_id from the frontend request
