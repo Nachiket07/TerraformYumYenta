@@ -216,13 +216,13 @@ export function UserProfile() {
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recipies Submitted</h4>
+                    <h4 className="">Recipes Submitted</h4>
                     <RecipeCards  recipesData = {recipeDetails} />
                 </div>
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recipies Saved</h4>
+                    <h4 className="">Recipes Saved</h4>
                     <RecipeCards  recipesData = {savedRecipeDetails} />
                 </div>
             </div>

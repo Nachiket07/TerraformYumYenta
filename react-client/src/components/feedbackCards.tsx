@@ -111,7 +111,7 @@ const Feedback = () => {
     return (
         <div>
             {/* <p>Current Screen Width: {screenWidth}px</p> */}
-            <div className='mt-2' style={styles.cardContainer}>
+            <div className='m-2' style={styles.cardContainer}>
                 {currentSetIndex > 0 && (
                     <button className='border-0 bg-transparent' onClick={loadPreviousSet} style={styles.button}>
                         <i className="bi bi-arrow-left"></i>
