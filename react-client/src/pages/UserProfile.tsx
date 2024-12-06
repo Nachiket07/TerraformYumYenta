@@ -99,13 +99,9 @@ export function UserProfile() {
         }
     };
 
-    const [currentPicture, setCurrentPicture] = useState<string | '../src/assets/images/images.jpg'>(String); // Stores Base64 profile picture
-    const backendUrl = import.meta.env.VITE_BACKEND_URL;
-    const fetchUserPicture = async () => {
+    const fetchUserPicture = async (uid: number) => {
         try {
-            const response = await fetch(`${backendUrl}/api/getuserpicture`, {
-                credentials: "include",
-            });
+            const response = await fetch(`${backendUrl}/api/getuserpicture?user_id=${uid}`);
             const data = await response.json();
             setCurrentPicture(data.picture_url || null);
         } catch (error) {

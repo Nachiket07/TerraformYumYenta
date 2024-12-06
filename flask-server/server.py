@@ -32,8 +32,8 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 #Prod variables
 #SESSION_COOKIE_DOMAIN = ".yumyenta.com"
 #SESSION_COOKIE_HTTPONLY = True
