@@ -468,6 +468,6 @@ export const RecipeDetails = () => {
                 </div>}
 
             </div>
-        </>
+        </Container >
     );
 };

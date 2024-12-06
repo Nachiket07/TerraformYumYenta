@@ -32,8 +32,8 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 #Prod variables
 #SESSION_COOKIE_DOMAIN = ".yumyenta.com"
 #SESSION_COOKIE_HTTPONLY = True
@@ -1155,4 +1155,4 @@ def saved():
 
 if __name__ == '__main__':
     # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed
-    app.run(debug=False, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)

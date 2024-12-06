@@ -86,7 +86,7 @@ export function UserProfile() {
                 },
                 body: JSON.stringify(payload),
             });
-            // console.log(response)
+
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
@@ -95,7 +95,7 @@ export function UserProfile() {
             setSavedRecipeDetails(data.recipes);
             // console.log('Response from API:', data);
         } catch (error) {
-            console.error('Error:', error);
+            console.error('Error fetching recently viewed recipes:', error);
         }
     };
 
