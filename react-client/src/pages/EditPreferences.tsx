@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import UpdatePassword from "../components/UpdatePassword";
+import { getUser } from "../components/UserContext";
 
 interface OptionType {
   value: string;
@@ -12,6 +13,7 @@ const EditUserPreferences: React.FC = () => {
   const [userPreferences, setUserPreferences] = useState<OptionType[]>([]);
   const [currentPicture, setCurrentPicture] = useState<string | null>(null); // Stores Base64 profile picture
   const [newPicture, setNewPicture] = useState<File | null>(null);
+  const { currentUser } = getUser();
 
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
@@ -54,7 +56,7 @@ const EditUserPreferences: React.FC = () => {
   // Fetch user profile picture
   const fetchUserPicture = async () => {
     try {
-      const response = await fetch(`${backendUrl}/api/getuserpicture`, {
+      const response = await fetch(`${backendUrl}/api/getuserpicture?user_id=${currentUser.id}`, {
         credentials: "include",
       });
       const data = await response.json();

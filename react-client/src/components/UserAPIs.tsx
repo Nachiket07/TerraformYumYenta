@@ -26,15 +26,6 @@ export const getCurrentUser = async () => {
     }
 };
 
-export const getUsername = async () => {
-    try {
-
-    }
-    catch (error) {
-
-    }
-}
-
 
 export const userLogout = async () => {
     try {

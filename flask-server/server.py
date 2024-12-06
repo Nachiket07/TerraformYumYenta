@@ -1,6 +1,5 @@
 import os
 import psycopg2
-import json
 from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
@@ -33,13 +32,13 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 #Prod variables
-SESSION_COOKIE_DOMAIN = ".yumyenta.com"
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'None'  # Use 'Lax' for local dev if needed
-SESSION_COOKIE_SECURE = True
+#SESSION_COOKIE_DOMAIN = ".yumyenta.com"
+#SESSION_COOKIE_HTTPONLY = True
+#SESSION_COOKIE_SAMESITE = 'None'
+#SESSION_COOKIE_SECURE = True
 
 
 # configuration of mail 
@@ -63,11 +62,10 @@ CORS(app, resources={r"/api/*": {"origins": [
     "https://react-client.fly.dev", 
     "http://127.0.0.1:5173", 
     "http://localhost:5173",
-    "http://localhost:5000"
 ]}}, supports_credentials=True)
 
 server_session = Session(app)
-server_session.init_app(app)
+#server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
@@ -175,7 +173,7 @@ def login_user():
         one_time_password = user[2]
 
         if user is None:
-            return jsonify({"error": "Invalid email or password!"}), 401
+            return jsonify({"message": "Invalid email or password!"}), 401
 
         stored_password = password
 
@@ -543,11 +541,16 @@ def get_recipe_details():
             WHERE recipe_id = %s
         """, (recipe_id,))
         recipe = cursor.fetchone()
+
+        cursor.execute("""
+            SELECT username
+            FROM users
+            WHERE user_id = %s
+        """, (recipe[7],))
+        user = cursor.fetchone()
         
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
-
-        print("Recipe Details:", recipe)  # Debugging
 
         # Access tuple elements by index
         meal_type = recipe[0]
@@ -557,8 +560,10 @@ def get_recipe_details():
         servings = recipe[4]
         dietary_info = recipe[5]
         creation_date = recipe[6]
-        approvalstatus = recipe[7]
-        recipe_title = recipe[8]
+        created_by = recipe[7]
+        created_by_username = user
+        approvalstatus = recipe[8]
+        recipe_title = recipe[9]
         recipeid = recipe_id
         description = recipe[9]
         image = recipe[10]
@@ -623,6 +628,8 @@ def get_recipe_details():
             "servings": servings,
             "dietary_preferences": dietary_preferences,
             "creation_date": creation_date,
+            "created_by": created_by,
+            "created_by_username": created_by_username,
             "approvalstatus": approvalstatus,
             "recipeid": recipeid,
             "created_by": creator,

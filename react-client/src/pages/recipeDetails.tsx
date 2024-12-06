@@ -1,18 +1,21 @@
 import React, { useRef, useState, useEffect } from "react";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Container from "react-bootstrap/Container";
-import RatingWithComment from "../components/Rating";
+import Navbar from "react-bootstrap/Navbar";
+import Nav from "react-bootstrap/Nav";
+import Card from "react-bootstrap/Card";
+import Button from "react-bootstrap/Button";
+import Row from "react-bootstrap/Row";
+import Col from "react-bootstrap/Col";
 import CopyToClipboardButton from "../components/CopyToClipboard";
 import DownloadPDF from "../components/downloadPDF";
 import Feedback from "../components/feedbackCards";
 import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
-import { Navbar, Nav } from 'react-bootstrap';
-import { Form, useLocation } from "react-router-dom";
-
-import { getUser } from "../components/UserContext"; // Import the context
+import { useLocation } from "react-router-dom";
+import { getUser } from "../components/UserContext";
 import MyPopup from "../components/AdminRejectPopup";
-// Define types for recipe details
+
 interface Ingredient {
     name: string;
     quantity: string;
@@ -24,7 +27,8 @@ interface RecipeDetails {
     meal_type: string,
     dietary_preferences: string,
     estimated_time: string;
-    created_by: string;
+    created_by: number;
+    created_by_username: string;
     creation_date: string;
     ingredients: Ingredient[];
     approvalstatus: string;
@@ -59,36 +63,21 @@ export const RecipeDetails = () => {
 
     const pdfRef = useRef<HTMLDivElement>(null);
 
-    const [giveFeedback, setGiveFeedback] = useState(false);
-    const handleFeedbackSubmit = (feedback: { rating: number; comment: string }) => {
-        console.log("Submitted Feedback:", feedback);
-    };
-
-    const buttonStyle: React.CSSProperties = {
-        backgroundColor: 'transparent',
-        color: '#4F5c56',
-        margin: '5px'
-    };
-
-    const handleButtonClick = (button: string) => {
-        console.log(`Button ${button} clicked`);
-    };
-
     const [recipeDetails, setRecipeDetails] = useState<RecipeDetails>({
         title: "",
         estimated_time: "",
-        created_by: "",
+        created_by: -1,
+        created_by_username: "",
         creation_date: "",
         ingredients: [],
         approvalstatus: "",
         recipeid: "",
         instructions: ""
     });
-    const [called, giveCall] = useState(false);
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
-    const { currentUser, setCurrentUser } = getUser();
+    const { currentUser } = getUser();
 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
@@ -246,13 +235,9 @@ export const RecipeDetails = () => {
             const data: RecipeDetails = await response.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            if (data.instructions.includes("<li>")) {
-                setInstructionsList1(data.instructions)
-            }
-            else {
-                setInstructionsList(data.instructions.split("\n"));
-            }
-            console.log('Response from API:', data);
+            data.instructions.includes("<li>")
+                ? setInstructionsList1(data.instructions)
+                : setInstructionsList(data.instructions.split("\n"));
 
             if (currentUser.id > -1) {
                 const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
@@ -266,11 +251,11 @@ export const RecipeDetails = () => {
                     alert(`adding recipe failed: ${error.error}`);
                 }
             }
-
         } catch (error) {
             console.error('Error:', error);
         }
     };
+
 
     // const [isFavorited, setIsFavorited] = useState(false);
     // const callIsSaved = async (uid: number , rid: number) => {
@@ -386,7 +371,9 @@ export const RecipeDetails = () => {
                                 <h4>Ingredients:</h4>
                                 <ul>
                                     {ingredientlist.map((item, index) => (
-                                        <li key={index}>{item.name} {item.quantity} {item.unit}</li>
+                                        <li key={index}>
+                                            {item.name} {item.quantity} {item.unit}
+                                        </li>
                                     ))}
                                 </ul>
                             </div>
@@ -473,7 +460,8 @@ export const RecipeDetails = () => {
                 {currentUser.id > 0 && currentUser.isadmin && recipeDetails?.approvalstatus == "Pending" && <div className="row border m-1 p-1 justify-content-evenly">
                     <MyPopup recipeId={recipeDetails?.recipeid} userId={currentUser.id} />
                 </div>}
+
             </div>
         </>
     );
-}   
+};
