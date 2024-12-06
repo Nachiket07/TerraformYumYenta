@@ -96,16 +96,14 @@ import base64  # Import Base64 for encoding binary data
 
 @edit_profile.route('/api/getuserpicture', methods=['GET'])
 def get_user_picture():
-    """
-    Fetch the user's profile picture
-    """
-    user_id = session.get("user_id")
+    # Retrieve user_id from query parameters or session fallback
+    user_id = request.args.get("user_id")
     if not user_id:
-        return jsonify({"error": "User not logged in"}), 401
+        return jsonify({"error": "User ID is required"}), 400
 
-    conn = psycopg2.connect(url)
-    cursor = conn.cursor()
     try:
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor()
         cursor.execute("SELECT profile_picture FROM users WHERE user_id = %s", (user_id,))
         result = cursor.fetchone()
 
@@ -118,6 +116,7 @@ def get_user_picture():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
     finally:
         cursor.close()
         conn.close()
@@ -149,3 +148,111 @@ def update_user_picture():
     finally:
         cursor.close()
         conn.close()
+
+
+@edit_profile.route('/api/getcreatordetails', methods=['GET'])
+def get_creator_details():
+    """
+    Fetch the user's profile picture
+    """
+    creator_id = request.args.get('creator_id', type=int)
+
+    conn = psycopg2.connect(url)
+    cursor = conn.cursor()
+    try:
+        if(creator_id>-1):
+            cursor.execute("SELECT username,profile_picture,description,creation_date FROM users WHERE user_id = %s", (creator_id,))
+            result = cursor.fetchone()
+
+            if result and result[1]:  # Check if profile_picture exists
+                # Encode the binary data to Base64
+                base64_picture = base64.b64encode(result[1]).decode('utf-8')
+                creatorDetails=[{
+                "picture_url": f"data:image/jpeg;base64,{base64_picture}",
+                "username": result[0],
+                "description": result[2],
+                "creation_date": result[3]
+                }]   
+            else:
+                creatorDetails=[{
+                "picture_url": "",
+                "username": result[0],
+                "description": result[2],
+                "creation_date": result[3]
+                }]   
+        else:
+            creatorDetails=[{
+                "picture_url": "",
+                "username": "YumYenta",
+                "description": "This recipe was created by the YumYenta team",
+                "creation_date": "8/1/2024"
+                            }]  
+        
+        return jsonify(creatorDetails), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@edit_profile.route('/api/get_user_details', methods=['POST'])
+def get_user_details():
+    """
+    Fetch detailed information for a user based on user_id
+    """
+    # Extract user_id from the request
+    data = request.json
+    user_id = data.get("user_id")
+
+    if not user_id:
+        return jsonify({"error": "User ID is required"}), 400
+
+    try:
+        # Connect to the database
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
+
+        # Query to fetch user details
+        cursor.execute("""
+            SELECT
+                username,
+                dietary_preferences,
+                full_name,
+                description,
+                email,
+                saved_recipes,
+                proposed_recipes,
+                viewed_recipes,
+                creation_date
+            FROM users
+            WHERE user_id = %s
+        """, (user_id,))
+
+        user = cursor.fetchone()
+
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+
+        # Prepare the response data
+        user_details = {
+            "username": user["username"],
+            "dietary_preferences": user["dietary_preferences"],
+            "full_name": user["full_name"],
+            "description": user["description"],
+            "email": user["email"],
+            "saved_recipes": user["saved_recipes"],
+            "proposed_recipes": user["proposed_recipes"],
+            "viewed_recipes": user["viewed_recipes"],
+            "creation_date": user["creation_date"].strftime("%Y-%m-%d"),
+        }
+
+        # Close the database connection
+        cursor.close()
+        conn.close()
+
+        return jsonify(user_details), 200
+
+    except psycopg2.Error as e:
+        return jsonify({"error": f"Database error: {str(e)}"}), 500

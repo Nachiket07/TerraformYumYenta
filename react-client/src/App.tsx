@@ -9,11 +9,13 @@ import { UserProfile } from "./pages/UserProfile";
 import EditUserPreferences from "./pages/EditPreferences";
 import RecipeSuggestion from "./pages/recipesuggestions";
 import ProtectedRoutes from "./components/ProtectedRoutes";
-import { UserRetrieve } from "./components/UserContext";
+import { UserRetrieve, getUser } from "./components/UserContext";
 import AdminRoutes from "./components/Admin/AdminRoutes";
 import AdminScreen from "./pages/adminScreen";
+import UserProfileRedirect from "./components/UserProfileRedirect"
 
 function App() {
+
     return (
         <UserRetrieve>
             <Router>
@@ -26,7 +28,8 @@ function App() {
                     <Route element={<ProtectedRoutes />}>
                         <Route path="/createrecipe" element={<CreateRecipe />} />
                         <Route path="/recipesuggestions" element={<RecipeSuggestion />} />
-                        <Route path="/userprofile" element={<UserProfile />} />
+                        <Route path="/userprofile" element={<UserProfileRedirect />} />
+                        <Route path="/userprofile/:user_id" element={<UserProfile />} />
                         <Route path="/edituserpreferences" element={<EditUserPreferences />} />
                         <Route element={<AdminRoutes />}>
                             <Route path="/adminapproval" element={<AdminScreen />} />

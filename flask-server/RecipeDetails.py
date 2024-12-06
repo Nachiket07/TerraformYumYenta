@@ -105,16 +105,18 @@ def get_viewed_recipes():
         viewed_recipes_list = viewedRecipes[0]
     
         if not viewed_recipes_list:
-            return jsonify({"error": "No recently viewed recipes found"}), 404
+            return jsonify({"error": "No recently viewed recipes found"}), 200
 
-        # Fetch recipes details from the recipes table
-        query_recipes = sql.SQL("""
-            SELECT recipe_id, title, image, creation_date
-            FROM recipes
-            WHERE recipe_id = ANY(%s)
-        """)
-        cursor.execute(query_recipes, (viewed_recipes_list,))
-        recipes = cursor.fetchall()
+        recipePreData = []
+
+        for recipe in viewed_recipes_list:
+            cursor.execute("""
+                SELECT recipe_id, title, image, creation_date
+                FROM recipes
+                WHERE recipe_id = %s
+            """,(recipe,))
+            recipeInfo = cursor.fetchone()
+            recipePreData.append(recipeInfo)
 
         # Prepare response data
         recipes_data = [
@@ -124,7 +126,7 @@ def get_viewed_recipes():
                 "creation_date": recipe[3].strftime("%Y-%m-%d"),
                 "recipe_id": recipe[0]
             }
-            for recipe in recipes
+            for recipe in recipePreData
         ]
 
         cursor.close()
