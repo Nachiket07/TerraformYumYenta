@@ -40,11 +40,36 @@ export function UserProfile() {
         recipe_id: number,
         title: string,
     }
+    interface user_details {
+        user_id: number, 
+        username: string,
+        full_name: string,
+        description: string,
+        email: string,
+        creation_date: string,
+        saved_recipes: number,
+        submitted_recipes: number,
+        viewed_recipes: number
+    }
+    const [userProfileInfo, setUserProfileInfo] = useState<user_details | null>();
+    const fetchUserProfileInfo = async () => {
+        try {
+            const response = await fetch(`${backendUrl}/api/getuserinfo`, {
+                credentials: "include",
+            });
+            const data:user_details = await response.json();
+            setUserProfileInfo(data);
+            // console.log(data.email)
+        } catch (error) {
+            console.error("Error fetching user preferences:", error);
+        }
+    };
+
     const [recipeDetails, setRecipeDetails] = useState<recipe[] | null>([]);
     const GetRecipes = async (uid :number) => {
         try {
             const payload = {
-                user_id: currentUser.id,
+                user_id: uid,
             };
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes`,{
                 method: 'POST',
@@ -57,10 +82,36 @@ export function UserProfile() {
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
-console.log(response)
+            // console.log(response)
             const data: {"recipes": recipe[]} = await response.json();
             setRecipeDetails(data.recipes);
-            console.log('Response from API:', data);
+            // console.log('Response from API:', data);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    };
+
+    const [savedRecipeDetails, setSavedRecipeDetails] = useState<recipe[] | null>([]);
+    const GetSavedRecipes = async (uid :number) => {
+        try {
+            const payload = {
+                user_id: uid,
+            };
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/saved`,{
+                method: 'POST',
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+            // console.log(response)
+            if (!response.ok) {
+                throw new Error('Failed to get the Recipes');
+            }
+            // console.log(response)
+            const data: {"recipes": recipe[]} = await response.json();
+            setSavedRecipeDetails(data.recipes);
+            // console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -86,6 +137,7 @@ console.log(response)
             const response = await fetch(`${backendUrl}/api/getuserpreferences`, {
                 credentials: "include",
             });
+            // console.log(response)
             const data = await response.json();
             setUserPreferences(
                 data.map((pref: { id: number; name: string }) => ({
@@ -100,18 +152,20 @@ console.log(response)
 
     useEffect(() => {
         if (!called) {
-            GetRecipes(currentUser.id);
             giveCall(true);
+            fetchUserProfileInfo();
+            GetRecipes(currentUser.id);
+            GetSavedRecipes(currentUser.id);
             fetchUserPicture();
             fetchUserPreferences();
         }
     }, [called]);
-    console.log(userPreferences)
+    // console.log(userPreferences)
 
     return (
         <div className="container">
             <div className="row m-2 p-2 border border-3 border-success rounded">
-                <div className="col-4 col-lg-3 border-0">
+                <div className="col-md-4 col-lg-3 border-0 col-sm-4 order-sm-first">
                     <div className="row mx-auto" style={{ aspectRatio: '1 / 1', width: '100%'}}>
                         {/* <img className='' style={imgstyle} src='../src/assets/images/images.jpg' alt='No image' /> */}
                         <img className='' style={imgstyle} src={currentPicture} alt='No image' />
@@ -125,18 +179,18 @@ console.log(response)
                 </div>
                 <div className="col-8 col-lg-9 border-0 mx-auto">
                     <h2>{currentUser.username}</h2>
-                    <p>About yourself.</p>
-                    <p className="p-0 m-0"><strong>Name: </strong>{currentUser.username}</p>
-                    <p className="p-0 m-0"><strong>Email: </strong>email</p>
+                    <p>{userProfileInfo?.description}</p>
+                    <p className="p-0 m-0"><strong>Name: </strong>{userProfileInfo?.full_name}</p>
+                    <p className="p-0 m-0"><strong>Email: </strong>{userProfileInfo?.email}</p>
                     <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{userPreferences.map(pref =>(pref.label +','))}</p>
-                    <p className="p-0 m-0"><strong>Active since: </strong>always</p>
+                    <p className="p-0 m-0"><strong>Active since: </strong>{userProfileInfo?.creation_date}</p>
                 </div>
             </div>
             <div className="row m-2 p-1 justify-content-around border border-3 border-success rounded">
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>5</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.submitted_recipes}</h1>
                         </div>
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Posted</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Posted</h6>
@@ -145,7 +199,7 @@ console.log(response)
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>5</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.saved_recipes}</h1>
                         </div>
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Saved</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Saved</h6>
@@ -154,7 +208,7 @@ console.log(response)
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>5</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.viewed_recipes}</h1>
                         </div><h5 className="d-none d-md-flex text-center">Number of Recipes Viewed</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Viewed</h6>
                     </div>
@@ -162,8 +216,14 @@ console.log(response)
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recipies Submitted</h4>
+                    <h4 className="">Recipes Submitted</h4>
                     <RecipeCards  recipesData = {recipeDetails} />
+                </div>
+            </div>
+            <div className="row m-2 p-3 border border-3 border-success rounded" >
+                <div className="col-12">
+                    <h4 className="">Recipes Saved</h4>
+                    <RecipeCards  recipesData = {savedRecipeDetails} />
                 </div>
             </div>
         </div>
