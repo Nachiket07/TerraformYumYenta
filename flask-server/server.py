@@ -512,6 +512,156 @@ def get_comments_for_recipe():
         cursor.close()
         conn.close()
 
+@app.route('/api/addFeedback', methods=['POST'])
+def update_feedback():
+    data = request.get_json()
+    
+    recipe_id = data.get("recipe_id")
+    user_id = data.get("user_id")
+    rating = data.get("rating")
+    comment = data.get("comment")
+    feedback_id = data.get("feedback_id")
+    last_update_date = datetime.today()
+    last_update_date = last_update_date.strftime('%Y-%m-%d')
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        if feedback_id > -1:  # Update existing feedback
+            cursor.execute("""
+                UPDATE feedback
+                SET rating = %s, message = %s, last_update_date = %s
+                WHERE feedback_id = %s
+            """, (rating, comment, last_update_date, feedback_id))
+        else:  # Add new feedback
+            cursor.execute("""
+                INSERT INTO feedback (recipe_id, user_id, rating, message,last_update_date)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (recipe_id, user_id, rating, comment, last_update_date))
+        
+            # Fetch the feedback_id using recipe_id and user_id
+            cursor.execute("""
+                SELECT feedback_id
+                FROM feedback
+                WHERE recipe_id = %s AND user_id = %s
+                LIMIT 1
+            """, (recipe_id, user_id))
+            feedback_id = cursor.fetchone()[0]
+
+        conn.commit()
+        
+        return jsonify({
+            "recipe_id": recipe_id,
+            "feedback_id": feedback_id
+        }), 200
+    
+    except Exception as e:
+        if conn:
+            conn.rollback()  # Rollback in case of error
+        return jsonify({"error": str(e)}), 500
+    
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+@app.route('/api/deleteComment', methods=['POST'])
+def delete_comment():
+    data = request.get_json()
+    comment_id = data.get('commentId')  # Extract `commentId` from the request body
+
+    if not comment_id:
+        return jsonify({"error": "Comment ID is required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Delete the comment by ID
+        cursor.execute("DELETE FROM feedback WHERE feedback_id = %s", (comment_id,))
+        conn.commit()
+        return jsonify({"message": "Comment deleted successfully"}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route('/api/getComments', methods=['GET'])
+def get_comments_for_recipe():
+    """
+    Fetch comments for a recipe along with user profile picture and username.
+    """
+    recipe_title = request.args.get('title')
+    if not recipe_title:
+        return jsonify({"error": "Recipe title is required to fetch the comments"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Get the recipe ID from the table
+        cursor.execute("""
+        SELECT recipe_id FROM recipes WHERE title = %s
+        """, (recipe_title,))
+        recipe = cursor.fetchone()
+
+        if not recipe:
+            return jsonify({"error": "Recipe not found"}), 404
+
+        recipe_id = recipe[0]
+
+        # Fetch comments for the recipe ID
+        cursor.execute("""
+        SELECT feedback_id, recipe_id, message, rating, user_id, last_update_date
+        FROM feedback 
+        WHERE recipe_id = %s
+        """, (recipe_id,))
+
+        comments = cursor.fetchall()
+
+        commentsWithUserInfo = []
+        for comment in comments:
+            feedback_id, recipe_id, message, rating, user_id, last_update_date = comment
+            last_update_date = last_update_date.strftime('%Y-%m-%d')
+
+            # Fetch user info for the comment
+            cursor.execute("""
+            SELECT username, profile_picture 
+            FROM users 
+            WHERE user_id = %s
+            """, (user_id,))
+            user_info = cursor.fetchone()
+
+            if user_info:
+                username, profile_picture = user_info
+                base64_picture = base64.b64encode(profile_picture).decode('utf-8') if profile_picture else None
+            else:
+                username, base64_picture = None, None  # Default values if user not found
+
+            commentsWithUserInfo.append({
+                "feedback_id": int(feedback_id),
+                "recipe_id": int(recipe_id),
+                "message": message,
+                "rating": float(rating),  # Ensure rating is numeric
+                "user_id": int(user_id),
+                "user_name": username,
+                "last_update_date": last_update_date,
+                "user_picture": f"data:image/jpeg;base64,{base64_picture}"
+            })
+        print(commentsWithUserInfo)
+        return jsonify(commentsWithUserInfo), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    finally:
+        cursor.close()
+        conn.close()
+
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
     recipe_id = request.args.get('recipe_id')
