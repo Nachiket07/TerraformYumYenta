@@ -9,18 +9,9 @@ export function UserProfile() {
     const { user_id } = useParams(); // Get user_id from the URL
     const { currentUser } = getUser(); // Get the current logged-in user
     const navigate = useNavigate();
-    const isOwner = currentUser.id === parseInt(user_id || "-1", 10); // Check if the logged-in user is viewing their own profile
-    const [currentPicture, setCurrentPicture] = useState<string | null>(null);
-    const [submittedRecipeDetails, setSubmittedRecipeDetails] = useState([]);
-    const [recentlyViewedRecipeDetails, setRecentlyViewedRecipeDetails] = useState([]);
-    const [userPreferences, setUserPreferences] = useState<{ value: string; label: string }[]>([]);
-    const [username, setUsername] = useState("");
-    const [userFullname, setUserFullname] = useState("");
-    const [userDescription, setUserDescription] = useState("");
-    const [userEmail, setUserEmail] = useState("");
-    const [userPicture, setUserPicture] = useState<string | null>(null);
-
-    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+    const handleNavigate = (path: string) => {
+        navigate(path);
+    };
 
     interface recipe {
         approval_status: string,
@@ -29,31 +20,6 @@ export function UserProfile() {
         recipe_id: number,
         title: string,
     }
-    interface user_details {
-        user_id: number,
-        username: string,
-        full_name: string,
-        description: string,
-        email: string,
-        creation_date: string,
-        saved_recipes: number,
-        submitted_recipes: number,
-        viewed_recipes: number
-    }
-    const [userProfileInfo, setUserProfileInfo] = useState<user_details | null>();
-    const fetchUserProfileInfo = async () => {
-        try {
-            const response = await fetch(`${backendUrl}/api/getuserinfo`, {
-                credentials: "include",
-            });
-            const data: user_details = await response.json();
-            setUserProfileInfo(data);
-            // console.log(data.email)
-        } catch (error) {
-            console.error("Error fetching user preferences:", error);
-        }
-    };
-
     const [recipeDetails, setRecipeDetails] = useState<recipe[] | null>([]);
     const GetRecipes = async (uid: number) => {
         try {
@@ -71,56 +37,10 @@ export function UserProfile() {
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
-            // console.log(response)
+            console.log(response)
             const data: { "recipes": recipe[] } = await response.json();
             setRecipeDetails(data.recipes);
-            // console.log('Response from API:', data);
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
-    const GetSubmittedRecipes = async (uid: number) => {
-        try {
-            const payload = {
-                user_id: uid,
-            };
-            const response = await fetch(`${backendUrl}/api/get_submitted_recipes`, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipes');
-            }
-            const data = await response.json();
-            setSubmittedRecipeDetails(data.recipes || []);
-        } catch (error) {
-            console.error('Error fetching submitted recipes:', error);
-        }
-    };
-    const GetSavedRecipes = async (uid: number) => {
-        try {
-            const payload = {
-                user_id: uid,
-            };
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/saved`, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-            // console.log(response)
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipes');
-            }
-            // console.log(response)
-            const data: { "recipes": recipe[] } = await response.json();
-            setSavedRecipeDetails(data.recipes);
-            // console.log('Response from API:', data);
+            console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -288,14 +208,8 @@ export function UserProfile() {
             </div>
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recently Viewed</h4>
-                    <RecipeCards recipesData={recentlyViewedRecipeDetails} />
-                </div >
-            </div >
-            <div className="row m-2 p-3 border border-3 border-success rounded" >
-                <div className="col-12">
-                    <h4 className="">Recipes Submitted</h4>
-                    <RecipeCards recipesData={submittedRecipeDetails} />
+                    <h4 className="">Recipies Submitted</h4>
+                    <RecipeCards recipesData={recipeDetails} />
                 </div>
             </div>
             {
