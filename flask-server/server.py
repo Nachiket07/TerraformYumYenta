@@ -1,11 +1,11 @@
 import os
 import psycopg2
-import json
 from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from SubmitRecipe import submit_recipe
 from ForgotPassword import forgot_password
+from RecipeDetails import recipe_details
 from psycopg2 import sql
 from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
@@ -32,21 +32,21 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 #Prod variables
-SESSION_COOKIE_DOMAIN = ".yumyenta.com"
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'None'  # Use 'Lax' for local dev if needed
-SESSION_COOKIE_SECURE = True
+#SESSION_COOKIE_DOMAIN = ".yumyenta.com"
+#SESSION_COOKIE_HTTPONLY = True
+#SESSION_COOKIE_SAMESITE = 'None'
+#SESSION_COOKIE_SECURE = True
 
 
 # configuration of mail 
 app.config['MAIL_SERVER']='smtp.gmail.com'
 app.config['MAIL_PORT'] = 465
 app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
-#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
-app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
+#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
 app.config['MAIL_USE_TLS'] = False
 app.config['MAIL_USE_SSL'] = True
 mail = Mail(app)
@@ -62,15 +62,15 @@ CORS(app, resources={r"/api/*": {"origins": [
     "https://react-client.fly.dev", 
     "http://127.0.0.1:5173", 
     "http://localhost:5173",
-    "http://localhost:5000"
 ]}}, supports_credentials=True)
 
 server_session = Session(app)
-server_session.init_app(app)
+#server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
 app.register_blueprint(edit_profile)
+app.register_blueprint(recipe_details)
 
 url = os.getenv("DATABASE_URL")
 
@@ -146,7 +146,7 @@ def signup_user():
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500
 
-    
+
 # Route to handle user login
 @app.route('/api/login', methods=['POST'])
 def login_user():
@@ -155,7 +155,7 @@ def login_user():
     input_password = data.get('password')
 
     if not email or not input_password:
-        return jsonify({"error": "Email and password are required!"}), 400
+        return jsonify({"message": "Email and password are required!"}), 400
 
     try:
         conn = psycopg2.connect(url)
@@ -173,12 +173,12 @@ def login_user():
         one_time_password = user[2]
 
         if user is None:
-            return jsonify({"error": "Invalid email or password!"}), 401
+            return jsonify({"message": "Invalid email or password!"}), 401
 
         stored_password = password
 
         if not stored_password or len(stored_password) == 0:
-            return jsonify({"error": "No password set for this user!"}), 401
+            return jsonify({"message": "No password set for this user!"}), 401
         
         if one_time_password:
             if (bcrypt.check_password_hash(one_time_password,input_password)):
@@ -203,7 +203,7 @@ def login_user():
             return jsonify({"message": "Invalid email or password!"}), 401
 
     except psycopg2.Error as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"message": str(e)}), 500
 
 @app.route("/api/ingredients", methods=["GET"])
 def ingredient_suggestions():
@@ -254,7 +254,7 @@ def get_recipes_by_ingredients():
         offset = (page - 1) * per_page
 
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE ingredients && ARRAY[{}]::numeric[]
             LIMIT %s OFFSET %s
@@ -275,14 +275,14 @@ def get_recipes_by_ingredients():
         # Step 3: Format results
         results = []
         for recipe in recipes:
-            # recipe_id = recipe[0]
-            title = recipe[0]
-            description = recipe[1]
-            image = recipe[2]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             
 
             recipe_output = {
-            
+                'recipe_id': recipe_id,
                 'title': title,
                 'description': description,
                 'image': image,
@@ -325,7 +325,7 @@ def get_recipes():
 
         # Step 1: Retrieve recipe IDs by matching recipe names
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE title = ANY(%s)
             LIMIT %s OFFSET %s
@@ -345,12 +345,14 @@ def get_recipes():
         # Step 3: Process each recipe and its ingredients
         results = []
         for recipe in recipes:
-            image = recipe[2]
-            title = recipe[0]
-            description = recipe[1]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             #ingredients = 
             # Step 6: Format recipe output as per the required format
             recipe_output = {
+                "recipe_id": recipe_id,
                 "title": title,
                 "description": description,
                 "image":image,
@@ -370,7 +372,7 @@ def get_recipes():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
+    
 @app.route('/api/addFeedback', methods=['POST'])
 def update_feedback():
     data = request.get_json()
@@ -454,25 +456,14 @@ def get_comments_for_recipe():
     """
     Fetch comments for a recipe along with user profile picture and username.
     """
-    recipe_title = request.args.get('title')
-    if not recipe_title:
-        return jsonify({"error": "Recipe title is required to fetch the comments"}), 400
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
+        return jsonify({"error": "Recipe id is required to fetch the comments"}), 400
 
     conn = get_db_connection()
     cursor = conn.cursor()
 
     try:
-        # Get the recipe ID from the table
-        cursor.execute("""
-        SELECT recipe_id FROM recipes WHERE title = %s
-        """, (recipe_title,))
-        recipe = cursor.fetchone()
-
-        if not recipe:
-            return jsonify({"error": "Recipe not found"}), 404
-
-        recipe_id = recipe[0]
-
         # Fetch comments for the recipe ID
         cursor.execute("""
         SELECT feedback_id, recipe_id, message, rating, user_id, last_update_date
@@ -523,8 +514,8 @@ def get_comments_for_recipe():
 
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
-    recipe_title = request.args.get('title')
-    if not recipe_title:
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
         return jsonify({"error": "Recipe title is required"}), 400
 
     conn = None
@@ -536,18 +527,21 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT array_to_string(meal_type,', '), estimated_time, instructions, 
-            ingredients, servings, array_to_string(dietary_info,', '), creation_date, approvalstatus, recipe_id
-            ,description, image, created_by
+            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, created_by, approvalstatus,  title, description, image
             FROM recipes
-            WHERE title = %s
-        """, [recipe_title])
+            WHERE recipe_id = %s
+        """, (recipe_id,))
         recipe = cursor.fetchone()
+
+        cursor.execute("""
+            SELECT username
+            FROM users
+            WHERE user_id = %s
+        """, (recipe[7],))
+        user = cursor.fetchone()
         
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
-
-        print("Recipe Details:", recipe)  # Debugging
 
         # Access tuple elements by index
         meal_type = recipe[0]
@@ -557,11 +551,13 @@ def get_recipe_details():
         servings = recipe[4]
         dietary_info = recipe[5]
         creation_date = recipe[6]
-        approvalstatus = recipe[7]
-        recipeid = recipe[8]
-        description = recipe[9]
-        image = recipe[10]
-        creator = recipe[11]
+        created_by = recipe[7]
+        created_by_username = user
+        approvalstatus = recipe[8]
+        recipe_title = recipe[9]
+        recipeid = recipe_id
+        description = recipe[10]
+        image = recipe[11]
         # favorite = recipe[12]
 
         # Step 2: Process ingredients
@@ -598,14 +594,6 @@ def get_recipe_details():
             if preference:
                 dietary_preferences.append(preference)
             print("Dietary Preference:", preference)  # Debugging
-
-        # intermediate steps: to fetch creator name, favorite or not
-        if creator > 0:
-            cursor.execute('select username from users where user_id = %s',(creator,))
-            creator = cursor.fetchone()
-            creator = creator[0]
-        else:
-            creator = 'YumYenta'
         
         # if favorite:
         #     pass
@@ -622,9 +610,12 @@ def get_recipe_details():
             "servings": servings,
             "dietary_preferences": dietary_preferences,
             "creation_date": creation_date,
+            "created_by": created_by,
+            "created_by_username": created_by_username,
             "approvalstatus": approvalstatus,
             "recipeid": recipeid,
-            "created_by": creator,
+            "created_by": created_by,
+            "created_by_username": created_by_username,
             "description" : description,
             "image":image
             # "favorite": favorite
@@ -643,70 +634,6 @@ def get_recipe_details():
             cursor.close()
         if conn:
             conn.close()
-
-@app.route('/api/get_submitted_recipes', methods=['POST'])
-def get_proposed_recipes():
-    data = request.json
-    user_identifier = data.get('user_id') or data.get('username')
-
-    if not user_identifier:
-        return jsonify({"error": "Please provide user_id or username"}), 400
-
-    try:
-        conn = get_db_connection()
-        cur = conn.cursor()
-
-        # Handle user_id or username based on input type
-        if isinstance(user_identifier, int):  # Check for user_id
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE user_id = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        else:  # Assume username
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE username = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        
-        user = cur.fetchone()
-
-        if not user:
-            return jsonify({"error": "User not found"}), 404
-
-        proposed_recipes = user[0]  # This is already an array of recipe IDs
-        if not proposed_recipes:
-            return jsonify({"error": "No proposed recipes found"}), 404
-
-        # Fetch recipes details from the recipes table
-        query_recipes = sql.SQL("""
-            SELECT recipe_id, title, image, approvalstatus, creation_date
-            FROM recipes
-            WHERE recipe_id = ANY(%s)
-        """)
-        cur.execute(query_recipes, (proposed_recipes,))
-        recipes = cur.fetchall()
-
-        # Prepare response data
-        recipes_data = [
-            {
-                "title": recipe[1],
-                "image": recipe[2],
-                "approval_status": recipe[3],
-                "creation_date": recipe[4].strftime("%Y-%m-%d"),
-                "recipe_id": recipe[0]
-            }
-            for recipe in recipes
-        ]
-
-        cur.close()
-        conn.close()
-
-        return jsonify({"recipes": recipes_data}), 200
-
-    except psycopg2.Error as e:
-        return jsonify({"error": f"Database error: {str(e)}"}), 500
 
 @app.route('/api/admin/pending-recipes', methods=['GET'])
 def get_pending_recipes():
@@ -886,7 +813,6 @@ def search_recipes():
         print("Error executing query:", e)
         return jsonify({"error": "Query execution failed"}), 500
 
-
 @app.route('/api/update_approval', methods=['POST'])
 def update_approval():
     try:
@@ -966,7 +892,6 @@ def update_approval():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
 
 # API to update saved_recipes
 @app.route('/api/update-saved-recipes', methods=['POST'])

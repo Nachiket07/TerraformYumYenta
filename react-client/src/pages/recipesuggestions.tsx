@@ -5,6 +5,7 @@ import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredi
 import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
 import { useNavigate } from 'react-router-dom';
+import { useLocation } from "react-router-dom";
 
 
 const RecipeSuggestion: React.FC = () => {
@@ -26,6 +27,10 @@ const RecipeSuggestion: React.FC = () => {
 
   const useApiForIngredients = true;
   const useApiForRecipes = true;
+
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const user_id = searchParams.get("user_id") || "";
 
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForIngredients) {
@@ -239,7 +244,7 @@ const RecipeSuggestion: React.FC = () => {
               {recipes.map((recipe, index) => (
                 <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-                    <a onClick={() => navigate(`/rd?title=${encodeURIComponent(recipe.title)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.recipe_id)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                       {recipe.title}
                     </a>
                   </td>
