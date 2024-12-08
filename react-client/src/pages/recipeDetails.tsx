@@ -65,6 +65,8 @@ export const RecipeDetails = () => {
 
     const [recipeDetails, setRecipeDetails] = useState<RecipeDetails>({
         title: "",
+        meal_type: "",
+        dietary_preferences: "",
         estimated_time: "",
         created_by: -1,
         created_by_username: "",
@@ -72,7 +74,9 @@ export const RecipeDetails = () => {
         ingredients: [],
         approvalstatus: "",
         recipeid: "",
-        instructions: ""
+        instructions: "",
+        description: "",
+        image: ""
     });
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
@@ -94,8 +98,6 @@ export const RecipeDetails = () => {
         user_name: "Anonymous",
         last_update_date: ""
     });
-
-    const { currentUser } = getUser(); // Assuming `currentUser` provides user details
 
     const getComments = async () => {
         if (!currentUser || !currentUser.id) return; // Ensure `currentUser` is loaded
@@ -231,8 +233,8 @@ export const RecipeDetails = () => {
             if (!getResponse.ok) {
                 throw new Error('Failed to get the Recipe');
             }
-            console.log(response)
-            const data: RecipeDetails = await response.json();
+            console.log(getResponse)
+            const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
             data.instructions.includes("<li>")
