@@ -1,8 +1,6 @@
 import "bootstrap-icons/font/bootstrap-icons.css";
 import { useState, useEffect } from "react";
 import { getUser } from "../components/UserContext";
-import { useState, useEffect } from "react";
-import { getUser } from "../components/UserContext";
 import RecipeCards from "../components/RecipeCards";
 import { useNavigate, useParams } from "react-router-dom";
 
