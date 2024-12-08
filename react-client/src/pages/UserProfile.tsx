@@ -272,21 +272,21 @@ export function UserProfile() {
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Submitted</h5>
                     </div >
                 </div >
-                <div className="col-4 col-lg-3">
+                {isOwner && <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
                             <h1 className="rounded-circle" style={statStyle}>{savedRecipeDetails?.length}</h1>
                         </div>
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Saved</h5>
                     </div>
-                </div>
-                <div className="col-4 col-lg-3">
+                </div>}
+                {isOwner && <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
                             <h1 className="rounded-circle" style={statStyle}>{recentlyViewedRecipeDetails.length}</h1>
                         </div><h5 className="d-none d-md-flex text-center">Number of Recipes Viewed</h5>
                     </div>
-                </div>
+                </div>}
             </div >
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
