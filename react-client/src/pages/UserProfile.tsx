@@ -4,6 +4,16 @@ import { getUser } from "../components/UserContext";
 import RecipeCards from "../components/RecipeCards";
 import { useNavigate, useParams } from "react-router-dom";
 
+const statStyle: React.CSSProperties = {
+    aspectRatio: '1 / 1',
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#6A9373'
+};
+
+
 export function UserProfile() {
 
     const [called, giveCall] = useState(false);
@@ -95,6 +105,8 @@ export function UserProfile() {
             console.error('Error fetching submitted recipes:', error);
         }
     };
+
+    const [savedRecipeDetails, setSavedRecipeDetails] = useState<recipe[] | null>([]);
     const GetSavedRecipes = async (uid: number) => {
         try {
             const payload = {
