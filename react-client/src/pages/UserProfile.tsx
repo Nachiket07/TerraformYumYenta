@@ -83,29 +83,6 @@ export function UserProfile() {
         }
     };
 
-    const GetSubmittedRecipes = async (uid: number) => {
-        try {
-            const payload = {
-                user_id: uid,
-            };
-            const response = await fetch(`${backendUrl}/api/get_submitted_recipes`, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipes');
-            }
-            const data = await response.json();
-            setSubmittedRecipeDetails(data.recipes || []);
-        } catch (error) {
-            console.error('Error fetching submitted recipes:', error);
-        }
-    };
-
     const [savedRecipeDetails, setSavedRecipeDetails] = useState<recipe[] | null>([]);
     const GetSavedRecipes = async (uid: number) => {
         try {
@@ -132,13 +109,12 @@ export function UserProfile() {
         }
     };
 
-    const [savedRecipeDetails, setSavedRecipeDetails] = useState<recipe[] | null>([]);
-    const GetSavedRecipes = async (uid: number) => {
+    const GetViewedRecipes = async (uid: number) => {
         try {
             const payload = {
                 user_id: uid,
             };
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/saved`, {
+            const response = await fetch(`${backendUrl}/api/get_viewed_recipes`, {
                 method: 'POST',
                 headers: {
                     "Content-Type": "application/json",
@@ -149,10 +125,8 @@ export function UserProfile() {
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
-            // console.log(response)
-            const data: { "recipes": recipe[] } = await response.json();
-            setSavedRecipeDetails(data.recipes);
-            // console.log('Response from API:', data);
+            const data = await response.json();
+            setRecentlyViewedRecipeDetails(data.recipes || []);
         } catch (error) {
             console.error('Error fetching recently viewed recipes:', error);
         }
