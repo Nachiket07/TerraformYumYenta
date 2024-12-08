@@ -15,6 +15,7 @@ import Favorite from "../components/favButton";
 import { useLocation } from "react-router-dom";
 import { getUser } from "../components/UserContext";
 import MyPopup from "../components/AdminRejectPopup";
+import RatingWithComment from "../components/Rating";
 
 interface Ingredient {
     name: string;
@@ -52,6 +53,7 @@ interface commentDetails {
 
 export const RecipeDetails = () => {
 
+
     const imgstyle: React.CSSProperties = {
         // width: '100%',
         // height: 'auto',
@@ -62,6 +64,8 @@ export const RecipeDetails = () => {
     };
 
     const pdfRef = useRef<HTMLDivElement>(null);
+
+    const [called, giveCall] = useState(false);
 
     const [recipeDetails, setRecipeDetails] = useState<RecipeDetails>({
         title: "",
@@ -81,7 +85,8 @@ export const RecipeDetails = () => {
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
-    const { currentUser } = getUser();
+    const { currentUser, setCurrentUser } = getUser();
+    const [giveFeedback, setGiveFeedback] = useState(false);
 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
@@ -104,7 +109,7 @@ export const RecipeDetails = () => {
 
         try {
             const response = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/getComments?title=${title}`
+                `${import.meta.env.VITE_BACKEND_URL}/api/getComments?title=${recipe_id}`
             );
             if (!response.ok) {
                 throw new Error("Failed to fetch comments from getComments API!");
@@ -342,7 +347,7 @@ export const RecipeDetails = () => {
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
-                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails?.title}</h2></Navbar.Brand>
+                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails.title}</h2></Navbar.Brand>
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
@@ -381,15 +386,15 @@ export const RecipeDetails = () => {
                             </div>
                         </div>
                         <div className="col-3 shadow p-3 rounded">
-                            <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails?.meal_type}</h6>
-                            <h6><b>Dietary Information: </b>{recipeDetails?.dietary_preferences}</h6>
-                            <h6><b>Estimated Time: </b>{recipeDetails?.estimated_time}</h6>
+                            <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
+                            <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
+                            <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
                             <h6><b>Rating: </b>5/5</h6>
-                            <h6><b>Created By: </b>{recipeDetails?.created_by}</h6>
+                            <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
                         <div className="col-3 border-0 mx-auto d-none d-lg-inline">
-                            <ProfileInfo />
+                            <ProfileInfo creatorId={recipeDetails.created_by} />
                         </div>
                     </div>
                     <div className="row border border-3 border-dark rounded m-3 p-2 justify-content-evenly">
@@ -464,6 +469,6 @@ export const RecipeDetails = () => {
                 </div>}
 
             </div>
-        </Container >
+        </>
     );
 };

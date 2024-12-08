@@ -20,27 +20,34 @@ const InputWithSuggestions: React.FC<InputWithSuggestionsProps> = ({
   noSuggestions = false,
 }) => {
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [debouncedInput, setDebouncedInput] = useState(inputValue);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
+  // Debounce inputValue to prevent frequent fetch calls
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedInput(inputValue), 200); // 300ms debounce delay
+    return () => clearTimeout(handler);
+  }, [inputValue]);
+
   const fetchSuggestionsIfNeeded = async (input: string) => {
-    if (input) { // Only fetch suggestions if the input is not empty
+    if (input) {
       const results = await fetchSuggestions(input);
       setSuggestions(results);
     } else {
-      setSuggestions([]); // Clear suggestions if input is empty
+      setSuggestions([]);
     }
   };
 
+  // Trigger suggestion fetch only when the debounced value changes
   useEffect(() => {
-    fetchSuggestionsIfNeeded(inputValue);
-  }, [inputValue]);
+    fetchSuggestionsIfNeeded(debouncedInput);
+  }, [debouncedInput]);
 
-  // Effect to handle clicks outside the suggestion box
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
-        setSuggestions([]); // Clear suggestions when clicking outside
+        setSuggestions([]);
         setIsFocused(false);
       }
     };
@@ -51,7 +58,6 @@ const InputWithSuggestions: React.FC<InputWithSuggestionsProps> = ({
     };
   }, []);
 
-  // Fetch suggestions again if the field is refocused with non-empty content
   const handleFocus = () => {
     setIsFocused(true);
     if (inputValue && suggestions.length === 0) {
@@ -60,50 +66,40 @@ const InputWithSuggestions: React.FC<InputWithSuggestionsProps> = ({
   };
 
   return (
-    <div ref={wrapperRef} style={{ position: 'relative', ...style }}>
+    <div
+      ref={wrapperRef}
+      className="position-relative"
+      style={style}
+    >
       <input
         type="text"
+        className={`bg-white form-control ${noSuggestions ? 'is-invalid' : ''}`}
         placeholder={placeholder}
         value={inputValue}
         onChange={(e) => onInputChange(e.target.value)}
         onFocus={handleFocus}
-        style={{
-          width: '100%',
-          padding: '10px',
-          fontSize: '16px',
-          borderColor: noSuggestions ? 'red' : 'initial',
-          outline: noSuggestions ? '1px solid red' : 'initial',
-        }}
       />
       {noSuggestions && suggestions.length === 0 && (
-        <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>
+        <div className="invalid-feedback d-block">No suggestions found</div>
       )}
       {suggestions.length > 0 && (
         <div
+          className="position-absolute bg-white border shadow-sm rounded w-100"
           style={{
-            position: 'absolute',
             top: '100%',
-            left: 0,
-            right: 0,
-            backgroundColor: 'white',
-            boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-            borderRadius: '4px',
-            maxHeight: '150px', // Limit height for scrollbar (approx. 3 suggestions)
-            overflowY: 'auto',
             zIndex: 10,
+            maxHeight: '150px',
+            overflowY: 'auto',
           }}
         >
           {suggestions.map((suggestion, index) => (
             <div
               key={index}
+              className="dropdown-item"
+              style={{ cursor: 'pointer' }}
               onClick={() => {
                 onSelectSuggestion(suggestion);
-                setSuggestions([]); // Clear suggestions on selection
-              }}
-              style={{
-                padding: '10px',
-                cursor: 'pointer',
-                borderBottom: '1px solid #eee',
+                setSuggestions([]);
               }}
             >
               {suggestion}

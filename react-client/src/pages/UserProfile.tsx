@@ -4,6 +4,16 @@ import { getUser } from "../components/UserContext";
 import RecipeCards from "../components/RecipeCards";
 import { useNavigate, useParams } from "react-router-dom";
 
+const statStyle: React.CSSProperties = {
+    aspectRatio: '1 / 1',
+    width: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#6A9373'
+};
+
+
 export function UserProfile() {
 
     const { user_id } = useParams(); // Get user_id from the URL
@@ -20,6 +30,7 @@ export function UserProfile() {
     const [userEmail, setUserEmail] = useState("");
     const [userPicture, setUserPicture] = useState<string | null>(null);
 
+
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
     interface recipe {
         approval_status: string,
@@ -28,31 +39,6 @@ export function UserProfile() {
         recipe_id: number,
         title: string,
     }
-    const [recipeDetails, setRecipeDetails] = useState<recipe[] | null>([]);
-    const GetRecipes = async (uid: number) => {
-        try {
-            const payload = {
-                user_id: uid,
-            };
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/get_submitted_recipes`, {
-                method: 'POST',
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(payload),
-            });
-            // console.log(response)
-            if (!response.ok) {
-                throw new Error('Failed to get the Recipes');
-            }
-            console.log(response)
-            const data: { "recipes": recipe[] } = await response.json();
-            setRecipeDetails(data.recipes);
-            console.log('Response from API:', data);
-        } catch (error) {
-            console.error('Error:', error);
-        }
-    };
 
     const GetSubmittedRecipes = async (uid: number) => {
         try {
@@ -76,6 +62,8 @@ export function UserProfile() {
             console.error('Error fetching submitted recipes:', error);
         }
     };
+
+    const [savedRecipeDetails, setSavedRecipeDetails] = useState<recipe[] | null>([]);
     const GetSavedRecipes = async (uid: number) => {
         try {
             const payload = {
@@ -186,6 +174,7 @@ export function UserProfile() {
             fetchUserDetails(uid);
             GetViewedRecipes(uid);
             GetSubmittedRecipes(uid);
+            GetSavedRecipes(uid);
             fetchUserPreferences();
 
         }
@@ -232,7 +221,7 @@ export function UserProfile() {
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.submitted_recipes}</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{ }</h1>
                         </div >
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Submitted</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Posted</h6>
@@ -241,7 +230,7 @@ export function UserProfile() {
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.saved_recipes}</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{ }</h1>
                         </div>
                         <h5 className="d-none d-md-flex text-center">Number of Recipes Saved</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Saved</h6>
@@ -250,7 +239,7 @@ export function UserProfile() {
                 <div className="col-4 col-lg-3">
                     <div className="row justify-content-around">
                         <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{userProfileInfo?.viewed_recipes}</h1>
+                            <h1 className="rounded-circle" style={statStyle}>{ }</h1>
                         </div><h5 className="d-none d-md-flex text-center">Number of Recipes Viewed</h5>
                         <h6 className="d-md-none text-center">Number of Recipes Viewed</h6>
                     </div>
@@ -258,16 +247,17 @@ export function UserProfile() {
             </div >
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
-                    <h4 className="">Recently Viewed</h4>
-                    <RecipeCards recipesData={recentlyViewedRecipeDetails} />
-                </div >
-            </div >
-            <div className="row m-2 p-3 border border-3 border-success rounded" >
-                <div className="col-12">
                     <h4 className="">Recipes Submitted</h4>
                     <RecipeCards recipesData={submittedRecipeDetails} />
                 </div>
             </div>
+            {
+                isOwner && <div className="row m-2 p-3 border border-3 border-success rounded">
+                    <div className="col-12">
+                        <h4 className="">Saved Recipes</h4>
+                        <RecipeCards recipesData={savedRecipeDetails} />
+                    </div>
+                </div>}
             {
                 isOwner && <div className="row m-2 p-3 border border-3 border-success rounded">
                     <div className="col-12">

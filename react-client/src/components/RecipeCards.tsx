@@ -108,7 +108,7 @@ const RecipeCards = (recipesData: any) => {
                                 paddingTop: '0px',
                                 marginTop: '0px'
                             }} />
-                        <a href={'/rd?title='+card.title}><h3>{card.title}</h3></a>
+                        <a href={'/rd?recipe_id=' + card.recipe_id}><h3>{card.title}</h3></a>
                         <div className='card-footer'>
                             <p>{card.approval_status}</p>
                             <small className='text-muted'>{card.creation_date}</small>

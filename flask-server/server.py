@@ -146,7 +146,147 @@ def signup_user():
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500
 
+
+
+@app.route('/api/addFeedback', methods=['POST'])
+def update_feedback():
+    data = request.get_json()
     
+    recipe_id = data.get("recipe_id")
+    user_id = data.get("user_id")
+    rating = data.get("rating")
+    comment = data.get("comment")
+    feedback_id = data.get("feedback_id")
+    last_update_date = datetime.today()
+    last_update_date = last_update_date.strftime('%Y-%m-%d')
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        if feedback_id > -1:  # Update existing feedback
+            cursor.execute("""
+                UPDATE feedback
+                SET rating = %s, message = %s, last_update_date = %s
+                WHERE feedback_id = %s
+            """, (rating, comment, last_update_date, feedback_id))
+        else:  # Add new feedback
+            cursor.execute("""
+                INSERT INTO feedback (recipe_id, user_id, rating, message,last_update_date)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (recipe_id, user_id, rating, comment, last_update_date))
+        
+            # Fetch the feedback_id using recipe_id and user_id
+            cursor.execute("""
+                SELECT feedback_id
+                FROM feedback
+                WHERE recipe_id = %s AND user_id = %s
+                LIMIT 1
+            """, (recipe_id, user_id))
+            feedback_id = cursor.fetchone()[0]
+
+        conn.commit()
+        
+        return jsonify({
+            "recipe_id": recipe_id,
+            "feedback_id": feedback_id
+        }), 200
+    
+    except Exception as e:
+        if conn:
+            conn.rollback()  # Rollback in case of error
+        return jsonify({"error": str(e)}), 500
+    
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+@app.route('/api/deleteComment', methods=['POST'])
+def delete_comment():
+    data = request.get_json()
+    comment_id = data.get('commentId')  # Extract `commentId` from the request body
+
+    if not comment_id:
+        return jsonify({"error": "Comment ID is required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Delete the comment by ID
+        cursor.execute("DELETE FROM feedback WHERE feedback_id = %s", (comment_id,))
+        conn.commit()
+        return jsonify({"message": "Comment deleted successfully"}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route('/api/getComments', methods=['GET'])
+def get_comments_for_recipe():
+    """
+    Fetch comments for a recipe along with user profile picture and username.
+    """
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
+        return jsonify({"error": "Recipe title is required to fetch the comments"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Fetch comments for the recipe ID
+        cursor.execute("""
+        SELECT feedback_id, recipe_id, message, rating, user_id, last_update_date
+        FROM feedback 
+        WHERE recipe_id = %s
+        """, (recipe_id,))
+
+        comments = cursor.fetchall()
+
+        commentsWithUserInfo = []
+        for comment in comments:
+            feedback_id, recipe_id, message, rating, user_id, last_update_date = comment
+            last_update_date = last_update_date.strftime('%Y-%m-%d')
+
+            # Fetch user info for the comment
+            cursor.execute("""
+            SELECT username, profile_picture 
+            FROM users 
+            WHERE user_id = %s
+            """, (user_id,))
+            user_info = cursor.fetchone()
+
+            if user_info:
+                username, profile_picture = user_info
+                base64_picture = base64.b64encode(profile_picture).decode('utf-8') if profile_picture else None
+            else:
+                username, base64_picture = None, None  # Default values if user not found
+
+            commentsWithUserInfo.append({
+                "feedback_id": int(feedback_id),
+                "recipe_id": int(recipe_id),
+                "message": message,
+                "rating": float(rating),  # Ensure rating is numeric
+                "user_id": int(user_id),
+                "user_name": username,
+                "last_update_date": last_update_date,
+                "user_picture": f"data:image/jpeg;base64,{base64_picture}"
+            })
+        print(commentsWithUserInfo)
+        return jsonify(commentsWithUserInfo), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    finally:
+        cursor.close()
+        conn.close()
+
 # Route to handle user login
 @app.route('/api/login', methods=['POST'])
 def login_user():
@@ -155,7 +295,7 @@ def login_user():
     input_password = data.get('password')
 
     if not email or not input_password:
-        return jsonify({"error": "Email and password are required!"}), 400
+        return jsonify({"message": "Email and password are required!"}), 400
 
     try:
         conn = psycopg2.connect(url)
@@ -178,7 +318,7 @@ def login_user():
         stored_password = password
 
         if not stored_password or len(stored_password) == 0:
-            return jsonify({"error": "No password set for this user!"}), 401
+            return jsonify({"message": "No password set for this user!"}), 401
         
         if one_time_password:
             if (bcrypt.check_password_hash(one_time_password,input_password)):
@@ -203,7 +343,7 @@ def login_user():
             return jsonify({"message": "Invalid email or password!"}), 401
 
     except psycopg2.Error as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"message": str(e)}), 500
 
 @app.route("/api/ingredients", methods=["GET"])
 def ingredient_suggestions():
@@ -388,7 +528,7 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, approvalstatus, title
+            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, created_by, approvalstatus, title, description, image
             FROM recipes
             WHERE recipe_id = %s
         """, (recipe_id,))
@@ -417,9 +557,8 @@ def get_recipe_details():
         approvalstatus = recipe[8]
         recipe_title = recipe[9]
         recipeid = recipe_id
-        description = recipe[9]
-        image = recipe[10]
-        creator = recipe[11]
+        description = recipe[10]
+        image = recipe[11]
         # favorite = recipe[12]
 
         # Step 2: Process ingredients
@@ -456,14 +595,6 @@ def get_recipe_details():
             if preference:
                 dietary_preferences.append(preference)
             print("Dietary Preference:", preference)  # Debugging
-
-        # intermediate steps: to fetch creator name, favorite or not
-        if creator > 0:
-            cursor.execute('select username from users where user_id = %s',(creator,))
-            creator = cursor.fetchone()
-            creator = creator[0]
-        else:
-            creator = 'YumYenta'
         
         # if favorite:
         #     pass
@@ -484,7 +615,8 @@ def get_recipe_details():
             "created_by_username": created_by_username,
             "approvalstatus": approvalstatus,
             "recipeid": recipeid,
-            "created_by": creator,
+            "created_by": created_by,
+            "created_by_username": created_by_username,
             "description" : description,
             "image":image
             # "favorite": favorite
