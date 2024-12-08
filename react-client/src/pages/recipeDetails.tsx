@@ -11,6 +11,7 @@ import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
 import { Navbar, Nav } from 'react-bootstrap';
 import { Form, useLocation } from "react-router-dom";
+import { getCurrentUser } from '../components/UserAPIs'
 
 import { getUser } from "../components/UserContext"; // Import the context
 import MyPopup from "../components/AdminRejectPopup";
@@ -98,7 +99,8 @@ export default function RecipeDetails() {
         last_update_date: ""
     });
 
-    const { currentUser } = getUser(); // Assuming `currentUser` provides user details
+    //const { currentUser } = getUser(); // Assuming `currentUser` provides user details
+    const [currentUser, setCurrentUser] = useState({ id: -1, isadmin: false, username: "" });
 
     const getComments = async () => {
         if (!currentUser || !currentUser.id) return; // Ensure `currentUser` is loaded
@@ -187,7 +189,7 @@ export default function RecipeDetails() {
         setRenderKey((prevKey) => prevKey + 1);
 
     // Show "Give Feedback" button
-        setGiveFeedback(true);
+        setGiveFeedback(false);
     };
 
   
@@ -279,14 +281,24 @@ export default function RecipeDetails() {
     //     }
     // }
 
+    const fetchUserId = async () => {
+        const userData = await getCurrentUser();
+        setCurrentUser(userData);
+        console.log(userData)
+        console.log(currentUser)
+    };
+
     useEffect(() => {
         if (!called) {
-            sendIngredients();
-            getComments();
-            // callIsSaved(12, 11)
-            giveCall(true);
+            fetchUserId();
         }
     }, [called]);
+    useEffect(() =>{
+        sendIngredients();
+        getComments();
+        // callIsSaved(12, 11)
+        giveCall(true);
+    }, [currentUser])
 
     //const { currentUser, setCurrentUser } = getUser();
 
