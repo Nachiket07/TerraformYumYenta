@@ -1,12 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Container from "react-bootstrap/Container";
-import Navbar from "react-bootstrap/Navbar";
-import Nav from "react-bootstrap/Nav";
-import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button";
-import Row from "react-bootstrap/Row";
-import Col from "react-bootstrap/Col";
 import CopyToClipboardButton from "../components/CopyToClipboard";
 import DownloadPDF from "../components/downloadPDF";
 import Feedback from "../components/feedbackCards";
