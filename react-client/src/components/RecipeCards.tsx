@@ -3,6 +3,8 @@ import { overflowWrap } from 'html2canvas/dist/types/css/property-descriptors/ov
 import React from 'react';
 import { useState } from 'react';
 import useScreenWidth from './screenSize';
+import { useNavigate } from 'react-router-dom';
+import YumYentaLogo from '../assets/logos/YumYenta-forkandknife-light.svg';
 interface recipe {
     approval_status: string,
     creation_date: string,
@@ -10,7 +12,7 @@ interface recipe {
     recipe_id: number,
     title: string,
 }
-const RecipeCards = (recipesData:any) => {
+const RecipeCards = (recipesData: any) => {
     // Sample data
     // const feedbackData: { recipe_id: number; title: string; image: string; creation_date: string; approval_status: string }[] = [
     //     { recipe_id: 1, title: "Alice", image: '../src/assets/images/images.jpg',creation_date: "2023-11-01", approval_status: "approved" },
@@ -26,9 +28,10 @@ const RecipeCards = (recipesData:any) => {
     //     { recipe_id: 11, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
     // ];
     const feedbackData: recipe[] = recipesData.recipesData;
+    const navigate = useNavigate();
     // console.log(recipesData.recipesData)
     // console.log(feedbackData)
-    
+
     // Styles for the container and card elements
     const styles: { [key: string]: React.CSSProperties } = {
         cardContainer: {
@@ -91,8 +94,12 @@ const RecipeCards = (recipesData:any) => {
                     </button>
                 )}
                 {currentCards.map((card: { recipe_id: number; title: string; image: string; creation_date: string; approval_status: string }) => (
-                    <div key={card.recipe_id} style={styles.card}>
-                        <img className='card-img-top' src={card.image} alt='No image'
+                    <div
+                        key={card.recipe_id}
+                        style={styles.card}
+                        onClick={() => navigate(`/rd?recipe_id=${card.recipe_id}`)}
+                    >
+                        <img className='card-img-top' src={card.image || YumYentaLogo} alt='No image'
                             style={{
                                 width: "100px", // Set width and height to the same value
                                 height: "100px",
@@ -101,7 +108,7 @@ const RecipeCards = (recipesData:any) => {
                                 paddingTop: '0px',
                                 marginTop: '0px'
                             }} />
-                        <a href={'/rd?title='+card.title}><h3>{card.title}</h3></a>
+                        <a href={'/rd?recipe_id=' + card.recipe_id}><h3>{card.title}</h3></a>
                         <div className='card-footer'>
                             <p>{card.approval_status}</p>
                             <small className='text-muted'>{card.creation_date}</small>
@@ -114,7 +121,7 @@ const RecipeCards = (recipesData:any) => {
                     </button>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 

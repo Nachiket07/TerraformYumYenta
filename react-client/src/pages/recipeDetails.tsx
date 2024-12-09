@@ -1,9 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
-import html2canvas from "html2canvas";
-import jsPDF from "jspdf";
 import "bootstrap-icons/font/bootstrap-icons.css";
 import Container from "react-bootstrap/Container";
-import RatingWithComment from "../components/Rating";
 import CopyToClipboardButton from "../components/CopyToClipboard";
 import DownloadPDF from "../components/downloadPDF";
 import Feedback from "../components/feedbackCards";
@@ -15,7 +12,8 @@ import { getCurrentUser } from '../components/UserAPIs'
 
 import { getUser } from "../components/UserContext"; // Import the context
 import MyPopup from "../components/AdminRejectPopup";
-// Define types for recipe details
+import RatingWithComment from "../components/Rating";
+
 interface Ingredient {
     name: string;
     quantity: string;
@@ -25,15 +23,16 @@ interface Ingredient {
 interface RecipeDetails {
     title: string;
     meal_type: string,
-    dietary_preferences :string,
+    dietary_preferences: string,
     estimated_time: string;
-    created_by: string;
+    created_by: number;
+    created_by_username: string;
     creation_date: string;
     ingredients: Ingredient[];
     approvalstatus: string;
     recipeid: string;
     instructions: string;
-    description:string;
+    description: string;
     image: string;
     // favorite: boolean;
 }
@@ -47,46 +46,49 @@ interface commentDetails {
     user_picture: string | null;
     user_name: string;
     last_update_date: string;
-  }
+}
 
-export default function RecipeDetails() {
+export const RecipeDetails = () => {
+
 
     const imgstyle: React.CSSProperties = {
         // width: '100%',
         // height: 'auto',
         objectFit: 'cover' as 'cover',
         // borderRadius:'50%',
-        padding:'0px',
-        margin:'0px'
+        padding: '0px',
+        margin: '0px'
     };
 
     const pdfRef = useRef<HTMLDivElement>(null);
 
-    const [giveFeedback, setGiveFeedback] = useState(false);
-    const handleFeedbackSubmit = (feedback: { rating: number; comment: string }) => {
-        console.log("Submitted Feedback:", feedback);
-    };
-
-    const buttonStyle: React.CSSProperties = {
-        backgroundColor: 'transparent',
-        color: '#4F5c56',
-        margin: '5px'
-    };
-
-    const handleButtonClick = (button: string) => {
-        console.log(`Button ${button} clicked`);
-    };
-
-    const [recipeDetails, setRecipeDetails] = useState<RecipeDetails | null>(null);
     const [called, giveCall] = useState(false);
+
+    const [recipeDetails, setRecipeDetails] = useState<RecipeDetails>({
+        title: "",
+        meal_type: "",
+        dietary_preferences: "",
+        estimated_time: "",
+        created_by: -1,
+        created_by_username: "",
+        creation_date: "",
+        ingredients: [],
+        approvalstatus: "",
+        recipeid: "",
+        instructions: "",
+        description: "",
+        image: ""
+    });
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
+    const { currentUser, setCurrentUser } = getUser();
+    const [giveFeedback, setGiveFeedback] = useState(false);
 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
-    const title = searchParams.get("title") || ""; // Ensure `title` is a string, even if null
-    
+    const recipe_id = searchParams.get("recipe_id") || "";
+
     const [comments, setComments] = useState<commentDetails[]>([]);
     const [userComment, setUserComment] = useState<commentDetails>({
         feedback_id: -1,
@@ -99,58 +101,55 @@ export default function RecipeDetails() {
         last_update_date: ""
     });
 
-    //const { currentUser } = getUser(); // Assuming `currentUser` provides user details
-    const [currentUser, setCurrentUser] = useState({ id: -1, isadmin: false, username: "" });
-
     const getComments = async () => {
         if (!currentUser || !currentUser.id) return; // Ensure `currentUser` is loaded
 
         try {
-        const response = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/getComments?title=${title}`
-        );
-        if (!response.ok) {
-            throw new Error("Failed to fetch comments from getComments API!");
-        }
-        const data: commentDetails[] = await response.json();
-        console.log(data)
-        const updatedData = data.map((comment) => ({
-            ...comment,
-            user_picture: comment.user_picture || "../src/assets/images/no-image.jpg",
-        }));
-
-        const existingUserComment = updatedData.find(
-            (comment) => comment.user_id === currentUser.id
-        );
-
-        if (existingUserComment) {
-            setUserComment(existingUserComment);
-            setGiveFeedback(false);
-        } else {
-            const response_picture = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture`,
-            { credentials: "include" }
+            const response = await fetch(
+                `${import.meta.env.VITE_BACKEND_URL}/api/getComments?recipe_id=${recipe_id}`
             );
-            const picture = await response_picture.json();
-            console.log(picture.picture_url)
-            setUserComment({
-            feedback_id: -1,
-            message: "",
-            rating: "0",
-            recipe_id: Number(recipeDetails?.recipeid),
-            user_id: currentUser.id,
-            user_name: currentUser.username,
-            user_picture: picture.picture_url,
-            last_update_date: "",
-            });
-        }
+            if (!response.ok) {
+                throw new Error("Failed to fetch comments from getComments API!");
+            }
+            const data: commentDetails[] = await response.json();
+            console.log(data)
+            const updatedData = data.map((comment) => ({
+                ...comment,
+                user_picture: comment.user_picture || "../src/assets/images/no-image.jpg",
+            }));
 
-        const otherComments = updatedData.filter(
-            (comment) => comment.user_id !== currentUser.id
-        );
-        setComments(otherComments);
+            const existingUserComment = updatedData.find(
+                (comment) => comment.user_id === currentUser.id
+            );
+
+            if (existingUserComment) {
+                setUserComment(existingUserComment);
+                setGiveFeedback(false);
+            } else {
+                const response_picture = await fetch(
+                    `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture`,
+                    { credentials: "include" }
+                );
+                const picture = await response_picture.json();
+                console.log(picture.picture_url)
+                setUserComment({
+                    feedback_id: -1,
+                    message: "",
+                    rating: "0",
+                    recipe_id: Number(recipeDetails?.recipeid),
+                    user_id: currentUser.id,
+                    user_name: currentUser.username,
+                    user_picture: picture.picture_url,
+                    last_update_date: "",
+                });
+            }
+
+            const otherComments = updatedData.filter(
+                (comment) => comment.user_id !== currentUser.id
+            );
+            setComments(otherComments);
         } catch (error) {
-        console.error("Error fetching comments from API", error);
+            console.error("Error fetching comments from API", error);
         }
     };
 
@@ -159,94 +158,103 @@ export default function RecipeDetails() {
     const handleDeleteFeedback = async () => {
         try {
             const response = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/deleteComment`,
-        {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ commentId: userComment.feedback_id }),
-        }
-        );
+                `${import.meta.env.VITE_BACKEND_URL}/api/deleteComment`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ commentId: userComment.feedback_id }),
+                }
+            );
 
-        if (response.ok) {
-        console.log("Feedback deleted successfully.");
-        } else {
-            console.error("Failed to delete feedback. Response:", await response.json());
-        }
+            if (response.ok) {
+                console.log("Feedback deleted successfully.");
+            } else {
+                console.error("Failed to delete feedback. Response:", await response.json());
+            }
         } catch (error) {
-        console.error("Error deleting feedback:", error);
-    }
+            console.error("Error deleting feedback:", error);
+        }
 
-    // Reset the userComment state
-    setUserComment((prevComment) => ({
-        ...prevComment,
-        feedback_id: -1,
-        message: "",
-        rating: "0",
-        recipe_id: Number(recipeDetails?.recipeid),
-    }));
+        // Reset the userComment state
+        setUserComment((prevComment) => ({
+            ...prevComment,
+            feedback_id: -1,
+            message: "",
+            rating: "0",
+            recipe_id: Number(recipeDetails?.recipeid),
+        }));
 
-    // Force a re-render by updating the key
+        // Force a re-render by updating the key
         setRenderKey((prevKey) => prevKey + 1);
 
-    // Show "Give Feedback" button
+        // Show "Give Feedback" button
         setGiveFeedback(false);
     };
 
-  
-  
-  
+
+
+
 
     const handleAddFeedback = async (feedback: { rating: number; comment: string }) => {
         try {
-        const response = await fetch(
-            `${import.meta.env.VITE_BACKEND_URL}/api/addFeedback`,
-            {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-            recipe_id: recipeDetails?.recipeid,
-            feedback_id : userComment.feedback_id,
-            user_id: currentUser.id,
-            rating: feedback.rating,
-            comment: feedback.comment,
-            }),
+            const response = await fetch(
+                `${import.meta.env.VITE_BACKEND_URL}/api/addFeedback`,
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        recipe_id: recipeDetails?.recipeid,
+                        feedback_id: userComment.feedback_id,
+                        user_id: currentUser.id,
+                        rating: feedback.rating,
+                        comment: feedback.comment,
+                    }),
+                }
+            );
+
+            if (response.ok) {
+                const data = await response.json();
+                setUserComment((prevComment) => ({
+                    ...prevComment,
+                    //recipe_id: data.recipe_id, // Set the recipe_id from the response
+                    feedback_id: data.feedback_id, // Set the feedback_id from the response
+                }));
+                setGiveFeedback(false); // Hide the "Give Feedback" button
+                console.log("Feedback added successfully with updated IDs:", data);
+            } else {
+                console.error("Failed to add feedback. Response:", await response.json());
             }
-        );
-  
-        if (response.ok) {
-            const data = await response.json();
-            setUserComment((prevComment) => ({
-            ...prevComment,
-            //recipe_id: data.recipe_id, // Set the recipe_id from the response
-            feedback_id: data.feedback_id, // Set the feedback_id from the response
-            }));
-            setGiveFeedback(false); // Hide the "Give Feedback" button
-            console.log("Feedback added successfully with updated IDs:", data);
-        } else {
-            console.error("Failed to add feedback. Response:", await response.json());
-        }
         } catch (error) {
-        console.error("Error adding feedback:", error);
+            console.error("Error adding feedback:", error);
         }
     };
 
-    const sendIngredients = async () => {
+    const recipeDataPreprocessing = async () => {
         try {
-            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/details?title=${title}`);
-            if (!response.ok) {
+            const getResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/details?recipe_id=${recipe_id}`);
+            if (!getResponse.ok) {
                 throw new Error('Failed to get the Recipe');
             }
-            console.log(response)
-            const data: RecipeDetails = await response.json();
+            console.log(getResponse)
+            const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            if(data.instructions.includes("<li>")){
-                setInstructionsList1(data.instructions)
+            data.instructions.includes("<li>")
+                ? setInstructionsList1(data.instructions)
+                : setInstructionsList(data.instructions.split("\n"));
+
+            if (currentUser.id > -1) {
+                const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ recipeID: data.recipeid, user_id: currentUser.id }),
+                });
+
+                if (!setResponse.ok) {
+                    const error = await setResponse.json();
+                    alert(`adding recipe failed: ${error.error}`);
+                }
             }
-            else {
-                setInstructionsList(data.instructions.split("\n"));
-            }
-                console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -281,26 +289,14 @@ export default function RecipeDetails() {
     //     }
     // }
 
-    const fetchUserId = async () => {
-        const userData = await getCurrentUser();
-        setCurrentUser(userData);
-        console.log(userData)
-        console.log(currentUser)
-    };
-
     useEffect(() => {
         if (!called) {
-            fetchUserId();
+            recipeDataPreprocessing();
+            getComments();
+            // callIsSaved(12, 11)
+            giveCall(true);
         }
     }, [called]);
-    useEffect(() =>{
-        sendIngredients();
-        getComments();
-        // callIsSaved(12, 11)
-        giveCall(true);
-    }, [currentUser])
-
-    //const { currentUser, setCurrentUser } = getUser();
 
     return (
         <>
@@ -310,13 +306,13 @@ export default function RecipeDetails() {
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
-                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails?.title}</h2></Navbar.Brand>
+                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails.title}</h2></Navbar.Brand>
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'Title copied to clipboard'} type={'TITLE'} />
                                             <DownloadPDF pdfRef={pdfRef} />
-                                            <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)}/>
+                                            <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)} />
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'URL copied to clipboard'} type={'URL'} />
                                         </Nav>
                                     </Navbar.Collapse>
@@ -325,14 +321,14 @@ export default function RecipeDetails() {
                         </div>
                     </div>
                     <div className="row justify-content-evenly m-2 p-2">
-                        <div className="col-6 rounded justify-content-center" style={{backgroundColor:'transparent'}}>
-                            <div className='row' style={{ aspectRatio: '2 / 1', width: '100%'}}>
-                            <img src={recipeDetails?.image} alt="Recipe" className="rounded" style={imgstyle} />
+                        <div className="col-6 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
+                            <div className='row' style={{ aspectRatio: '2 / 1', width: '100%' }}>
+                                <img src={recipeDetails?.image} alt="Recipe" className="rounded" style={imgstyle} />
                             </div>
                         </div>
                         <div className="col-6 p-3 shadow rounded">
-                        <h4>About the recipe:</h4>
-                        <div dangerouslySetInnerHTML={{ __html: recipeDetails?.description ?? "" }} />
+                            <h4>About the recipe:</h4>
+                            <div dangerouslySetInnerHTML={{ __html: recipeDetails?.description ?? "" }} />
                         </div>
                     </div>
                     <div className="row m-1 p-1 justify-content-start">
@@ -341,21 +337,23 @@ export default function RecipeDetails() {
                                 <h4>Ingredients:</h4>
                                 <ul>
                                     {ingredientlist.map((item, index) => (
-                                        <li key={index}>{item.name} {item.quantity} {item.unit}</li>
+                                        <li key={index}>
+                                            {item.name} {item.quantity} {item.unit}
+                                        </li>
                                     ))}
                                 </ul>
                             </div>
                         </div>
                         <div className="col-3 shadow p-3 rounded">
-                            <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails?.meal_type}</h6>
-                            <h6><b>Dietary Information: </b>{recipeDetails?.dietary_preferences}</h6>
-                            <h6><b>Estimated Time: </b>{recipeDetails?.estimated_time}</h6>
+                            <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
+                            <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
+                            <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
                             <h6><b>Rating: </b>5/5</h6>
-                            <h6><b>Created By: </b>{recipeDetails?.created_by}</h6>
+                            <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
                         <div className="col-3 border-0 mx-auto d-none d-lg-inline">
-                            <ProfileInfo />
+                            <ProfileInfo creatorId={recipeDetails.created_by} />
                         </div>
                     </div>
                     <div className="row border border-3 border-dark rounded m-3 p-2 justify-content-evenly">
@@ -371,64 +369,65 @@ export default function RecipeDetails() {
                     </div>
                 </div>
                 {currentUser?.id > 0 && recipeDetails?.approvalstatus === "approved" && (
-        <div className="row border m-1 p-1 justify-content-evenly">
-          <div className="border-0 mx-auto">
-            <h4>Feedback</h4>
-            <div key={renderKey}>
-              {userComment.feedback_id !== -1 ? (
-                <RatingWithComment
-                  totalStars={5}
-                  feedbackId={userComment.feedback_id}
-                  initialRating={parseInt(userComment.rating)}
-                  initialComment={userComment.message}
-                  userPicture={userComment.user_picture || undefined}
-                  userName={userComment.user_name || "Anonymous1"}
-                  onFeedbackSubmit={handleAddFeedback}
-                  onFeedbackDelete={handleDeleteFeedback}
-                />
-              ) : giveFeedback ? (
-                <RatingWithComment
-                  totalStars={5}
-                  feedbackId={-1}
-                  initialRating={0}
-                  initialComment=""
-                  userPicture={userComment.user_picture || undefined}
-                  userName={userComment.user_name}
-                  onFeedbackSubmit={handleAddFeedback}
-                  onFeedbackDelete={() => setGiveFeedback(false)}
-                />
-              ) : (
-              <button
-                className="border-0 mx-auto"
-                onClick={() => setGiveFeedback(true)}
-              >
-                <h5>
-                  <i className="bi bi-chat-right-text"></i> Give feedback
-                </h5>
-              </button>
-              )}
-            </div>
+                    <div className="row border m-1 p-1 justify-content-evenly">
+                        <div className="border-0 mx-auto">
+                            <h4>Feedback</h4>
+                            <div key={renderKey}>
+                                {userComment.feedback_id !== -1 ? (
+                                    <RatingWithComment
+                                        totalStars={5}
+                                        feedbackId={userComment.feedback_id}
+                                        initialRating={parseInt(userComment.rating)}
+                                        initialComment={userComment.message}
+                                        userPicture={userComment.user_picture || undefined}
+                                        userName={userComment.user_name || "Anonymous1"}
+                                        onFeedbackSubmit={handleAddFeedback}
+                                        onFeedbackDelete={handleDeleteFeedback}
+                                    />
+                                ) : giveFeedback ? (
+                                    <RatingWithComment
+                                        totalStars={5}
+                                        feedbackId={-1}
+                                        initialRating={0}
+                                        initialComment=""
+                                        userPicture={userComment.user_picture || undefined}
+                                        userName={userComment.user_name}
+                                        onFeedbackSubmit={handleAddFeedback}
+                                        onFeedbackDelete={() => setGiveFeedback(false)}
+                                    />
+                                ) : (
+                                    <button
+                                        className="border-0 mx-auto"
+                                        onClick={() => setGiveFeedback(true)}
+                                    >
+                                        <h5>
+                                            <i className="bi bi-chat-right-text"></i> Give feedback
+                                        </h5>
+                                    </button>
+                                )}
+                            </div>
 
-          </div>
-          <div className="border-0 mx-auto">
-            <Feedback
-              feedbackData={comments.map((comment) => ({
-                feedback_id: comment.feedback_id,
-                user_name: comment.user_name,
-                user_picture:
-                  comment.user_picture || "../src/assets/images/no-image.jpg",
-                message: comment.message,
-                date: comment.last_update_date,//new Date().toLocaleDateString(),
-                rating: parseInt(comment.rating),
-              }))}
-            />
-          </div>
-        </div>
-      )}
+                        </div>
+                        <div className="border-0 mx-auto">
+                            <Feedback
+                                feedbackData={comments.map((comment) => ({
+                                    feedback_id: comment.feedback_id,
+                                    user_name: comment.user_name,
+                                    user_picture:
+                                        comment.user_picture || "../src/assets/images/no-image.jpg",
+                                    message: comment.message,
+                                    date: comment.last_update_date,//new Date().toLocaleDateString(),
+                                    rating: parseInt(comment.rating),
+                                }))}
+                            />
+                        </div>
+                    </div>
+                )}
                 {currentUser.id > 0 && currentUser.isadmin && recipeDetails?.approvalstatus == "Pending" && <div className="row border m-1 p-1 justify-content-evenly">
                     <MyPopup recipeId={recipeDetails?.recipeid} userId={currentUser.id} />
                 </div>}
+
             </div>
         </>
     );
-}   
+};
