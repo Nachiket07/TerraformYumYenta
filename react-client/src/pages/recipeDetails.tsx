@@ -12,8 +12,11 @@ import DownloadPDF from "../components/downloadPDF";
 import Feedback from "../components/feedbackCards";
 import ProfileInfo from "../components/profileInfo";
 import Favorite from "../components/favButton";
-import { useLocation } from "react-router-dom";
-import { getUser } from "../components/UserContext";
+import { Navbar, Nav } from 'react-bootstrap';
+import { Form, useLocation } from "react-router-dom";
+import { getCurrentUser } from '../components/UserAPIs'
+
+import { getUser } from "../components/UserContext"; // Import the context
 import MyPopup from "../components/AdminRejectPopup";
 import RatingWithComment from "../components/Rating";
 
@@ -191,7 +194,7 @@ export const RecipeDetails = () => {
         setRenderKey((prevKey) => prevKey + 1);
 
         // Show "Give Feedback" button
-        setGiveFeedback(true);
+        setGiveFeedback(false);
     };
 
 
@@ -292,43 +295,6 @@ export const RecipeDetails = () => {
     //     }
     // }
 
-    // const [isFavorited, setIsFavorited] = useState(false);
-    // const callIsSaved = async (uid: number , rid: number) => {
-    //     try {
-    //         const payload = {
-    //             user_id: uid,
-    //             recipe_id: rid,
-    //         };
-    //         console.log(uid)
-    //         console.log(rid)
-    //         const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/isSaved`,{
-    //             method: 'POST',
-    //             headers: {
-    //                 "Content-Type": "application/json",
-    //             },
-    //             body: JSON.stringify(payload),
-    //         });
-    //         // console.log(response)
-    //         if (!response.ok) {
-    //             throw new Error('Failed to get the Recipes');
-    //         }
-    //         console.log(response)
-    //         const data: {"isFavorite": boolean} = await response.json();
-    //         console.log(data.isFavorite)
-    //         setIsFavorited(data.isFavorite)
-    //     } catch (error) {
-    //         console.error('Error:', error);
-    //     }
-    // }
-
-    const setAsRecentlyViewed = async () => {
-        try {
-
-        } catch (error) {
-            console.error("Error during signup:", error);
-            alert("An error occurred. Please try again.");
-        }
-    };
     useEffect(() => {
         if (!called) {
             recipeDataPreprocessing();
