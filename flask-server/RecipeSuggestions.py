@@ -54,7 +54,7 @@ def get_ingredient_suggestions(query):
 def get_recipe_name_suggestions(query):
     connection = get_db_connection()
     cursor = connection.cursor()
-    cursor.execute("SELECT title FROM recipes WHERE title ILIKE %s;", (f"%{query}%",))
+    cursor.execute("SELECT title,recipe_id FROM recipes WHERE title ILIKE %s;", (f"%{query}%",))
     recipes = cursor.fetchall()
     cursor.close()
     connection.close()
