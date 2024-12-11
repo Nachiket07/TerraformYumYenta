@@ -6,7 +6,7 @@ import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from "react-router-dom";
-
+import { getUser } from "../components/UserContext";
 
 const RecipeSuggestion: React.FC = () => {
   const [searchType, setSearchType] = useState('ingredient');
@@ -154,6 +154,8 @@ const RecipeSuggestion: React.FC = () => {
     return pages;
   };
 
+  const { currentUser, setCurrentUser } = getUser();
+
   return (
     <div style={{ textAlign: 'center', padding: '20px' }}>
       <h1 style={{ marginBottom: '20px' }}>Search Recipe</h1>
@@ -231,7 +233,8 @@ const RecipeSuggestion: React.FC = () => {
             width: '100%',
             marginTop: '20px',
             borderCollapse: 'collapse',
-            border: '2px solid black'
+            border: '2px solid black',
+            height:'100px'
           }}>
             <thead>
               <tr>
@@ -251,8 +254,8 @@ const RecipeSuggestion: React.FC = () => {
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
                     <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
                   </td>
-                  <td style={{ padding: '10px' }}>
-                    <FavButton />
+                  <td style={{ padding: '10px' }} className='d-flex me-4 align-middle'>
+                    <FavButton user_id={currentUser.id} recipe_id={Number(recipe.recipe_id)}/>
                   </td>
                 </tr>
               ))}

@@ -49,9 +49,9 @@ const Favorite: React.FC<parameter> = ({ user_id, recipe_id }) => {
         <>
             <button onClick={toggleFavorite} className="col-3 border-0 bg-transparent mx-auto" >
                 {isFavorited ? (
-                    <><i className="bi bi-heart-fill d-none d-lg-flex" style={iconStyle}></i><span className="d-lg-none text-nowrap">Remove from Favorites</span></> // Favorite icon
+                    <><i className="bi bi-heart-fill" style={iconStyle}></i></> // Favorite icon
                 ) : (
-                    <><i className="bi bi-heart d-none d-lg-flex" style={iconStyle}></i><span className="d-lg-none text-nowrap">Add to Favorites</span></> // Non-favorite icon
+                    <><i className="bi bi-heart" style={iconStyle}></i></> // Non-favorite icon
                 )}
             </button>
 

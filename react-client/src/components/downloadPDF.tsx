@@ -26,8 +26,7 @@ const DownloadPDF: React.FC<DownloadPDFProps> = ({ pdfRef }) => {
 
     return (
         <button className="col-3 border-0 bg-transparent mx-auto" onClick={handleDownload}>
-            <i className="bi bi-download d-none d-lg-flex" style={{ fontSize: '1.5rem' }}></i>
-            <span className="d-lg-none text-nowrap">Download</span>
+            <i className="bi bi-download" style={{ fontSize: '1.5rem' }}></i>
         </button>
     );
 };
