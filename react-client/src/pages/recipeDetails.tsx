@@ -239,10 +239,16 @@ export const RecipeDetails = () => {
             const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            data.instructions.includes("<li>")
-                ? setInstructionsList1(data.instructions)
-                : setInstructionsList(data.instructions.split("\n"));
-
+            // data.instructions.includes("<li>")
+            //     ? setInstructionsList1(data.instructions)
+            //     : setInstructionsList(data.instructions.split("\n"));
+            const numberingRegex = /^[0-9]+[.]?\s*/gm; 
+            var ins = data.instructions.replace(numberingRegex, "");
+            const parser = new DOMParser();
+            const parsedDoc = parser.parseFromString(ins, "text/html");
+            parsedDoc.body.children.length > 0
+                ? setInstructionsList1(ins)
+                : setInstructionsList(ins.split("\n"));
             if (currentUser.id > -1) {
                 const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
                     method: "POST",
