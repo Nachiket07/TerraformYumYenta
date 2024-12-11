@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface parameter {
     user_id: number;
@@ -6,7 +6,6 @@ interface parameter {
     // favorite:boolean | any;
 }
 const Favorite: React.FC<parameter> = ({ user_id, recipe_id }) => {
-    const [isSaved, setIsSaved] = useState<boolean>(false)
     const [isFavorited, setIsFavorited] = useState(false);
     const toggleFavorite = () => {
         setIsFavorited(!isFavorited); // Toggle the favorite state
@@ -44,6 +43,38 @@ const Favorite: React.FC<parameter> = ({ user_id, recipe_id }) => {
             console.error('Error:', error);
         }
     };
+
+    useEffect(() => {
+        const isSaved = async () => {
+            try {
+                const payload = {
+                    user_id: user_id,
+                    recipe_id: recipe_id,
+                };
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/isSaved`, {
+                    method: 'POST',
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(payload),
+            });
+
+                if (!response.ok) {
+                    throw new Error("Failed to fetch status");
+                }
+
+                const data = await response.json();
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                setIsFavorited(data.isfavorite);
+            } catch (err: any) {
+                console.error('Error:', err);
+            }
+        };
+
+        isSaved();
+    }, [user_id,recipe_id]);
 
     return (
         <>
