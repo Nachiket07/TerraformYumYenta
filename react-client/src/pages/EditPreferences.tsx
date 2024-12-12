@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import Select from "react-select";
 import UpdatePassword from "../components/UpdatePassword";
+import UpdateFullName from "../components/UpdateFullName";
+import UpdateUserDescription from "../components/UpdateUserDescription";
 import { getUser } from "../components/UserContext";
 
 interface OptionType {
@@ -11,13 +13,13 @@ interface OptionType {
 const EditUserPreferences: React.FC = () => {
   const [allPreferences, setAllPreferences] = useState<OptionType[]>([]);
   const [userPreferences, setUserPreferences] = useState<OptionType[]>([]);
-  const [currentPicture, setCurrentPicture] = useState<string | null>(null); // Stores Base64 profile picture
+  const [currentPicture, setCurrentPicture] = useState<string | null>(null);
   const [newPicture, setNewPicture] = useState<File | null>(null);
   const { currentUser } = getUser();
 
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
-  // Fetch all available dietary preferences
+  // Fetch all available dietary preferences options
   const fetchAllPreferences = async () => {
     try {
       const response = await fetch(`${backendUrl}/api/getpreferences`, {
@@ -35,7 +37,7 @@ const EditUserPreferences: React.FC = () => {
     }
   };
 
-  // Fetch user-specific dietary preferences
+  // Fetch dietary preferences that the user currently has selected
   const fetchUserPreferences = async () => {
     try {
       const response = await fetch(`${backendUrl}/api/getuserpreferences`, {
@@ -53,7 +55,7 @@ const EditUserPreferences: React.FC = () => {
     }
   };
 
-  // Fetch user profile picture
+  // Fetches current users profile picture
   const fetchUserPicture = async () => {
     try {
       const response = await fetch(`${backendUrl}/api/getuserpicture?user_id=${currentUser.id}`, {
@@ -66,7 +68,7 @@ const EditUserPreferences: React.FC = () => {
     }
   };
 
-  // Handle picture upload
+  // Updates user profile picture in DB
   const handlePictureUpload = async () => {
     if (!newPicture) return;
 
@@ -91,12 +93,12 @@ const EditUserPreferences: React.FC = () => {
     }
   };
 
-  // Handle dietary preference changes
+  // Handles dietary preference changes
   const handlePreferenceChange = (selected: OptionType[]) => {
     setUserPreferences(selected);
   };
 
-  // Update user preferences
+  // Updates user preferences in DB
   const updateUserPreferences = async () => {
     try {
       const response = await fetch(`${backendUrl}/api/setuserpreferences`, {
@@ -129,10 +131,9 @@ const EditUserPreferences: React.FC = () => {
       <div className="row justify-content-center">
         <h1 className="text-center">Edit Profile</h1>
         <hr></hr>
+
         <div className="col-md-6">
           <h3 className="text-center my-3">Edit Profile Picture</h3>
-
-          {/* Profile Picture Section */}
           <div className="text-center">
             {currentPicture ? (
               <img
@@ -173,9 +174,11 @@ const EditUserPreferences: React.FC = () => {
               Upload Picture
             </button>
           </div>
-
-          {/* Dietary Preferences Section */}
-          <h3 className="text-center mt-5 mb-3">Edit Dietary Preferences</h3>
+        </div>
+        <UpdateFullName />
+        <UpdateUserDescription />
+        <div className="col-md-6">
+          <h3 className="text-center mt-3 mb-3">Edit Dietary Preferences</h3>
           <Select
             isMulti
             options={allPreferences}
@@ -192,7 +195,7 @@ const EditUserPreferences: React.FC = () => {
         </div>
       </div>
       <UpdatePassword />
-    </div>
+    </div >
   );
 };
 
