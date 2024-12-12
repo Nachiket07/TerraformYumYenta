@@ -1,6 +1,6 @@
 import CreatableSelect from 'react-select/creatable';
 import CreatableAsyncSelect from 'react-select/async-creatable';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MultiValue } from 'react-select';
 import Form from 'react-bootstrap/Form';
 import Row from 'react-bootstrap/Row';
@@ -32,6 +32,8 @@ export const CreateNewRecipe: React.FC = () => {
     const [instructions, setInstructions] = useState('');
     const [ingredients, setIngredients] = useState<Ingredient[]>([{ name: null, quantity: 0, unit: null }]);
     const [allPreferences, setAllPreferences] = useState<OptionType[]>([]);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+
 
 
     const fetchPreferences = async () => {
@@ -120,8 +122,16 @@ export const CreateNewRecipe: React.FC = () => {
         }
     };
 
+    const clearImage = () => {
+        setRecipeImage(null);
+        setImageUrl(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
     const onFileUpload = async () => {
-        if (!recipeImage) return;
+        if (!recipeImage) return true;
 
         const clientId = "8b17c3300cb637f";
         const auth = "Client-ID " + clientId;
@@ -140,13 +150,16 @@ export const CreateNewRecipe: React.FC = () => {
             const data = await response.json();
             if (data.success) {
                 setImageUrl(data.data.link);
+                return true;
             } else {
                 console.error("Failed to upload image:", data);
                 alert("Failed to upload image. Please try again.");
+                return false;
             }
         } catch (error) {
             console.error("Error uploading image:", error);
             alert("An error occurred during image upload.");
+            return false;
         }
     };
 
@@ -155,8 +168,12 @@ export const CreateNewRecipe: React.FC = () => {
         e.preventDefault();
 
         if (recipeImage) {
-            await onFileUpload();
+            const uploadStatus = await onFileUpload();
+            if (uploadStatus == false) {
+                return;
+            }
         }
+
 
         const recipeData = {
             title: recipeName,
@@ -241,7 +258,14 @@ export const CreateNewRecipe: React.FC = () => {
             </Form.Group>
             <Form.Group controlId="formFile" className="mb-3">
                 <Form.Label>Picture of Recipe (optional)</Form.Label>
-                <Form.Control type="file" onChange={handleImageChange} className="bg-white" />
+                <Form.Control type="file" onChange={handleImageChange} className="bg-white" ref={fileInputRef} />
+                {recipeImage && (
+                    <div className="mt-3">
+                        <Button variant="outline-danger" size="sm" onClick={clearImage}>
+                            Clear Image
+                        </Button>
+                    </div>
+                )}
             </Form.Group>
             <Row className='mb-3'>
                 <Form.Group as={Col} xs={12} md={6} className="mb-3" controlId="formRecipeEstimatedTime">
