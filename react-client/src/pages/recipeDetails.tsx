@@ -241,10 +241,16 @@ export const RecipeDetails = () => {
             const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            data.instructions.includes("<li>")
-                ? setInstructionsList1(data.instructions)
-                : setInstructionsList(data.instructions.split("\n"));
-
+            // data.instructions.includes("<li>")
+            //     ? setInstructionsList1(data.instructions)
+            //     : setInstructionsList(data.instructions.split("\n"));
+            const numberingRegex = /^[0-9]+[.]?\s*/gm; 
+            var ins = data.instructions.replace(numberingRegex, "");
+            const parser = new DOMParser();
+            const parsedDoc = parser.parseFromString(ins, "text/html");
+            parsedDoc.body.children.length > 0
+                ? setInstructionsList1(ins)
+                : setInstructionsList(ins.split("\n"));
             if (currentUser.id > -1) {
                 const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
                     method: "POST",
@@ -275,7 +281,7 @@ export const RecipeDetails = () => {
         <>
             <div className="container">
                 <div ref={pdfRef}>
-                    <div className="row border m-1 p-1">
+                    <div className="row border border-3 border-success rounded m-1 p-1">
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
@@ -283,6 +289,7 @@ export const RecipeDetails = () => {
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
+                                            <CopyToClipboardButton test2Copy={window.location.href} msg={'Title copied to clipboard'} type={'TITLE'} />
                                             <DownloadPDF pdfRef={pdfRef} />
                                             <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)} />
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'URL copied to clipboard'} type={'URL'} />
@@ -292,20 +299,20 @@ export const RecipeDetails = () => {
                             </Navbar>
                         </div>
                     </div>
-                    <div className="row justify-content-evenly m-2 p-2">
-                        <div className="col-6 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
+                    <div className="row justify-content-center m-2 p-2">
+                        <div className="col-lg-6 col-12 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
                             <div className='row' style={{ aspectRatio: '2 / 1', width: '100%' }}>
                                 <img src={recipeDetails?.image || DefaultFood} alt="Recipe" className="rounded" style={imgstyle} />
                             </div>
                         </div>
-                        <div className="col-6 p-3 shadow rounded">
+                        <div className="col-lg-6 col-12 m-lg-0 mt-2 p-3 shadow rounded">
                             <h4>About the recipe:</h4>
                             <div dangerouslySetInnerHTML={{ __html: recipeDetails?.description ?? "" }} />
                         </div>
                     </div>
-                    <div className="row border m-1 p-1 justify-content-start">
-                        <div className="col-lg-9 col-12 mx-auto">
-                            <div className="border m-1 p-1">
+                    <div className="row m-1 p-1 justify-content-evenly">
+                        <div className="col-lg-6 col-12 border border-3 border-success rounded">
+                            <div className="m-1 p-1">
                                 <h4>Ingredients:</h4>
                                 <ul>
                                     {ingredientlist.map((item, index) => (
@@ -316,7 +323,7 @@ export const RecipeDetails = () => {
                                 </ul>
                             </div>
                         </div>
-                        <div className="col-3 shadow p-3 rounded">
+                        <div className="col-lg-3 col-6 shadow m-lg-0 mt-2 p-3 rounded">
                             <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
                             <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
                             <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
@@ -324,11 +331,11 @@ export const RecipeDetails = () => {
                             <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
-                        <div className="col-3 border-0 mx-auto d-none d-lg-inline">
+                        <div className="col-lg-3 col-6 rounded m-lg-0 mt-2 d-flex">
                             <ProfileInfo creatorId={recipeDetails.created_by} />
                         </div>
                     </div>
-                    <div className="row border m-1 p-1 justify-content-evenly">
+                    <div className="row border border-3 border-dark rounded m-1 p-1 justify-content-evenly">
                         <div>
                             <h4>Instructions:</h4>
                             <div dangerouslySetInnerHTML={{ __html: instructionsList1 ?? "" }} />
@@ -341,7 +348,7 @@ export const RecipeDetails = () => {
                     </div>
                 </div>
                 {currentUser?.id > 0 && recipeDetails?.approvalstatus === "approved" && (
-                    <div className="row border m-1 p-1 justify-content-evenly">
+                    <div className="row border border-3 border-success rounded m-1 p-1 justify-content-evenly">
                         <div className="border-0 mx-auto">
                             <h4>Feedback</h4>
                             <div key={renderKey}>

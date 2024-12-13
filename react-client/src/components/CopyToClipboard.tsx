@@ -36,11 +36,10 @@ const CopyToClipboardButton: React.FC<CopyToClipboardButtonProps> = ({ test2Copy
     return (
         <>
             <button className="col-3 border-0 bg-transparent mx-auto" onClick={() => handleCopyClick(test2Copy)}>
-                {type === 'TITLE' && <i className="bi bi-copy d-none d-lg-flex" style={{ fontSize: '1.5rem' }}></i>}
+                {type === 'TITLE' && <i className="bi bi-copy" style={{ fontSize: '1.5rem' }}></i>}
                 {type === 'URL' && (
                     <>
-                        <i className="bi bi-share-fill d-none d-lg-flex" style={{ fontSize: '1.5rem' }}></i>
-                        <span className='d-lg-none text-nowrap'>Copy URL</span>
+                        <i className="bi bi-share-fill" style={{ fontSize: '1.5rem' }}></i>
                     </>
                 )}
             </button>
