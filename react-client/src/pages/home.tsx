@@ -18,9 +18,29 @@ export function Home() {
                 </h5>
             </div>
             <div className="rounded-3 shadow mx-4 mb-4">
-                <h2 className="mt-3 mb-2 pt-3 text-center text-dark" >Instructions</h2>
-                <div className="text-center py-5">
-                    placeholder...
+                <h2 className="mt-2 pt-2 text-center text-dark" >Instructions</h2>
+                <div className="text-center py-3">
+                    <div className="px-5 pb-2">
+                        <h4>Create an account</h4>
+                        <p className="px-5">To use YumYenta, you must first navigate to the Sign Up page and create an account</p>
+                    </div>
+                    <div className="px-5 pb-2">
+                        <h4>Fill Out your Profile and Preferences</h4>
+                        <p className="px-5">Once you create an account, navigate to the Edit Profile page to fill out your profile information and dietary preferences. These preferences will be used to filter out recipes that don't match your needs</p>
+                    </div>
+                    <div className="px-5 pb-2">
+                        <h4>Search for Recipes</h4>
+                        <p className="px-5">Next, you can start searching for recipes using the Recipe Suggestion page. You can either search based on ingredients you have available or search for a recipe directly by name</p>
+
+                    </div>
+                    <div className="px-5 pb-2">
+                        <h4>Leave Ratings and Feedback for Recipes</h4>
+                        <p className="px-5">Find a recipe you like or want to provide constructive feedback? Use the Give Feedback option at the bottom of a recipes page to add a rating and/or comment to the recipe</p>
+                    </div>
+                    <div className="px-5 pb-2">
+                        <h4>Create your Own Recipes</h4>
+                        <p className="px-5">If you have a recipe you'd like to share, head over to the Create Recipe page to submit it for review. One of our admins will review your submission and determine if it would be a good fit for YumYenta. You can view the status of your recipe submission from your profile</p>
+                    </div>
                 </div>
             </div>
             <div className="rounded-3 shadow mx-4 mb-4">
