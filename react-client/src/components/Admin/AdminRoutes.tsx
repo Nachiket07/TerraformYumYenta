@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 const AdminRoutes = () => {
     const [isadmin, setCurrentUser] = useState({ isadmin: false });
-    const [loading, setLoading] = useState(true); // Track loading state
+    const [loading, setLoading] = useState(true);
 
     const fetchUser = async () => {
         try {
@@ -22,10 +22,8 @@ const AdminRoutes = () => {
         fetchUser();
     }, []);
 
-    // Show a loading indicator while fetching user data
     if (loading) return <div>Loading...</div>;
 
-    // Check if user is authenticated by evaluating the user ID
     return isadmin && isadmin.isadmin == true ? <Outlet /> : <Navigate to="/home" />;
 };
 

@@ -14,7 +14,7 @@ def get_ingredients():
     query = request.args.get('query', '')
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
-    cursor.execute("SELECT ingredient_id, name FROM ingredients WHERE name ILIKE %s", (f'%{query}%',))
+    cursor.execute("SELECT ingredient_id, name FROM ingredients WHERE name ILIKE %s AND approval_status = 'approved'", (f'%{query}%',))
     ingredients = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
     cursor.close()
     conn.close()
@@ -26,7 +26,7 @@ def get_units():
     query = request.args.get('query', '')
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
-    cursor.execute("SELECT unit_id, unit FROM ingredient_unit WHERE unit ILIKE %s", (f'%{query}%',))
+    cursor.execute("SELECT unit_id, unit FROM ingredient_unit WHERE unit ILIKE %s AND approval_status = 'approved'", (f'%{query}%',))
     units = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
     cursor.close()
     conn.close()
@@ -37,7 +37,7 @@ def get_units():
 def get_preferences():
     conn = psycopg2.connect(url)
     cursor = conn.cursor()
-    cursor.execute("SELECT dietary_pref_id, preference FROM dietary_preferences")
+    cursor.execute("SELECT dietary_pref_id, preference FROM dietary_preferences WHERE approval_status = 'approved'")
     preferences = [{'id': row[0], 'name': row[1]} for row in cursor.fetchall()]
     cursor.close()
     conn.close()
@@ -93,7 +93,7 @@ def submit_new_recipe():
                 ingredient_id = ingredient_result[0]
             else:
                 # Add new ingredient if it does not exist
-                cursor.execute("INSERT INTO ingredients (name) VALUES (%s) RETURNING ingredient_id", (ingredient_name,))
+                cursor.execute("INSERT INTO ingredients (name,approval_status) VALUES (%s,%s) RETURNING ingredient_id", (ingredient_name,"pending"))
                 ingredient_id = cursor.fetchone()[0]
                 conn.commit()
             
@@ -103,8 +103,10 @@ def submit_new_recipe():
             if unit_result:
                 unit_id = unit_result[0]
             else:
-                # Add new ingredient if it does not exist
-                cursor.execute("INSERT INTO ingredient_unit (unit) VALUES (%s) RETURNING unit_id", (unit_name,))
+                # Add new ingredient unit if it does not exist
+                cursor.execute(
+                "INSERT INTO ingredient_unit (unit, approval_status) VALUES (%s, %s) RETURNING unit_id",
+                (unit_name, "pending"))
                 unit_id = cursor.fetchone()[0]
                 conn.commit()
             
@@ -122,7 +124,7 @@ def submit_new_recipe():
                 dietary_pref_id = pref_result[0]
             else:
                 # Add new dietary preference if it does not exist
-                cursor.execute("INSERT INTO dietary_preferences (preference) VALUES (%s) RETURNING dietary_pref_id", (pref_name,))
+                cursor.execute("INSERT INTO dietary_preferences (preference, approval_status) VALUES (%s,%s) RETURNING dietary_pref_id", (pref_name,"pending"))
                 dietary_pref_id = cursor.fetchone()[0]
                 conn.commit()
 

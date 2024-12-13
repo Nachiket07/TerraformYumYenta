@@ -3,22 +3,34 @@ import { overflowWrap } from 'html2canvas/dist/types/css/property-descriptors/ov
 import React from 'react';
 import { useState } from 'react';
 import useScreenWidth from './screenSize';
-
-const RecipeCards = () => {
+import { useNavigate } from 'react-router-dom';
+import YumYentaLogo from '../assets/logos/YumYenta-forkandknife-light.svg';
+interface recipe {
+    approval_status: string,
+    creation_date: string,
+    image: string,
+    recipe_id: number,
+    title: string,
+}
+const RecipeCards = (recipesData: any) => {
     // Sample data
-    const feedbackData: { id: number; name: string; image: string; date: string; rating: number }[] = [
-        { id: 1, name: "Alice", image: '../src/assets/images/images.jpg',date: "2023-11-01", rating: 3 },
-        { id: 2, name: "Bob", image: '../src/assets/images/images.jpg',date: "2023-11-03", rating: 5 },
-        { id: 3, name: "Charlie",image: '../src/assets/images/images.jpg', date: "2023-11-05", rating: 4 },
-        { id: 4, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 5, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 6, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 7, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 8, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 9, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 10, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-        { id: 11, name: "Alice",image: '../src/assets/images/images.jpg', date: "2023-11-01", rating: 3 },
-    ];
+    // const feedbackData: { recipe_id: number; title: string; image: string; creation_date: string; approval_status: string }[] = [
+    //     { recipe_id: 1, title: "Alice", image: '../src/assets/images/images.jpg',creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 2, title: "Bob", image: '../src/assets/images/images.jpg',creation_date: "2023-11-03", approval_status: "approved" },
+    //     { recipe_id: 3, title: "Charlie",image: '../src/assets/images/images.jpg', creation_date: "2023-11-05", approval_status: "approved" },
+    //     { recipe_id: 4, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 5, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 6, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 7, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 8, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 9, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 10, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    //     { recipe_id: 11, title: "Alice",image: '../src/assets/images/images.jpg', creation_date: "2023-11-01", approval_status: "approved" },
+    // ];
+    const feedbackData: recipe[] = recipesData.recipesData;
+    const navigate = useNavigate();
+    // console.log(recipesData.recipesData)
+    // console.log(feedbackData)
 
     // Styles for the container and card elements
     const styles: { [key: string]: React.CSSProperties } = {
@@ -53,7 +65,7 @@ const RecipeCards = () => {
     const [currentSetIndex, setCurrentSetIndex] = useState(0);
 
     // Calculate the cards to display based on the current set index
-    const currentCards: { id: number; name: string; image: string; date: string; rating: number }[] = feedbackData.slice(
+    const currentCards: { recipe_id: number; title: string; image: string; creation_date: string; approval_status: string }[] = feedbackData.slice(
         currentSetIndex * cardsPerSet,
         (currentSetIndex + 1) * cardsPerSet
     );
@@ -81,9 +93,13 @@ const RecipeCards = () => {
                         <i className="bi bi-arrow-left"></i>
                     </button>
                 )}
-                {currentCards.map((card: { id: number; name: string; image: string; date: string; rating: number }) => (
-                    <div key={card.id} style={styles.card}>
-                        <img className='card-img-top' src={card.image} alt='No image'
+                {currentCards.map((card: { recipe_id: number; title: string; image: string; creation_date: string; approval_status: string }) => (
+                    <div
+                        key={card.recipe_id}
+                        style={styles.card}
+                        onClick={() => navigate(`/rd?recipe_id=${card.recipe_id}`)}
+                    >
+                        <img className='card-img-top' src={card.image || YumYentaLogo} alt='No image'
                             style={{
                                 width: "100px", // Set width and height to the same value
                                 height: "100px",
@@ -92,9 +108,10 @@ const RecipeCards = () => {
                                 paddingTop: '0px',
                                 marginTop: '0px'
                             }} />
-                        <h3>{card.name}</h3><p>★{card.rating}/5</p>
+                        <a href={'/rd?recipe_id=' + card.recipe_id}><h3>{card.title}</h3></a>
                         <div className='card-footer'>
-                            <small className='text-muted'>{card.date}</small>
+                            <p>{card.approval_status}</p>
+                            <small className='text-muted'>{card.creation_date}</small>
                         </div>
                     </div>
                 ))}
@@ -104,7 +121,7 @@ const RecipeCards = () => {
                     </button>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 

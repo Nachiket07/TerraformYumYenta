@@ -5,7 +5,8 @@ import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredi
 import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
 import { useNavigate } from 'react-router-dom';
-
+import { useLocation } from "react-router-dom";
+import { getUser } from "../components/UserContext";
 
 const RecipeSuggestion: React.FC = () => {
   const [searchType, setSearchType] = useState('ingredient');
@@ -15,17 +16,21 @@ const RecipeSuggestion: React.FC = () => {
   const [inputValue, setInputValue] = useState('');
   const [noSuggestions, setNoSuggestions] = useState(false);
   const [ingredientSearchResults, setIngredientSearchResults] = useState<any[]>([]);
-  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null); // For single recipe result
+  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null);
   const [recipes, setRecipes] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showPagination, setShowPagination] = useState(false);
-  const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
+  const [noDataMessage, setNoDataMessage] = useState(''); 
 
-  const navigate = useNavigate(); // useNavigate for programmatic navigation
+  const navigate = useNavigate(); 
 
   const useApiForIngredients = true;
   const useApiForRecipes = true;
+
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const user_id = searchParams.get("user_id") || "";
 
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
     if (useApiForIngredients) {
@@ -57,12 +62,12 @@ const RecipeSuggestion: React.FC = () => {
     setSuggestEnabled(selectedIngredients.length > 0);
 
     if (type === 'ingredient') {
-      setRecipes(ingredientSearchResults); // Restore ingredient search results
-      setShowPagination(true); // Show pagination for ingredient search
+      setRecipes(ingredientSearchResults); 
+      setShowPagination(true); 
     } else {
-      setRecipes([]); // Clear ingredient search results
-      setShowPagination(false); // Hide pagination for name search
-      if (nameSearchResults) setRecipes([nameSearchResults]); // Show name search result if it exists
+      setRecipes([]); 
+      setShowPagination(false);
+      if (nameSearchResults) setRecipes([nameSearchResults]); 
     }
   };
 
@@ -102,9 +107,9 @@ const RecipeSuggestion: React.FC = () => {
 
       const data = await response.json();
       setRecipes(data.recipes);
-      setIngredientSearchResults(data.recipes); // Store ingredient search results
+      setIngredientSearchResults(data.recipes); 
       setTotalPages(data.total_pages);
-      setShowPagination(true); // Show pagination only after "Suggest" is clicked
+      setShowPagination(true); 
       setNoDataMessage(data.recipes.length === 0 ? 'No recipes found for the selected ingredients.' : '');
     } catch (error) {
       console.error('Error:', error);
@@ -121,9 +126,9 @@ const RecipeSuggestion: React.FC = () => {
       }
 
       const data = await response.json();
-      setRecipes([data.recipes[0]]); // Display single recipe in table format
-      setNameSearchResults(data.recipes[0]); // Store result for Name Search
-      setShowPagination(false); // Hide pagination for single recipe result
+      setRecipes([data.recipes[0]]);
+      setNameSearchResults(data.recipes[0]); 
+      setShowPagination(false); 
       setNoDataMessage(data.recipes.length === 0 ? 'No recipe found for the selected name.' : '');
     } catch (error) {
       console.error('Error:', error);
@@ -148,6 +153,8 @@ const RecipeSuggestion: React.FC = () => {
     }
     return pages;
   };
+
+  const { currentUser, setCurrentUser } = getUser();
 
   return (
     <div style={{ textAlign: 'center', padding: '20px' }}>
@@ -226,7 +233,8 @@ const RecipeSuggestion: React.FC = () => {
             width: '100%',
             marginTop: '20px',
             borderCollapse: 'collapse',
-            border: '2px solid black'
+            border: '2px solid black',
+            height:'100px'
           }}>
             <thead>
               <tr>
@@ -239,15 +247,15 @@ const RecipeSuggestion: React.FC = () => {
               {recipes.map((recipe, index) => (
                 <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
-                    <a onClick={() => navigate(`/rd?title=${encodeURIComponent(recipe.title)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
+                    <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.recipe_id)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                       {recipe.title}
                     </a>
                   </td>
                   <td style={{ padding: '10px', borderRight: '2px solid black' }}>
                     <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
                   </td>
-                  <td style={{ padding: '10px' }}>
-                    <FavButton />
+                  <td style={{ padding: '10px' }} className='d-flex me-4 align-middle'>
+                    <FavButton user_id={currentUser.id} recipe_id={Number(recipe.recipe_id)}/>
                   </td>
                 </tr>
               ))}

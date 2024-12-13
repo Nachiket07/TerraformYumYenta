@@ -1,11 +1,11 @@
 import os
 import psycopg2
-import json
 from flask_cors import CORS
 from dotenv import load_dotenv
 from flask import Flask, request, jsonify, session
 from SubmitRecipe import submit_recipe
 from ForgotPassword import forgot_password
+from RecipeDetails import recipe_details
 from psycopg2 import sql
 from RecipeSuggestions import *
 from flask_bcrypt import Bcrypt
@@ -37,7 +37,7 @@ SESSION_COOKIE_SECURE = False
 #Prod variables
 #SESSION_COOKIE_DOMAIN = ".yumyenta.com"
 #SESSION_COOKIE_HTTPONLY = True
-#SESSION_COOKIE_SAMESITE = 'None'  # Use 'Lax' for local dev if needed
+#SESSION_COOKIE_SAMESITE = 'None'
 #SESSION_COOKIE_SECURE = True
 
 
@@ -45,8 +45,8 @@ SESSION_COOKIE_SECURE = False
 app.config['MAIL_SERVER']='smtp.gmail.com'
 app.config['MAIL_PORT'] = 465
 app.config['MAIL_USERNAME'] = 'yumyenta@gmail.com'
-app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
-#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
+#app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_DEV")
+app.config['MAIL_PASSWORD'] = os.getenv("GMAIL_PASSWORD_PROD")
 app.config['MAIL_USE_TLS'] = False
 app.config['MAIL_USE_SSL'] = True
 mail = Mail(app)
@@ -62,15 +62,15 @@ CORS(app, resources={r"/api/*": {"origins": [
     "https://react-client.fly.dev", 
     "http://127.0.0.1:5173", 
     "http://localhost:5173",
-    "http://localhost:5000"
 ]}}, supports_credentials=True)
 
 server_session = Session(app)
-server_session.init_app(app)
+#server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
 app.register_blueprint(edit_profile)
+app.register_blueprint(recipe_details)
 
 url = os.getenv("DATABASE_URL")
 
@@ -146,7 +146,7 @@ def signup_user():
     except psycopg2.Error as e:
         return jsonify({"error": str(e)}), 500
 
-    
+
 # Route to handle user login
 @app.route('/api/login', methods=['POST'])
 def login_user():
@@ -155,7 +155,7 @@ def login_user():
     input_password = data.get('password')
 
     if not email or not input_password:
-        return jsonify({"error": "Email and password are required!"}), 400
+        return jsonify({"message": "Email and password are required!"}), 400
 
     try:
         conn = psycopg2.connect(url)
@@ -173,12 +173,12 @@ def login_user():
         one_time_password = user[2]
 
         if user is None:
-            return jsonify({"error": "Invalid email or password!"}), 401
+            return jsonify({"message": "Invalid email or password!"}), 401
 
         stored_password = password
 
         if not stored_password or len(stored_password) == 0:
-            return jsonify({"error": "No password set for this user!"}), 401
+            return jsonify({"message": "No password set for this user!"}), 401
         
         if one_time_password:
             if (bcrypt.check_password_hash(one_time_password,input_password)):
@@ -203,7 +203,7 @@ def login_user():
             return jsonify({"message": "Invalid email or password!"}), 401
 
     except psycopg2.Error as e:
-        return jsonify({"error": str(e)}), 500
+        return jsonify({"message": str(e)}), 500
 
 @app.route("/api/ingredients", methods=["GET"])
 def ingredient_suggestions():
@@ -254,7 +254,7 @@ def get_recipes_by_ingredients():
         offset = (page - 1) * per_page
 
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE ingredients && ARRAY[{}]::numeric[]
             LIMIT %s OFFSET %s
@@ -275,14 +275,14 @@ def get_recipes_by_ingredients():
         # Step 3: Format results
         results = []
         for recipe in recipes:
-            # recipe_id = recipe[0]
-            title = recipe[0]
-            description = recipe[1]
-            image = recipe[2]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             
 
             recipe_output = {
-            
+                'recipe_id': recipe_id,
                 'title': title,
                 'description': description,
                 'image': image,
@@ -325,7 +325,7 @@ def get_recipes():
 
         # Step 1: Retrieve recipe IDs by matching recipe names
         cursor.execute(sql.SQL("""
-            SELECT title, description, image
+            SELECT recipe_id, title, description, image
             FROM recipes
             WHERE title = ANY(%s)
             LIMIT %s OFFSET %s
@@ -345,12 +345,14 @@ def get_recipes():
         # Step 3: Process each recipe and its ingredients
         results = []
         for recipe in recipes:
-            image = recipe[2]
-            title = recipe[0]
-            description = recipe[1]
+            recipe_id = recipe[0]
+            title = recipe[1]
+            description = recipe[2]
+            image = recipe[3]
             #ingredients = 
             # Step 6: Format recipe output as per the required format
             recipe_output = {
+                "recipe_id": recipe_id,
                 "title": title,
                 "description": description,
                 "image":image,
@@ -370,11 +372,149 @@ def get_recipes():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+@app.route('/api/addFeedback', methods=['POST'])
+def update_feedback():
+    data = request.get_json()
+    
+    recipe_id = data.get("recipe_id")
+    user_id = data.get("user_id")
+    rating = data.get("rating")
+    comment = data.get("comment")
+    feedback_id = data.get("feedback_id")
+    last_update_date = datetime.today()
+    last_update_date = last_update_date.strftime('%Y-%m-%d')
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        if feedback_id > -1:  # Update existing feedback
+            cursor.execute("""
+                UPDATE feedback
+                SET rating = %s, message = %s, last_update_date = %s
+                WHERE feedback_id = %s
+            """, (rating, comment, last_update_date, feedback_id))
+        else:  # Add new feedback
+            cursor.execute("""
+                INSERT INTO feedback (recipe_id, user_id, rating, message,last_update_date)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (recipe_id, user_id, rating, comment, last_update_date))
+        
+            # Fetch the feedback_id using recipe_id and user_id
+            cursor.execute("""
+                SELECT feedback_id
+                FROM feedback
+                WHERE recipe_id = %s AND user_id = %s
+                LIMIT 1
+            """, (recipe_id, user_id))
+            feedback_id = cursor.fetchone()[0]
 
+        conn.commit()
+        
+        return jsonify({
+            "recipe_id": recipe_id,
+            "feedback_id": feedback_id
+        }), 200
+    
+    except Exception as e:
+        if conn:
+            conn.rollback()  # Rollback in case of error
+        return jsonify({"error": str(e)}), 500
+    
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
+
+@app.route('/api/deleteComment', methods=['POST'])
+def delete_comment():
+    data = request.get_json()
+    comment_id = data.get('commentId')  # Extract `commentId` from the request body
+
+    if not comment_id:
+        return jsonify({"error": "Comment ID is required"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+        # Delete the comment by ID
+        cursor.execute("DELETE FROM feedback WHERE feedback_id = %s", (comment_id,))
+        conn.commit()
+        return jsonify({"message": "Comment deleted successfully"}), 200
+    except Exception as e:
+        conn.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()
+
+@app.route('/api/getComments', methods=['GET'])
+def get_comments_for_recipe():
+    """
+    Fetch comments for a recipe along with user profile picture and username.
+    """
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
+        return jsonify({"error": "Recipe title is required to fetch the comments"}), 400
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    try:
+
+        # Fetch comments for the recipe ID
+        cursor.execute("""
+        SELECT feedback_id, recipe_id, message, rating, user_id, last_update_date
+        FROM feedback 
+        WHERE recipe_id = %s
+        """, (recipe_id,))
+
+        comments = cursor.fetchall()
+
+        commentsWithUserInfo = []
+        for comment in comments:
+            feedback_id, recipe_id, message, rating, user_id, last_update_date = comment
+            last_update_date = last_update_date.strftime('%Y-%m-%d')
+
+            # Fetch user info for the comment
+            cursor.execute("""
+            SELECT username, profile_picture 
+            FROM users 
+            WHERE user_id = %s
+            """, (user_id,))
+            user_info = cursor.fetchone()
+
+            if user_info:
+                username, profile_picture = user_info
+                base64_picture = base64.b64encode(profile_picture).decode('utf-8') if profile_picture else None
+            else:
+                username, base64_picture = None, None  # Default values if user not found
+
+            commentsWithUserInfo.append({
+                "feedback_id": int(feedback_id),
+                "recipe_id": int(recipe_id),
+                "message": message,
+                "rating": float(rating),  # Ensure rating is numeric
+                "user_id": int(user_id),
+                "user_name": username,
+                "last_update_date": last_update_date,
+                "user_picture": f"data:image/jpeg;base64,{base64_picture}"
+            })
+        print(commentsWithUserInfo)
+        return jsonify(commentsWithUserInfo), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    finally:
+        cursor.close()
+        conn.close()
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
-    recipe_title = request.args.get('title')
-    if not recipe_title:
+    recipe_id = request.args.get('recipe_id')
+    if not recipe_id:
         return jsonify({"error": "Recipe title is required"}), 400
 
     conn = None
@@ -386,16 +526,21 @@ def get_recipe_details():
 
         # Step 1: Fetch basic recipe details
         cursor.execute("""
-            SELECT meal_type, estimated_time, instructions, ingredients, servings, dietary_info, creation_date
+            SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, created_by, approvalstatus,  title, description, image
             FROM recipes
-            WHERE title = %s
-        """, (recipe_title,))
+            WHERE recipe_id = %s
+        """, (recipe_id,))
         recipe = cursor.fetchone()
+
+        cursor.execute("""
+            SELECT username
+            FROM users
+            WHERE user_id = %s
+        """, (recipe[7],))
+        user = cursor.fetchone()
         
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
-
-        print("Recipe Details:", recipe)  # Debugging
 
         # Access tuple elements by index
         meal_type = recipe[0]
@@ -405,6 +550,14 @@ def get_recipe_details():
         servings = recipe[4]
         dietary_info = recipe[5]
         creation_date = recipe[6]
+        created_by = recipe[7]
+        created_by_username = user
+        approvalstatus = recipe[8]
+        recipe_title = recipe[9]
+        recipeid = recipe_id
+        description = recipe[10]
+        image = recipe[11]
+        # favorite = recipe[12]
 
         # Step 2: Process ingredients
         ingredients_data = []
@@ -432,14 +585,20 @@ def get_recipe_details():
 
         # Step 3: Process dietary preferences
         dietary_preferences = []
-        for dietary_id in dietary_info:
+        print(dietary_info.replace(" ","").replace("'","").split(","))
+        for dietary_id in dietary_info.replace(" ","").replace("'","").split(","):
             cursor.execute("SELECT preference FROM dietary_preferences WHERE dietary_pref_id = %s", (dietary_id,))
             dietary_result = cursor.fetchone()
             preference = dietary_result[0] if dietary_result else None
             if preference:
                 dietary_preferences.append(preference)
             print("Dietary Preference:", preference)  # Debugging
-
+        
+        # if favorite:
+        #     pass
+        # else:
+        #     favorite = False
+            
         # Step 4: Construct response
         response = {
             "title": recipe_title,
@@ -450,7 +609,15 @@ def get_recipe_details():
             "servings": servings,
             "dietary_preferences": dietary_preferences,
             "creation_date": creation_date,
-            "created_by": "yumyunta"
+            "created_by": created_by,
+            "created_by_username": created_by_username,
+            "approvalstatus": approvalstatus,
+            "recipeid": recipeid,
+            "created_by": created_by,
+            "created_by_username": created_by_username,
+            "description" : description,
+            "image":image
+            # "favorite": favorite
         }
 
         return jsonify(response), 200
@@ -466,69 +633,6 @@ def get_recipe_details():
             cursor.close()
         if conn:
             conn.close()
-
-@app.route('/api/get_submitted_recipes', methods=['POST'])
-def get_proposed_recipes():
-    data = request.json
-    user_identifier = data.get('user_id') or data.get('username')
-
-    if not user_identifier:
-        return jsonify({"error": "Please provide user_id or username"}), 400
-
-    try:
-        conn = get_db_connection()
-        cur = conn.cursor()
-
-        # Handle user_id or username based on input type
-        if isinstance(user_identifier, int):  # Check for user_id
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE user_id = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        else:  # Assume username
-            query_user = sql.SQL("""
-                SELECT proposed_recipes FROM users
-                WHERE username = %s
-            """)
-            cur.execute(query_user, (user_identifier,))
-        
-        user = cur.fetchone()
-
-        if not user:
-            return jsonify({"error": "User not found"}), 404
-
-        proposed_recipes = user[0]  # This is already an array of recipe IDs
-        if not proposed_recipes:
-            return jsonify({"error": "No proposed recipes found"}), 404
-
-        # Fetch recipes details from the recipes table
-        query_recipes = sql.SQL("""
-            SELECT recipe_id, title, image, approvalstatus, creation_date
-            FROM recipes
-            WHERE recipe_id = ANY(%s)
-        """)
-        cur.execute(query_recipes, (proposed_recipes,))
-        recipes = cur.fetchall()
-
-        # Prepare response data
-        recipes_data = [
-            {
-                "title": recipe[1],
-                "image": recipe[2],
-                "approval_status": recipe[3],
-                "creation_date": recipe[4].strftime("%Y-%m-%d")
-            }
-            for recipe in recipes
-        ]
-
-        cur.close()
-        conn.close()
-
-        return jsonify({"recipes": recipes_data}), 200
-
-    except psycopg2.Error as e:
-        return jsonify({"error": f"Database error: {str(e)}"}), 500
 
 @app.route('/api/admin/pending-recipes', methods=['GET'])
 def get_pending_recipes():
@@ -708,7 +812,6 @@ def search_recipes():
         print("Error executing query:", e)
         return jsonify({"error": "Query execution failed"}), 500
 
-
 @app.route('/api/update_approval', methods=['POST'])
 def update_approval():
     try:
@@ -717,34 +820,44 @@ def update_approval():
         user_id = data.get('user_id')
         recipe_id = data.get('recipe_id')
         approvalstatus = data.get('approval_status')
+        reason = data.get('reason')
 
         if not user_id or not recipe_id or not approvalstatus:
             return jsonify({"error": "Missing required fields"}), 400
 
-        # Establish database connection
-        # conn = psycopg2.connect(
-        #     host=DB_HOST,
-        #     database=DB_NAME,
-        #     user=DB_USER,
-        #     password=DB_PASSWORD,
-        #     port=DB_PORT
-        # )
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Update recipes table
         today = datetime.now(timezone.utc).date()
-        update_recipe_query = sql.SQL("""
-            UPDATE recipes
-            SET approvalstatus = %s,
-                last_update_date = %s
-            WHERE recipe_id = %s
-        """)
-        cursor.execute(update_recipe_query, (approvalstatus, today, recipe_id))
+        cursor.execute("UPDATE recipes SET approvalstatus = %s, last_update_date = %s, rejected_reason = %s WHERE recipe_id = %s",
+                       (approvalstatus, today, reason, recipe_id))
 
-        # Fetch current reviewed_recipes for the user
-        fetch_user_query = sql.SQL("SELECT reviewed_recipes FROM users WHERE user_id = %s")
-        cursor.execute(fetch_user_query, (user_id,))
+        cursor.execute("SELECT dietary_info, ingredients FROM recipes WHERE recipe_id = %s", (recipe_id,))
+        recipe_data = cursor.fetchone()
+
+        if not recipe_data:
+            return jsonify({"error": "Recipe not found"}), 404
+
+        dietary_info = recipe_data[0]
+        ingredients = recipe_data[1]
+
+        if dietary_info:
+            cursor.execute("UPDATE dietary_preferences SET approval_status = %s WHERE dietary_pref_id = ANY(%s)",
+                           (approvalstatus, dietary_info))
+
+        if ingredients:
+            ingredient_ids = [ingredient[0] for ingredient in ingredients]
+            unit_ids = [ingredient[1] for ingredient in ingredients]
+
+            if ingredient_ids:
+                cursor.execute("UPDATE ingredients SET approval_status = %s WHERE ingredient_id = ANY(%s)",
+                               (approvalstatus, ingredient_ids))
+
+            if unit_ids:
+                cursor.execute("UPDATE ingredient_unit SET approval_status = %s WHERE unit_id = ANY(%s)",
+                               (approvalstatus, unit_ids))
+                
+        cursor.execute("SELECT reviewed_recipes FROM users WHERE user_id = %s", (user_id,))
         result = cursor.fetchone()
 
         if not result:
@@ -752,29 +865,14 @@ def update_approval():
 
         reviewed_recipes = result[0] if result[0] else []
 
-        # Append the recipe_id to reviewed_recipes if not already present
         if recipe_id not in reviewed_recipes:
             reviewed_recipes.append(recipe_id)
 
-        # Update users table
-        # update_user_query = sql.SQL("""
-        #     UPDATE users
-        #     SET reviewed_recipes = %s
-        #     WHERE user_id = %s
-        # """)
-        # cursor.execute(update_user_query, (json.dumps(reviewed_recipes), user_id))
-        
-        update_user_query = sql.SQL("""
-    UPDATE users
-    SET reviewed_recipes = 
-        CASE 
-            WHEN reviewed_recipes IS NULL THEN ARRAY[%s]::INTEGER[]
-            ELSE array_append(reviewed_recipes, %s)
-        END
-    WHERE user_id = %s
-""")
-        cursor.execute(update_user_query, (recipe_id, recipe_id, user_id))
-        # Commit changes and close connection
+        cursor.execute(
+            "UPDATE users SET reviewed_recipes = CASE WHEN reviewed_recipes IS NULL THEN ARRAY[%s]::INTEGER[] ELSE array_append(reviewed_recipes, %s) END WHERE user_id = %s",
+            (recipe_id, recipe_id, user_id)
+        )
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -814,19 +912,55 @@ def update_saved_recipes():
         if recipe_id not in saved_recipes:
             saved_recipes.append(recipe_id)
             cursor.execute(
-            "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
-            (saved_recipes, user_id)
-        )
+                "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
+                (saved_recipes, user_id)
+            )
             conn.commit()
             cursor.close()
-            conn.close()
-            return jsonify({'message': 'Recipe added successfully', 'saved_recipes': saved_recipes}), 200    
-        
+            conn.close() 
+            return jsonify({'message': 'Recipe saved successfully'}), 200    
         else:
-            return jsonify({'message': 'Already added to your saved recipes'}), 200
-             
+            saved_recipes.remove(recipe_id)
+            cursor.execute(
+                "UPDATE users SET saved_recipes = %s WHERE user_id = %s",
+                (saved_recipes, user_id)
+            )
+            conn.commit()
+            cursor.close()
+            conn.close() 
+            return jsonify({'message': 'Recipe removed from saved recipes'}), 200    
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+@app.route('/api/isSaved', methods=['POST'])
+def isSaved():
+    user_id = request.json.get('user_id')
+    recipe_id = request.json.get('recipe_id')
+    if not user_id or not recipe_id:
+        return jsonify({"error": "user_id and recipe_id are required"}), 400
+    
+    # Establish a connection to the database
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('select true isfavorite from users where user_id = %s and %s = any(saved_recipes)',[user_id,recipe_id])
+        otp = cursor.fetchone()
+        # if otp is None:
+        #     return jsonify({"message": "User not found"}), 404
+        flag = otp[0]
+        if flag is None:
+            flag = False
+        else:
+            flag = True
+        return jsonify({"isfavorite": flag})
+    
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return jsonify({"error": str(e)}), 500
+    finally:
+        cursor.close()
+        conn.close()    
 
 @app.route('/api/saved', methods=['POST'])
 def saved():
@@ -848,11 +982,21 @@ def saved():
             return jsonify({"message": "No saved recipes found"}), 404
 
         # Query to fetch the recipe titles based on the saved_recipe ids
-        cursor.execute("SELECT title FROM recipes WHERE recipe_id = ANY(%s);", (saved_recipe_ids,))
+        cursor.execute('''SELECT recipe_id, title, image, approvalstatus, creation_date
+                        FROM recipes WHERE recipe_id = ANY(%s);''', (saved_recipe_ids,))
         recipes = cursor.fetchall()
 
         # Extract recipe titles from the query result
-        recipe_titles = [recipe[0] for recipe in recipes]
+        recipe_titles = [
+                    {
+                        "title" : recipe[1],
+                        "image" : recipe[2],
+                        "approval_status":recipe[3],
+                        "creation_date":recipe[4].strftime("%Y-%m-%d"),
+                        "recipe_id":recipe[0]
+                    }
+                    for recipe in recipes
+                ]
 
         # Return the list of recipe titles
         return jsonify({"recipes": recipe_titles})
