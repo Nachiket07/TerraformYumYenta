@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getUser } from "../components/UserContext";
 import RecipeCards from "../components/RecipeCards";
 import { useNavigate, useParams } from "react-router-dom";
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg";
 
 const statStyle: React.CSSProperties = {
     aspectRatio: '1 / 1',
@@ -55,7 +56,7 @@ export function UserProfile() {
     interface recipe {
         approval_status: string,
         creation_date: string,
-        image: string | '../src/assets/images/images.jpg',
+        image: string,
         recipe_id: number,
         title: string,
     }
@@ -209,7 +210,7 @@ export function UserProfile() {
                         <img
                             className=""
                             style={{ objectFit: "cover", borderRadius: "50%", padding: "0px", margin: "0px" }}
-                            src={currentPicture || "../src/assets/images/images.jpg"}
+                            src={currentPicture || YumYenta}
                             alt="No image"
                         />
                     </div>

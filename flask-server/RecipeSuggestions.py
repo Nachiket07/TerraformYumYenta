@@ -41,7 +41,11 @@ def sort_by_relevance(query, items):
 def get_ingredient_suggestions(query):
     connection = get_db_connection()
     cursor = connection.cursor()
-    cursor.execute("SELECT name FROM ingredients WHERE name ILIKE %s;", (f"%{query}%",))
+    # Only fetch ingredients where approval_status is 'approved'
+    cursor.execute(
+        "SELECT name FROM ingredients WHERE name ILIKE %s AND approval_status = 'approved';",
+        (f"%{query}%",)
+    )
     ingredients = cursor.fetchall()
     cursor.close()
     connection.close()
@@ -50,11 +54,16 @@ def get_ingredient_suggestions(query):
     sorted_ingredients = sort_by_relevance(query, ingredients)
     return [row[0] for row in sorted_ingredients]  # Return only names
 
+
 # Function to get recipe name suggestions with relevance sorting
 def get_recipe_name_suggestions(query):
     connection = get_db_connection()
     cursor = connection.cursor()
-    cursor.execute("SELECT title,recipe_id FROM recipes WHERE title ILIKE %s;", (f"%{query}%",))
+    # Only fetch recipes where approval_status is 'approved'
+    cursor.execute(
+        "SELECT title, recipe_id FROM recipes WHERE title ILIKE %s AND approvalstatus = 'approved';",
+        (f"%{query}%",)
+    )
     recipes = cursor.fetchall()
     cursor.close()
     connection.close()
@@ -62,3 +71,4 @@ def get_recipe_name_suggestions(query):
     # Sort recipes by relevance
     sorted_recipes = sort_by_relevance(query, recipes)
     return [row[0] for row in sorted_recipes]  # Return only names
+

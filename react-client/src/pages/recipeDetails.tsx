@@ -9,6 +9,8 @@ import Favorite from "../components/favButton";
 import { Navbar, Nav } from 'react-bootstrap';
 import { Form, useLocation } from "react-router-dom";
 import { getCurrentUser } from '../components/UserAPIs'
+import DefaultFood from "../assets/images/default_food.jpg"
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
 
 import { getUser } from "../components/UserContext"; // Import the context
 import MyPopup from "../components/AdminRejectPopup";
@@ -96,7 +98,7 @@ export const RecipeDetails = () => {
         message: "",
         rating: "0",
         user_id: -1,
-        user_picture: "../src/assets/images/no-image.jpg",
+        user_picture: YumYenta,
         user_name: "Anonymous",
         last_update_date: ""
     });
@@ -115,7 +117,7 @@ export const RecipeDetails = () => {
             console.log(data)
             const updatedData = data.map((comment) => ({
                 ...comment,
-                user_picture: comment.user_picture || "../src/assets/images/no-image.jpg",
+                user_picture: comment.user_picture || YumYenta,
             }));
 
             const existingUserComment = updatedData.find(
@@ -127,7 +129,7 @@ export const RecipeDetails = () => {
                 setGiveFeedback(false);
             } else {
                 const response_picture = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture`,
+                    `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture?user_id=${currentUser.id}`,
                     { credentials: "include" }
                 );
                 const picture = await response_picture.json();
@@ -300,7 +302,7 @@ export const RecipeDetails = () => {
                     <div className="row justify-content-center m-2 p-2">
                         <div className="col-lg-6 col-12 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
                             <div className='row' style={{ aspectRatio: '2 / 1', width: '100%' }}>
-                                <img src={recipeDetails?.image} alt="Recipe" className="rounded" style={imgstyle} />
+                                <img src={recipeDetails?.image || DefaultFood} alt="Recipe" className="rounded" style={imgstyle} />
                             </div>
                         </div>
                         <div className="col-lg-6 col-12 m-lg-0 mt-2 p-3 shadow rounded">
