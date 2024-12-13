@@ -818,9 +818,6 @@ def update_approval():
         # Get data from request
         data = request.json
         user_id = data.get('user_id')
-        #user_id = session.get("user_id") #Not sure why this is not working!
-        print(user_id)
-        print(session)
         recipe_id = data.get('recipe_id')
         approvalstatus = data.get('approval_status')
         reason = data.get('reason')
@@ -828,31 +825,39 @@ def update_approval():
         if not user_id or not recipe_id or not approvalstatus:
             return jsonify({"error": "Missing required fields"}), 400
 
-        # Establish database connection
-        # conn = psycopg2.connect(
-        #     host=DB_HOST,
-        #     database=DB_NAME,
-        #     user=DB_USER,
-        #     password=DB_PASSWORD,
-        #     port=DB_PORT
-        # )
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Update recipes table
         today = datetime.now(timezone.utc).date()
-        update_recipe_query = sql.SQL("""
-            UPDATE recipes
-            SET approvalstatus = %s,
-                last_update_date = %s,
-                rejected_reason = %s                   
-            WHERE recipe_id = %s
-        """)
-        cursor.execute(update_recipe_query, (approvalstatus, today, reason, recipe_id))
+        cursor.execute("UPDATE recipes SET approvalstatus = %s, last_update_date = %s, rejected_reason = %s WHERE recipe_id = %s",
+                       (approvalstatus, today, reason, recipe_id))
 
-        # Fetch current reviewed_recipes for the user
-        fetch_user_query = sql.SQL("SELECT reviewed_recipes FROM users WHERE user_id = %s")
-        cursor.execute(fetch_user_query, (user_id,))
+        cursor.execute("SELECT dietary_info, ingredients FROM recipes WHERE recipe_id = %s", (recipe_id,))
+        recipe_data = cursor.fetchone()
+
+        if not recipe_data:
+            return jsonify({"error": "Recipe not found"}), 404
+
+        dietary_info = recipe_data[0]
+        ingredients = recipe_data[1]
+
+        if dietary_info:
+            cursor.execute("UPDATE dietary_preferences SET approval_status = %s WHERE dietary_pref_id = ANY(%s)",
+                           (approvalstatus, dietary_info))
+
+        if ingredients:
+            ingredient_ids = [ingredient[0] for ingredient in ingredients]
+            unit_ids = [ingredient[1] for ingredient in ingredients]
+
+            if ingredient_ids:
+                cursor.execute("UPDATE ingredients SET approval_status = %s WHERE ingredient_id = ANY(%s)",
+                               (approvalstatus, ingredient_ids))
+
+            if unit_ids:
+                cursor.execute("UPDATE ingredient_unit SET approval_status = %s WHERE unit_id = ANY(%s)",
+                               (approvalstatus, unit_ids))
+                
+        cursor.execute("SELECT reviewed_recipes FROM users WHERE user_id = %s", (user_id,))
         result = cursor.fetchone()
 
         if not result:
@@ -860,29 +865,14 @@ def update_approval():
 
         reviewed_recipes = result[0] if result[0] else []
 
-        # Append the recipe_id to reviewed_recipes if not already present
         if recipe_id not in reviewed_recipes:
             reviewed_recipes.append(recipe_id)
 
-        # Update users table
-        # update_user_query = sql.SQL("""
-        #     UPDATE users
-        #     SET reviewed_recipes = %s
-        #     WHERE user_id = %s
-        # """)
-        # cursor.execute(update_user_query, (json.dumps(reviewed_recipes), user_id))
-        
-        update_user_query = sql.SQL("""
-    UPDATE users
-    SET reviewed_recipes = 
-        CASE 
-            WHEN reviewed_recipes IS NULL THEN ARRAY[%s]::INTEGER[]
-            ELSE array_append(reviewed_recipes, %s)
-        END
-    WHERE user_id = %s
-""")
-        cursor.execute(update_user_query, (recipe_id, recipe_id, user_id))
-        # Commit changes and close connection
+        cursor.execute(
+            "UPDATE users SET reviewed_recipes = CASE WHEN reviewed_recipes IS NULL THEN ARRAY[%s]::INTEGER[] ELSE array_append(reviewed_recipes, %s) END WHERE user_id = %s",
+            (recipe_id, recipe_id, user_id)
+        )
+
         conn.commit()
         cursor.close()
         conn.close()
@@ -891,6 +881,7 @@ def update_approval():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 # API to update saved_recipes
 @app.route('/api/update-saved-recipes', methods=['POST'])
