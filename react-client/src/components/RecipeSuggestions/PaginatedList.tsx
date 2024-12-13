@@ -4,25 +4,21 @@ interface PaginatedListProps {
   data: {
     title: string;
     description: string;
-    image?: string; // Image is optional
+    image?: string; 
   }[];
-  perPage?: number; // Optional, default set to 10
-  initialPage?: number; // Optional, default set to 1
+  perPage?: number; 
+  initialPage?: number; 
 }
 
 const PaginatedList: React.FC<PaginatedListProps> = ({ data, perPage = 10, initialPage = 1 }) => {
-  // State to manage current page
   const [currentPage, setCurrentPage] = useState(initialPage);
 
-  // Calculate pagination data
   const totalPages = Math.ceil(data.length / perPage);
 
-  // Get the current page data
   const startIndex = (currentPage - 1) * perPage;
   const endIndex = Math.min(startIndex + perPage, data.length);
   const currentData = data.slice(startIndex, endIndex);
 
-  // Handle pagination
   const handlePrevious = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
   };

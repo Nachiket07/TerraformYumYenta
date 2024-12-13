@@ -19,6 +19,32 @@ CORS(recipe_details, resources={r"/api/*": {"origins": [
 ]}}, supports_credentials=True)
 
 
+@recipe_details.route('/api/fetch_avg_rating', methods=['GET'])
+def fetch_avg_rating():  
+    recipe_id = request.args.get('recipe_id') 
+    try:
+        conn = psycopg2.connect(url)
+        cursor = conn.cursor()
+        cursor.execute("""
+        SELECT rating
+        FROM feedback 
+        WHERE recipe_id = %s
+        """, (recipe_id,))
+
+        ratings = cursor.fetchall()
+        avgRating = 0
+        if len(ratings) > 0:
+            print(len(ratings))
+            for rating in ratings:
+                avgRating += float(rating[0])
+        return jsonify({"avgRating": "N/A" if len(ratings) == 0 else round(avgRating/len(ratings),2)})
+
+    except Exception as e:
+        print("error occured in fetch_avg_rating",e)
+    finally:
+        cursor.close()
+        conn.close()
+
 @recipe_details.route('/api/get_submitted_recipes', methods=['POST'])
 def get_proposed_recipes():
     data = request.json

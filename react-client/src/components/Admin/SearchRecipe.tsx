@@ -3,8 +3,8 @@ import React, { useState } from "react";
 interface Recipe {
     id: string;
     name: string;
-    approvalDate?: string; // Optional for approval date
-    rejectionDate?: string; // Optional for rejection date
+    approvalDate?: string;
+    rejectionDate?: string;
 }
 
 const SearchRecipes = () => {
@@ -20,26 +20,24 @@ const SearchRecipes = () => {
     // Boolean to toggle between server search and dummy data
     const useServerSearch = false;
 
-    // Items per page for pagination
     const itemsPerPage = 10;
 
-    // Dummy data for search
     const dummySearchData: Recipe[] = Array.from({ length: 25 }, (_, i) => ({
         id: `R-${String(i + 1).padStart(3, "0")}`,
         name: `Recipe ${i + 1}`,
-        approvalDate: `2024-11-${String((i % 30) + 1).padStart(2, "0")}`, // Dummy approval dates
-        rejectionDate: `2024-10-${String((i % 30) + 1).padStart(2, "0")}`, // Dummy rejection dates
+        approvalDate: `2024-11-${String((i % 30) + 1).padStart(2, "0")}`, 
+        rejectionDate: `2024-10-${String((i % 30) + 1).padStart(2, "0")}`, 
     }));
 
-    // Reset search fields and results when dropdown changes
+
     const handleSearchTypeChange = (newSearchType: string) => {
         setSearchType(newSearchType);
-        setSearchInput(""); // Clear ID input
-        setStartDate(""); // Clear start date
-        setEndDate(""); // Clear end date
-        setSearchResults([]); // Reset results
-        setCurrentPage(1); // Reset pagination
-        setSearchTriggered(false); // Reset search triggered state
+        setSearchInput(""); 
+        setStartDate(""); 
+        setEndDate(""); 
+        setSearchResults([]); 
+        setCurrentPage(1); 
+        setSearchTriggered(false); 
     };
 
     const fetchPaginatedResults = () => {
@@ -51,17 +49,17 @@ const SearchRecipes = () => {
         const start = new Date(startDate);
         const end = new Date(endDate);
         return dummySearchData.filter((recipe) => {
-            const date = new Date(recipe[dateKey]!); // Get the approval or rejection date
+            const date = new Date(recipe[dateKey]!); 
             return date >= start && date <= end;
         });
     };
 
     const handleSearch = async () => {
         setLoading(true);
-        setSearchTriggered(true); // Mark that a search has been triggered
+        setSearchTriggered(true); 
         try {
             if (useServerSearch) {
-                // Fetch data from server based on search type
+                
                 let query = "";
                 if (searchType === "id") {
                     query = `id=${searchInput}`;
@@ -113,7 +111,7 @@ const SearchRecipes = () => {
                 <select
                     id="searchType"
                     value={searchType}
-                    onChange={(e) => handleSearchTypeChange(e.target.value)} // Handle dropdown change
+                    onChange={(e) => handleSearchTypeChange(e.target.value)} 
                     style={{ marginLeft: "10px" }}
                 >
                     <option value="id">ID</option>

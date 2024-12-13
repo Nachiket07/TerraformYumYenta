@@ -10,7 +10,7 @@ import { Navbar, Nav } from 'react-bootstrap';
 import { Form, useLocation } from "react-router-dom";
 import { getCurrentUser } from '../components/UserAPIs'
 
-import { getUser } from "../components/UserContext"; // Import the context
+import { getUser } from "../components/UserContext";
 import MyPopup from "../components/AdminRejectPopup";
 import RatingWithComment from "../components/Rating";
 
@@ -82,7 +82,9 @@ export const RecipeDetails = () => {
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
-    const { currentUser, setCurrentUser } = getUser();
+    //const { currentUser, setCurrentUser } = getUser();
+    const [currentUser, setCurrentUser] = useState({ id: -1, isadmin: false, username: "" });
+
     const [giveFeedback, setGiveFeedback] = useState(false);
 
     const location = useLocation();
@@ -102,7 +104,7 @@ export const RecipeDetails = () => {
     });
 
     const getComments = async () => {
-        if (!currentUser || !currentUser.id) return; // Ensure `currentUser` is loaded
+        if (!currentUser || !currentUser.id) return;
 
         try {
             const response = await fetch(
@@ -153,7 +155,7 @@ export const RecipeDetails = () => {
         }
     };
 
-    const [renderKey, setRenderKey] = useState(0); // Key for forced re-render
+    const [renderKey, setRenderKey] = useState(0);
 
     const handleDeleteFeedback = async () => {
         try {
@@ -175,7 +177,7 @@ export const RecipeDetails = () => {
             console.error("Error deleting feedback:", error);
         }
 
-        // Reset the userComment state
+        
         setUserComment((prevComment) => ({
             ...prevComment,
             feedback_id: -1,
@@ -184,10 +186,8 @@ export const RecipeDetails = () => {
             recipe_id: Number(recipeDetails?.recipeid),
         }));
 
-        // Force a re-render by updating the key
         setRenderKey((prevKey) => prevKey + 1);
 
-        // Show "Give Feedback" button
         setGiveFeedback(false);
     };
 
@@ -216,10 +216,9 @@ export const RecipeDetails = () => {
                 const data = await response.json();
                 setUserComment((prevComment) => ({
                     ...prevComment,
-                    //recipe_id: data.recipe_id, // Set the recipe_id from the response
-                    feedback_id: data.feedback_id, // Set the feedback_id from the response
+                    feedback_id: data.feedback_id,
                 }));
-                setGiveFeedback(false); // Hide the "Give Feedback" button
+                setGiveFeedback(false);
                 console.log("Feedback added successfully with updated IDs:", data);
             } else {
                 console.error("Failed to add feedback. Response:", await response.json());
@@ -239,9 +238,6 @@ export const RecipeDetails = () => {
             const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            // data.instructions.includes("<li>")
-            //     ? setInstructionsList1(data.instructions)
-            //     : setInstructionsList(data.instructions.split("\n"));
             const numberingRegex = /^[0-9]+[.]?\s*/gm; 
             var ins = data.instructions.replace(numberingRegex, "");
             const parser = new DOMParser();
@@ -266,14 +262,46 @@ export const RecipeDetails = () => {
         }
     };
 
+    const fetchUserId = async () => {
+        const userData = await getCurrentUser();
+        setCurrentUser(userData);
+        console.log(userData)
+        console.log(currentUser)
+    };
+    /*
+    const[avgRating, setAvgRating] = useState("N/A")
+    const getAvgRating = async () =>{
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/fetch_avg_rating?recipe_id=${recipe_id}`)
+            if (!response.ok){
+                //setAvgRating(response.avgRating)
+                console.log("Error getting fetch_avg_rating from the server!")
+            }
+            else{
+                const data = await response.json()
+                setAvgRating(data.avgRating)
+            }
+        }
+        catch(error){
+            console.log("Exception thrown at client side while getting fetch_avg_rating", error)
+        }
+    }
+    */
     useEffect(() => {
         if (!called) {
-            recipeDataPreprocessing();
-            getComments();
-            // callIsSaved(12, 11)
-            giveCall(true);
+            fetchUserId();
         }
     }, [called]);
+
+    useEffect(() =>{
+        recipeDataPreprocessing();
+        getComments();
+        giveCall(true);
+    }, [currentUser])
+
+    useEffect(() =>{
+        getAvgRating()
+    }, [userComment])
 
     return (
         <>
@@ -325,7 +353,7 @@ export const RecipeDetails = () => {
                             <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
                             <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
                             <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
-                            <h6><b>Rating: </b>5/5</h6>
+                            <h6><b>Rating: </b>{avgRating === "N/A"? avgRating:avgRating+"/5"}</h6>
                             <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>

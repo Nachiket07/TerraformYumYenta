@@ -16,14 +16,14 @@ const RecipeSuggestion: React.FC = () => {
   const [inputValue, setInputValue] = useState('');
   const [noSuggestions, setNoSuggestions] = useState(false);
   const [ingredientSearchResults, setIngredientSearchResults] = useState<any[]>([]);
-  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null); // For single recipe result
+  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null);
   const [recipes, setRecipes] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showPagination, setShowPagination] = useState(false);
-  const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
+  const [noDataMessage, setNoDataMessage] = useState(''); 
 
-  const navigate = useNavigate(); // useNavigate for programmatic navigation
+  const navigate = useNavigate(); 
 
   const useApiForIngredients = true;
   const useApiForRecipes = true;
@@ -62,12 +62,12 @@ const RecipeSuggestion: React.FC = () => {
     setSuggestEnabled(selectedIngredients.length > 0);
 
     if (type === 'ingredient') {
-      setRecipes(ingredientSearchResults); // Restore ingredient search results
-      setShowPagination(true); // Show pagination for ingredient search
+      setRecipes(ingredientSearchResults); 
+      setShowPagination(true); 
     } else {
-      setRecipes([]); // Clear ingredient search results
-      setShowPagination(false); // Hide pagination for name search
-      if (nameSearchResults) setRecipes([nameSearchResults]); // Show name search result if it exists
+      setRecipes([]); 
+      setShowPagination(false);
+      if (nameSearchResults) setRecipes([nameSearchResults]); 
     }
   };
 
@@ -107,9 +107,9 @@ const RecipeSuggestion: React.FC = () => {
 
       const data = await response.json();
       setRecipes(data.recipes);
-      setIngredientSearchResults(data.recipes); // Store ingredient search results
+      setIngredientSearchResults(data.recipes); 
       setTotalPages(data.total_pages);
-      setShowPagination(true); // Show pagination only after "Suggest" is clicked
+      setShowPagination(true); 
       setNoDataMessage(data.recipes.length === 0 ? 'No recipes found for the selected ingredients.' : '');
     } catch (error) {
       console.error('Error:', error);
@@ -126,9 +126,9 @@ const RecipeSuggestion: React.FC = () => {
       }
 
       const data = await response.json();
-      setRecipes([data.recipes[0]]); // Display single recipe in table format
-      setNameSearchResults(data.recipes[0]); // Store result for Name Search
-      setShowPagination(false); // Hide pagination for single recipe result
+      setRecipes([data.recipes[0]]);
+      setNameSearchResults(data.recipes[0]); 
+      setShowPagination(false); 
       setNoDataMessage(data.recipes.length === 0 ? 'No recipe found for the selected name.' : '');
     } catch (error) {
       console.error('Error:', error);

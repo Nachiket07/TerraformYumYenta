@@ -24,9 +24,9 @@ const InputWithSuggestions: React.FC<InputWithSuggestionsProps> = ({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
 
-  // Debounce inputValue to prevent frequent fetch calls
+
   useEffect(() => {
-    const handler = setTimeout(() => setDebouncedInput(inputValue), 200); // 300ms debounce delay
+    const handler = setTimeout(() => setDebouncedInput(inputValue), 200); 
     return () => clearTimeout(handler);
   }, [inputValue]);
 
@@ -39,7 +39,6 @@ const InputWithSuggestions: React.FC<InputWithSuggestionsProps> = ({
     }
   };
 
-  // Trigger suggestion fetch only when the debounced value changes
   useEffect(() => {
     fetchSuggestionsIfNeeded(debouncedInput);
   }, [debouncedInput]);
