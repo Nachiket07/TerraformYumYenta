@@ -92,8 +92,8 @@ import base64  # Import Base64 for encoding binary data
 # Retrieves user profile picture from DB
 @edit_profile.route('/api/getuserpicture', methods=['GET'])
 def get_user_picture():
-
-    user_id = request.args.get("user_id")
+    user_id = session.get("user_id")
+    #user_id = request.args.get("user_id")
     if not user_id:
         return jsonify({"error": "User ID is required"}), 400
 

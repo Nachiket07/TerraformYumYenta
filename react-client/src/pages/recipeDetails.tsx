@@ -270,7 +270,7 @@ export const RecipeDetails = () => {
         console.log(userData)
         console.log(currentUser)
     };
-    /*
+     
     const[avgRating, setAvgRating] = useState("N/A")
     const getAvgRating = async () =>{
         try {
@@ -288,7 +288,7 @@ export const RecipeDetails = () => {
             console.log("Exception thrown at client side while getting fetch_avg_rating", error)
         }
     }
-    */
+    
     useEffect(() => {
         if (!called) {
             fetchUserId();
