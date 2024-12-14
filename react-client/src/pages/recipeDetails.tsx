@@ -11,8 +11,6 @@ import { Form, useLocation } from "react-router-dom";
 import { getCurrentUser } from '../components/UserAPIs'
 import DefaultFood from "../assets/images/default_food.jpg"
 import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
-
-import { getUser } from "../components/UserContext";
 import MyPopup from "../components/AdminRejectPopup";
 import RatingWithComment from "../components/Rating";
 
@@ -29,6 +27,9 @@ interface RecipeDetails {
     estimated_time: string;
     created_by: number;
     created_by_username: string;
+    created_by_picture: string;
+    created_by_creation_date: string;
+    created_by_description: string;
     creation_date: string;
     ingredients: Ingredient[];
     approvalstatus: string;
@@ -73,6 +74,9 @@ export const RecipeDetails = () => {
         estimated_time: "",
         created_by: -1,
         created_by_username: "",
+        created_by_picture: YumYenta,
+        created_by_creation_date: "",
+        created_by_description: "",
         creation_date: "",
         ingredients: [],
         approvalstatus: "",
@@ -238,7 +242,9 @@ export const RecipeDetails = () => {
             }
             console.log(getResponse)
             const data: RecipeDetails = await getResponse.json();
-            setRecipeDetails(data);
+            if (recipeDetails.created_by < 0) {
+                setRecipeDetails(data);
+            }
             setIngredientList(data.ingredients);
             // data.instructions.includes("<li>")
             //     ? setInstructionsList1(data.instructions)
@@ -363,7 +369,7 @@ export const RecipeDetails = () => {
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
                         <div className="col-lg-3 col-6 rounded m-lg-0 mt-2 d-flex">
-                            <ProfileInfo creatorId={recipeDetails.created_by} />
+                            <ProfileInfo creatorId={recipeDetails.created_by} creatorUsername={recipeDetails.created_by_username} creatorPic={recipeDetails.created_by_picture} creatorDescription={recipeDetails.created_by_description} creatorActiveSince={recipeDetails.created_by_creation_date} />
                         </div>
                     </div>
                     <div className="row border border-3 border-dark rounded m-1 p-1 justify-content-evenly">

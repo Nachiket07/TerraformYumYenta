@@ -141,51 +141,6 @@ def update_user_picture():
         cursor.close()
         conn.close()
 
-# Retrieves user profile details for a recipes creator from DB
-@edit_profile.route('/api/getcreatordetails', methods=['GET'])
-def get_creator_details():
-    creator_id = request.args.get('creator_id', type=int)
-
-    conn = psycopg2.connect(url)
-    cursor = conn.cursor()
-    try:
-        if(creator_id>-1):
-            cursor.execute("SELECT username,profile_picture,description,creation_date FROM users WHERE user_id = %s", (creator_id,))
-            result = cursor.fetchone()
-
-            creationDate = result[3].strftime("%Y-%m-%d")
-
-            if result and result[1]:
-                base64_picture = base64.b64encode(result[1]).decode('utf-8')
-                creatorDetails=[{
-                "picture_url": f"data:image/jpeg;base64,{base64_picture}",
-                "username": result[0],
-                "description": result[2],
-                "creation_date": creationDate
-                }]   
-            else:
-                creatorDetails=[{
-                "picture_url": "",
-                "username": result[0],
-                "description": result[2],
-                "creation_date": creationDate
-                }]   
-        else:
-            creatorDetails=[{
-                "picture_url": "",
-                "username": "YumYenta",
-                "description": "This recipe was created by the YumYenta team",
-                "creation_date": "8/1/2024"
-                            }]  
-        
-        return jsonify(creatorDetails), 200
-
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
-    finally:
-        cursor.close()
-        conn.close()
-
 # Retrieves user profile details for a specified user from DB
 @edit_profile.route('/api/get_user_details', methods=['POST'])
 def get_user_details():

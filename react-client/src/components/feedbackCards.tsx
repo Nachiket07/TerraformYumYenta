@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import useScreenWidth from "./screenSize";
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
 
 interface FeedbackCard {
   feedback_id: number;
   user_name: string;
-  user_picture: string | null; 
+  user_picture: string | null;
   message: string;
   date: string;
   rating: number;
@@ -64,7 +65,6 @@ const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
   return (
     <div>
       <div className="m-2" style={styles.cardContainer}>
-        {/* Previous Button */}
         {currentSetIndex > 0 && (
           <button
             className="border-0 bg-transparent"
@@ -75,11 +75,10 @@ const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
           </button>
         )}
 
-        {/* Feedback Cards */}
         {currentCards.map((card) => (
           <div key={card.feedback_id} style={styles.card}>
             <img
-              src={card.user_picture || "../default-image-path.jpg"}
+              src={card.user_picture && card.user_picture != 'data:image/jpeg;base64,None' ? card.user_picture : YumYenta}
               alt="User"
               style={{
                 width: "100px",
