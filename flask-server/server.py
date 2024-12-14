@@ -32,13 +32,13 @@ SESSION_PERMANENT = False
 SESSION_REDIS = redis.from_url("redis://default:rldQRQBzX0Xt2eayM89gvrgUkExYBKJV@redis-11681.c321.us-east-1-2.ec2.redns.redis-cloud.com:11681")
 PERMANENT_SESSION_LIFETIME = 3600
 #Dev variables
-#SESSION_COOKIE_SAMESITE = 'Lax'
-#SESSION_COOKIE_SECURE = False
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = False
 #Prod variables
-SESSION_COOKIE_DOMAIN = ".yumyenta.com"
-SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SECURE = True
+#SESSION_COOKIE_DOMAIN = ".yumyenta.com"
+#SESSION_COOKIE_HTTPONLY = True
+#SESSION_COOKIE_SAMESITE = 'None'
+#SESSION_COOKIE_SECURE = True
 
 
 # configuration of mail 
@@ -511,20 +511,19 @@ def get_comments_for_recipe():
     finally:
         cursor.close()
         conn.close()
+        
 @app.route('/api/details', methods=['GET'])
 def get_recipe_details():
     recipe_id = request.args.get('recipe_id')
     if not recipe_id:
-        return jsonify({"error": "Recipe title is required"}), 400
+        return jsonify({"error": "Recipe ID is required"}), 400
 
     conn = None
     cursor = None
     try:
-        # Establish the database connection
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Step 1: Fetch basic recipe details
         cursor.execute("""
             SELECT array_to_string(meal_type,', '), estimated_time, instructions, ingredients, servings, array_to_string(dietary_info,', '), creation_date, created_by, approvalstatus,  title, description, image
             FROM recipes
@@ -532,74 +531,75 @@ def get_recipe_details():
         """, (recipe_id,))
         recipe = cursor.fetchone()
 
-        cursor.execute("""
-            SELECT username
-            FROM users
-            WHERE user_id = %s
-        """, (recipe[7],))
-        user = cursor.fetchone()
-        
         if not recipe:
             return jsonify({"error": "Recipe not found"}), 404
 
-        # Access tuple elements by index
-        meal_type = recipe[0]
-        estimated_time = recipe[1]
-        instructions = recipe[2]
-        ingredients_list = recipe[3]
-        servings = recipe[4]
-        dietary_info = recipe[5]
-        creation_date = recipe[6]
-        created_by = recipe[7]
-        created_by_username = user
-        approvalstatus = recipe[8]
-        recipe_title = recipe[9]
-        recipeid = recipe_id
-        description = recipe[10]
-        image = recipe[11]
-        # favorite = recipe[12]
+        if recipe[7]>0:
+            cursor.execute("""
+                SELECT username, profile_picture, creation_date, description
+                FROM users
+                WHERE user_id = %s
+            """, (recipe[7],))
+            user = cursor.fetchone()
+            creationDate = user[2].strftime("%Y-%m-%d")
 
-        # Step 2: Process ingredients
+        else:
+            user = ["YumYenta","","","This recipe was submitted by the YumYenta team"]
+            creationDate = "8/1/2024"
+        
+        if not user:
+            return jsonify({"error": "Creator not found"}), 404
+
+        if user[1]:
+            creator_pic = base64.b64encode(user[1]).decode('utf-8')
+        else:
+            creator_pic = None
+
+        meal_type = recipe[0] or ""
+        estimated_time = recipe[1] or ""
+        instructions = recipe[2] or ""
+        ingredients_list = recipe[3] or []
+        servings = recipe[4] or ""
+        dietary_info = recipe[5] or ""
+        creation_date = recipe[6] or ""
+        created_by = recipe[7] or -1
+        created_by_username = user[0]
+        created_by_picture = f"data:image/jpeg;base64,{creator_pic}"
+        created_by_creation_date = creationDate
+        created_by_description = user[3]
+        approvalstatus = recipe[8] or ""
+        recipe_title = recipe[9] or ""
+        description = recipe[10] or ""
+        image = recipe[11] or ""
+
         ingredients_data = []
-        for ingredient in ingredients_list:
-            ingredient_id, unit_id, quantity = ingredient
+        if ingredients_list:
+            for ingredient in ingredients_list:
+                ingredient_id, unit_id, quantity = ingredient
+                cursor.execute("SELECT name FROM ingredients WHERE ingredient_id = %s", (ingredient_id,))
+                ingredient_name_result = cursor.fetchone()
+                ingredient_name = ingredient_name_result[0] if ingredient_name_result else None
 
-            # Fetch ingredient name
-            cursor.execute("SELECT name FROM ingredients WHERE ingredient_id = %s", (ingredient_id,))
-            ingredient_name_result = cursor.fetchone()
-            ingredient_name = ingredient_name_result[0] if ingredient_name_result else None
-            print("Ingredient Name:", ingredient_name)  # Debugging
+                cursor.execute("SELECT unit FROM ingredient_unit WHERE unit_id = %s", (unit_id,))
+                unit_name_result = cursor.fetchone()
+                unit_name = unit_name_result[0] if unit_name_result else None
 
-            # Fetch unit name
-            cursor.execute("SELECT unit FROM ingredient_unit WHERE unit_id = %s", (unit_id,))
-            unit_name_result = cursor.fetchone()
-            unit_name = unit_name_result[0] if unit_name_result else None
-            print("Unit Name:", unit_name)  # Debugging
+                if ingredient_name and unit_name:
+                    ingredients_data.append({
+                        "name": ingredient_name,
+                        "unit": unit_name,
+                        "quantity": quantity
+                    })
 
-            if ingredient_name and unit_name:
-                ingredients_data.append({
-                    "name": ingredient_name,
-                    "unit": unit_name,
-                    "quantity": quantity
-                })
-
-        # Step 3: Process dietary preferences
         dietary_preferences = []
-        if dietary_info != '':
-            print(dietary_info.replace(" ","").replace("'","").split(","))
-            for dietary_id in dietary_info.replace(" ","").replace("'","").split(","):
+        if dietary_info:
+            for dietary_id in dietary_info.replace(" ", "").replace("'", "").split(","):
                 cursor.execute("SELECT preference FROM dietary_preferences WHERE dietary_pref_id = %s", (dietary_id,))
                 dietary_result = cursor.fetchone()
                 preference = dietary_result[0] if dietary_result else None
                 if preference:
-                    dietary_preferences.append(preference+", ")
-        
-        # if favorite:
-        #     pass
-        # else:
-        #     favorite = False
-            
-        # Step 4: Construct response
+                    dietary_preferences.append(preference)
+
         response = {
             "title": recipe_title,
             "meal_type": meal_type,
@@ -611,28 +611,27 @@ def get_recipe_details():
             "creation_date": creation_date,
             "created_by": created_by,
             "created_by_username": created_by_username,
+            "created_by_picture": created_by_picture,
+            "created_by_creation_date": created_by_creation_date,
+            "created_by_description": created_by_description,
             "approvalstatus": approvalstatus,
-            "recipeid": recipeid,
-            "created_by": created_by,
-            "created_by_username": created_by_username,
-            "description" : description,
-            "image":image
-            # "favorite": favorite
+            "recipeid": recipe_id,
+            "description": description,
+            "image": image
         }
 
         return jsonify(response), 200
 
     except Exception as e:
-        # Detailed error logging
         print(f"Error: {e}")
         return jsonify({"error": f"Internal server error: {str(e)}"}), 500
 
     finally:
-        # Ensure cursor and connection are closed properly
         if cursor:
             cursor.close()
         if conn:
             conn.close()
+
 
 @app.route('/api/admin/pending-recipes', methods=['GET'])
 def get_pending_recipes():
@@ -1009,4 +1008,4 @@ def saved():
 
 if __name__ == '__main__':
     # Bind to 0.0.0.0 to ensure it works across Docker/VM if needed
-    app.run(debug=False, host='0.0.0.0', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)

@@ -4,6 +4,10 @@ import YumYentaLogo from '../assets/logos/YumYenta-forkandknife-light.svg';
 
 interface ProfileInfoProps {
     creatorId: number;
+    creatorUsername: string;
+    creatorPic: string;
+    creatorDescription: string;
+    creatorActiveSince: string;
 }
 
 interface CreatorDetails {
@@ -13,35 +17,11 @@ interface CreatorDetails {
     creation_date: string;
 }
 
-const ProfileInfo: React.FC<ProfileInfoProps> = ({ creatorId }) => {
-    const [creatorDetails, setCreatorDetails] = useState<CreatorDetails | null>(null);
+const ProfileInfo: React.FC<ProfileInfoProps> = ({ creatorId, creatorUsername, creatorPic, creatorDescription, creatorActiveSince }) => {
+
     const [error, setError] = useState<string | null>(null);
     const navigate = useNavigate(); // Hook for navigation
 
-    useEffect(() => {
-        const fetchCreatorDetails = async () => {
-            try {
-                const response = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/getcreatordetails?creator_id=${creatorId}`
-                );
-
-                if (!response.ok) {
-                    throw new Error("Failed to fetch creator details.");
-                }
-
-                const data = await response.json();
-                if (data.error) {
-                    throw new Error(data.error);
-                }
-
-                setCreatorDetails(data[0]);
-            } catch (err: any) {
-                setError(err.message || "An unexpected error occurred.");
-            }
-        };
-
-        fetchCreatorDetails();
-    }, [creatorId]);
 
     const handleCardClick = () => {
         if (creatorId != -1) {
@@ -53,26 +33,22 @@ const ProfileInfo: React.FC<ProfileInfoProps> = ({ creatorId }) => {
         return <div className="text-danger">Error: {error}</div>;
     }
 
-    if (!creatorDetails) {
-        return <div>Loading details...</div>;
-    }
-
     return (
         <div
-            className="card p-3 shadow-sm"
+            className="card p-3 shadow-sm w-100"
             onClick={handleCardClick} // Add click handxnavigation
             style={{ cursor: "pointer" }} // Ensure the cursor changes to indicate a clickable area
         >
             <div className="text-center">
                 <img
                     className="card-img-top rounded-circle mx-auto mb-3"
-                    src={creatorDetails.picture_url || YumYentaLogo}
-                    alt={`${creatorDetails.username}'s profile`}
+                    src={(creatorPic && creatorPic != 'data:image/jpeg;base64,None') ? creatorPic : YumYentaLogo}
+                    alt={`${creatorUsername}'s profile`}
                     style={{ width: "100px", height: "100px", objectFit: "cover" }}
                 />
-                <h5 className="card-title fw-bold">{creatorDetails.username}</h5>
-                <p className="card-text">{creatorDetails.description || "No bio provided."}</p>
-                <small className="text-muted">Joined: {creatorDetails.creation_date}</small>
+                <h5 className="card-title fw-bold">{creatorUsername}</h5>
+                <p className="card-text">{creatorDescription != "" ? creatorDescription : "No bio provided."}</p>
+                <small className="text-muted">Joined: {creatorActiveSince}</small>
             </div>
         </div>
     );
