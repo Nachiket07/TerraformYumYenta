@@ -585,14 +585,14 @@ def get_recipe_details():
 
         # Step 3: Process dietary preferences
         dietary_preferences = []
-        print(dietary_info.replace(" ","").replace("'","").split(","))
-        for dietary_id in dietary_info.replace(" ","").replace("'","").split(","):
-            cursor.execute("SELECT preference FROM dietary_preferences WHERE dietary_pref_id = %s", (dietary_id,))
-            dietary_result = cursor.fetchone()
-            preference = dietary_result[0] if dietary_result else None
-            if preference:
-                dietary_preferences.append(preference)
-            print("Dietary Preference:", preference)  # Debugging
+        if dietary_info != '':
+            print(dietary_info.replace(" ","").replace("'","").split(","))
+            for dietary_id in dietary_info.replace(" ","").replace("'","").split(","):
+                cursor.execute("SELECT preference FROM dietary_preferences WHERE dietary_pref_id = %s", (dietary_id,))
+                dietary_result = cursor.fetchone()
+                preference = dietary_result[0] if dietary_result else None
+                if preference:
+                    dietary_preferences.append(preference+", ")
         
         # if favorite:
         #     pass
@@ -936,7 +936,7 @@ def update_saved_recipes():
 def isSaved():
     user_id = request.json.get('user_id')
     recipe_id = request.json.get('recipe_id')
-    if not user_id or not recipe_id:
+    if not user_id or recipe_id=="":
         return jsonify({"error": "user_id and recipe_id are required"}), 400
     
     # Establish a connection to the database
@@ -946,8 +946,8 @@ def isSaved():
     try:
         cursor.execute('select true isfavorite from users where user_id = %s and %s = any(saved_recipes)',[user_id,recipe_id])
         otp = cursor.fetchone()
-        # if otp is None:
-        #     return jsonify({"message": "User not found"}), 404
+        if otp is None:
+            return jsonify({"isfavorite": False})
         flag = otp[0]
         if flag is None:
             flag = False

@@ -244,7 +244,7 @@ export const RecipeDetails = () => {
             // data.instructions.includes("<li>")
             //     ? setInstructionsList1(data.instructions)
             //     : setInstructionsList(data.instructions.split("\n"));
-            const numberingRegex = /^[0-9]+[.]?\s*/gm; 
+            const numberingRegex = /^[0-9]+[.]?\s*/gm;
             var ins = data.instructions.replace(numberingRegex, "");
             const parser = new DOMParser();
             const parsedDoc = parser.parseFromString(ins, "text/html");
@@ -285,7 +285,7 @@ export const RecipeDetails = () => {
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
-                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails.title}</h2></Navbar.Brand>
+                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break text-wrap">{recipeDetails.title}</h2></Navbar.Brand>
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>

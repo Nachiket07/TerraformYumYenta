@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
 
 interface RatingWithCommentProps {
   totalStars?: number;
@@ -15,7 +16,7 @@ const RatingWithComment: React.FC<RatingWithCommentProps> = ({
   totalStars = 5,
   initialRating = 0,
   initialComment = "",
-  userPicture = "../src/assets/images/no-image.jpg",
+  userPicture = YumYenta,
   userName = "Anonymous",
   feedbackId,
   onFeedbackSubmit,
@@ -66,34 +67,28 @@ const RatingWithComment: React.FC<RatingWithCommentProps> = ({
 
   return (
     <div className="container p-0">
-      <div className="row p-0 m-0 border-0">
-        <div className="col-1 border-0 d-none d-lg-inline">
+      <div className="row p-0 m-0 align-items-center">
+        <div className="col-auto">
           <img
-            className="image-fluid rounded-circle"
+            className="rounded-circle"
             src={userPicture}
             alt="No image"
             style={{
               width: "85px",
               height: "85px",
               objectFit: "cover",
-              paddingTop: "3px",
-              paddingLeft: "0px",
-              marginTop: "6px",
-              marginLeft: "0px",
             }}
           />
         </div>
-        <div className="col-lg-10 col-11" style={{ marginLeft: "0px" }}>
+        <div className="col">
           <p className="p-0 m-0">
             <i>
               <h4 className="m-0 p-0">{userName}</h4>
             </i>
           </p>
           <div
-            className="m-0 p-0"
+            className="d-flex gap-2"
             style={{
-              display: "flex",
-              gap: "5px",
               cursor: isEditable ? "pointer" : "default",
             }}
           >
@@ -131,61 +126,66 @@ const RatingWithComment: React.FC<RatingWithCommentProps> = ({
               fontSize: "16px",
             }}
           />
-        </div>
-        <div className="col-1 border-0 m-0 p-0">
-          {!isEditable ? (
-            <>
-              <button
-                className="mx-auto border-0 mt-3"
-                onClick={toggleEdit}
-                style={{ backgroundColor: "transparent", color: "#6A9373" }}
-              >
-                <h4>
-                  <i className="bi bi-pencil d-none d-lg-inline"></i> edit
-                </h4>
-              </button>
-              {showDeleteButton && (
-                <button
-                  className="mx-auto border-0 mt-2"
-                  onClick={deleteFeedback}
-                  style={{ backgroundColor: "transparent", color: "#dc3545" }}
-                >
-                  <h4>
-                    <i className="bi bi-trash d-none d-lg-inline"></i> delete
-                  </h4>
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <button
-                className="mx-auto border-0 mt-3"
-                onClick={saveFeedback}
-                style={{ backgroundColor: "transparent", color: "#6A9373" }}
-              >
-                <h4>
-                  <i className="bi bi-check-lg d-none d-lg-inline"></i> save
-                </h4>
-              </button>
-              <button
-                className="mx-auto border-0"
-                onClick={clearFeedback}
-                style={{
-                  marginTop: "10px",
-                  marginLeft: "5px",
-                  backgroundColor: "transparent",
-                  color: "#4F5C56",
-                }}
-              >
-                <h4>
-                  <i className="bi bi-eraser-fill d-none d-lg-inline"></i> clear
-                </h4>
-              </button>
-            </>
-          )}
+          {/* Buttons Section */}
+          <div className="row mt-2">
+            {!isEditable ? (
+              <>
+                <div className="col-auto mb-2">
+                  <button
+                    className="btn btn-link w-100"
+                    onClick={toggleEdit}
+                    style={{ backgroundColor: "transparent", color: "#6A9373" }}
+                  >
+                    <h4>
+                      <i className="bi bi-pencil"></i> Edit
+                    </h4>
+                  </button>
+                </div>
+                {showDeleteButton && (
+                  <div className="col-auto">
+                    <button
+                      className="btn btn-link w-100"
+                      onClick={deleteFeedback}
+                      style={{ backgroundColor: "transparent", color: "#dc3545" }}
+                    >
+                      <h4>
+                        <i className="bi bi-trash"></i> Delete
+                      </h4>
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="col-auto">
+                  <button
+                    className="btn btn-link w-100"
+                    onClick={saveFeedback}
+                    style={{ backgroundColor: "transparent", color: "#6A9373" }}
+                  >
+                    <h4>
+                      <i className="bi bi-check-lg"></i> Save
+                    </h4>
+                  </button>
+                </div>
+                <div className="col-auto">
+                  <button
+                    className="btn btn-link w-100"
+                    onClick={clearFeedback}
+                    style={{ backgroundColor: "transparent", color: "#4F5C56" }}
+                  >
+                    <h4>
+                      <i className="bi bi-eraser-fill"></i> Clear
+                    </h4>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
+
   );
 };
 

@@ -205,29 +205,39 @@ export function UserProfile() {
     return (
         <div className="container">
             <div className="row m-2 p-2 border border-3 border-success rounded">
-                <div className="col-4 col-lg-3 border-0">
-                    <div className="row mx-auto" style={{ aspectRatio: "1 / 1", width: "100%" }}>
+                <div className="col-4 col-lg-3 border-0 d-flex flex-column align-items-center">
+                    <div
+                        className="rounded-circle overflow-hidden d-flex justify-content-center align-items-center"
+                        style={{
+                            width: "100%",
+                            maxWidth: "150px", // Caps size for larger screens
+                            aspectRatio: "1 / 1", // Maintains circular dimensions
+                            height: "150px", // Fixed height ensures consistent shape
+                        }}
+                    >
                         <img
-                            className=""
-                            style={{ objectFit: "cover", borderRadius: "50%", padding: "0px", margin: "0px" }}
+                            className="img-fluid w-100 h-100"
+                            style={{
+                                objectFit: "cover", // Ensures the image fits within the circle
+                            }}
                             src={currentPicture || YumYenta}
-                            alt="No image"
+                            alt="Profile"
                         />
                     </div>
                     {isOwner && (
-                        <div className="row p-0 m-0">
+                        <div className="mt-2 text-center">
                             <button
-                                className="mx-auto border-0 mt-3"
-                                style={{ objectFit: "cover", backgroundColor: "transparent", color: "#6A9373" }}
+                                className="btn btn-link text-success"
                                 onClick={() => handleNavigate("/edituserpreferences")}
                             >
-                                <h4>
-                                    <i className="bi bi-pencil"></i> Update <span className="d-none d-lg-inline">Profile</span>
-                                </h4>
+                                <h5>
+                                    <i className="bi bi-pencil"></i> Update Profile
+                                </h5>
                             </button>
                         </div>
                     )}
                 </div>
+
                 <div className="col-8 col-lg-9 border-0 mx-auto">
                     <h2>{username}</h2>
                     <p>{userDescription}</p>
