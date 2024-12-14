@@ -34,7 +34,7 @@ const ProfileInfo: React.FC<ProfileInfoProps> = ({ creatorId }) => {
                     throw new Error(data.error);
                 }
 
-                setCreatorDetails(data[0]); // Assuming the API returns an array with one object
+                setCreatorDetails(data[0]);
             } catch (err: any) {
                 setError(err.message || "An unexpected error occurred.");
             }

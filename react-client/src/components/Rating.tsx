@@ -112,7 +112,7 @@ const RatingWithComment: React.FC<RatingWithCommentProps> = ({
             })}
           </div>
           <textarea
-            placeholder="Write your comments here..."
+            placeholder="Enter comment here..."
             value={comment}
             onChange={handleCommentChange}
             disabled={!isEditable}
@@ -121,7 +121,7 @@ const RatingWithComment: React.FC<RatingWithCommentProps> = ({
               width: "100%",
               height: "50px",
               marginTop: "6px",
-              resize: "none",
+              //resize: "none",
               padding: "10px",
               fontSize: "16px",
             }}

@@ -40,7 +40,7 @@ export function UserProfile() {
     const { currentUser, setCurrentUser } = getUser();
 
     const navigate = useNavigate();
-    const isOwner = currentUser.id === parseInt(user_id || "-1", 10); // Check if the logged-in user is viewing their own profile
+    const isOwner = currentUser.id === parseInt(user_id || "-1", 10);
     const [currentPicture, setCurrentPicture] = useState<string | null>(null);
     const [submittedRecipeDetails, setSubmittedRecipeDetails] = useState([]);
     const [recentlyViewedRecipeDetails, setRecentlyViewedRecipeDetails] = useState([]);
@@ -49,7 +49,7 @@ export function UserProfile() {
     const [userFullname, setUserFullname] = useState("");
     const [userDescription, setUserDescription] = useState("");
     const [userEmail, setUserEmail] = useState("");
-    const [userPicture, setUserPicture] = useState<string | null>(null);
+    const [userActiveSince, setUserActiveSince] = useState("Always");
 
 
     const backendUrl = import.meta.env.VITE_BACKEND_URL;
@@ -97,14 +97,11 @@ export function UserProfile() {
                 },
                 body: JSON.stringify(payload),
             });
-            // console.log(response)
             if (!response.ok) {
                 throw new Error('Failed to get the Recipes');
             }
-            // console.log(response)
             const data: { "recipes": recipe[] } = await response.json();
             setSavedRecipeDetails(data.recipes);
-            // console.log('Response from API:', data);
         } catch (error) {
             console.error('Error:', error);
         }
@@ -175,6 +172,7 @@ export function UserProfile() {
             setUserEmail(data.email || "");
             setUserFullname(data.full_name || "");
             setUsername(data.username || "");
+            setUserActiveSince(data.creation_date || "always");
 
         } catch (error) {
             console.error("Error fetching user preferences:", error);
@@ -210,15 +208,17 @@ export function UserProfile() {
                         className="rounded-circle overflow-hidden d-flex justify-content-center align-items-center"
                         style={{
                             width: "100%",
-                            maxWidth: "150px", // Caps size for larger screens
-                            aspectRatio: "1 / 1", // Maintains circular dimensions
-                            height: "150px", // Fixed height ensures consistent shape
+                            maxWidth: "150px",
+                            height: "auto",
+                            aspectRatio: "1 / 1",
                         }}
                     >
                         <img
-                            className="img-fluid w-100 h-100"
+                            className="img-fluid"
                             style={{
-                                objectFit: "cover", // Ensures the image fits within the circle
+                                objectFit: "cover",
+                                width: "100%",
+                                height: "100%",
                             }}
                             src={currentPicture || YumYenta}
                             alt="Profile"
@@ -238,40 +238,70 @@ export function UserProfile() {
                     )}
                 </div>
 
+
                 <div className="col-8 col-lg-9 border-0 mx-auto">
                     <h2>{username}</h2>
                     <p>{userDescription}</p>
                     <p className="p-0 m-0"><strong>Name: </strong>{isOwner ? userFullname : "N/A"}</p>
                     <p className="p-0 m-0"><strong>Email: </strong>{isOwner ? userEmail : "Hidden"}</p>
                     <p className="p-0 m-0"><strong>Dietary Preferences: </strong>{isOwner ? userPreferences.map(pref => pref.label).join(", ") : "Hidden"}</p>
-                    <p className="p-0 m-0"><strong>Active since: </strong>{"always"}</p>
+                    <p className="p-0 m-0"><strong>Active since: </strong>{userActiveSince}</p>
                 </div>
             </div>
             <div className="row m-2 p-1 justify-content-around border border-3 border-success rounded">
-                <div className="col-4 col-lg-3">
-                    <div className="row justify-content-around">
-                        <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{submittedRecipeDetails.length}</h1>
-                        </div >
-                        <h5 className="d-none d-md-flex text-center">Number of Recipes Submitted</h5>
-                    </div >
-                </div >
-                {isOwner && <div className="col-4 col-lg-3">
-                    <div className="row justify-content-around">
-                        <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{savedRecipeDetails?.length}</h1>
+                <div className="col-4 col-lg-3 text-center">
+                    <div className="d-flex flex-column align-items-center">
+                        <div
+                            className="rounded-circle d-flex align-items-center justify-content-center"
+                            style={{
+                                width: "100px",
+                                height: "100px",
+                                backgroundColor: "#6A9373",
+                            }}
+                        >
+                            <h1 className="m-0">{submittedRecipeDetails.length > 99 ? "99+" : submittedRecipeDetails.length}</h1>
                         </div>
-                        <h5 className="d-none d-md-flex text-center">Number of Recipes Saved</h5>
+                        <h5 className="mt-2">Number of Recipes Submitted</h5>
                     </div>
-                </div>}
-                {isOwner && <div className="col-4 col-lg-3">
-                    <div className="row justify-content-around">
-                        <div className="col-6">
-                            <h1 className="rounded-circle" style={statStyle}>{recentlyViewedRecipeDetails.length}</h1>
-                        </div><h5 className="d-none d-md-flex text-center">Number of Recipes Viewed</h5>
+                </div>
+                {isOwner && (
+                    <div className="col-4 col-lg-3 text-center">
+                        <div className="d-flex flex-column align-items-center">
+                            <div
+                                className="rounded-circle d-flex align-items-center justify-content-center"
+                                style={{
+                                    width: "100px",
+                                    height: "100px",
+                                    backgroundColor: "#6A9373",
+                                }}
+                            >
+                                <h1 className="m-0">
+                                    {(savedRecipeDetails?.length || 0) > 99 ? "99+" : savedRecipeDetails?.length || 0}
+                                </h1>
+                            </div>
+                            <h5 className="mt-2">Number of Recipes Saved</h5>
+                        </div>
                     </div>
-                </div>}
-            </div >
+                )}
+                {isOwner && (
+                    <div className="col-4 col-lg-3 text-center">
+                        <div className="d-flex flex-column align-items-center">
+                            <div
+                                className="rounded-circle d-flex align-items-center justify-content-center"
+                                style={{
+                                    width: "100px",
+                                    height: "100px",
+                                    backgroundColor: "#6A9373",
+                                }}
+                            >
+                                <h1 className="m-0">{recentlyViewedRecipeDetails.length > 99 ? "99+" : recentlyViewedRecipeDetails.length}</h1>
+                            </div>
+                            <h5 className="mt-2">Number of Recipes Viewed</h5>
+                        </div>
+                    </div>
+                )}
+            </div>
+
             <div className="row m-2 p-3 border border-3 border-success rounded" >
                 <div className="col-12">
                     <h4 className="">Recipes Submitted</h4>

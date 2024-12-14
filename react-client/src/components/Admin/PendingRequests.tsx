@@ -8,7 +8,7 @@ interface Recipe {
 }
 
 const PendingRequests = () => {
-    const navigate = useNavigate(); 
+    const navigate = useNavigate();
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
@@ -72,9 +72,9 @@ const PendingRequests = () => {
                     {recipes.map((recipe) => (
                         <tr key={recipe.id}>
                             <td style={{ border: "1px solid black", padding: "8px" }}>
-                            <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.id)}`)} style={{ textDecoration: "underline", color: "green", cursor: "pointer" }}>
-                                {recipe.id}
-                            </a>
+                                <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.id)}`)} style={{ textDecoration: "underline", color: "green", cursor: "pointer" }}>
+                                    {recipe.id}
+                                </a>
                             </td>
                             <td style={{ border: "1px solid black", padding: "8px" }}>
                                 {recipe.name}
@@ -88,7 +88,7 @@ const PendingRequests = () => {
                     Previous
                 </button>
                 <span style={{ margin: "0 10px" }}>Page {currentPage}</span>
-                <button className="btn btn-primary" onClick={handleNextPage} disabled={currentPage * itemsPerPage >= dummyData.length}>
+                <button className="btn btn-primary" onClick={handleNextPage} disabled={recipes.length < itemsPerPage}>
                     Next
                 </button>
             </div>
