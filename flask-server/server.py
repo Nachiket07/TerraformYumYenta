@@ -65,7 +65,6 @@ CORS(app, resources={r"/api/*": {"origins": [
 ]}}, supports_credentials=True)
 
 server_session = Session(app)
-#server_session.init_app(app)
 
 app.register_blueprint(submit_recipe)
 app.register_blueprint(forgot_password)
@@ -219,22 +218,19 @@ def recipe_suggestions():
 
 @app.route('/api/pagination/ingredients', methods=['GET'])
 def get_recipes_by_ingredients():
-    # Get page number and items per page from query parameters
     page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)  # Default to 10 recipes per page
-
-    # Get ingredient names from query parameters
+    per_page = request.args.get('per_page', 10, type=int)
     ingredient_names = request.args.get('ingredients', '').split(',')
-    print(ingredient_names)
+    current_user = request.args.get('user_id')
+    use_prefs = request.args.get('use_prefs', '0')
+
     if not ingredient_names or ingredient_names == ['']:
         return jsonify({"error": "No ingredients provided"}), 400
 
     try:
-        # Create a database connection
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Step 1: Get ingredient IDs from the ingredients table
         cursor.execute(sql.SQL("""
             SELECT ingredient_id, name
             FROM ingredients
@@ -243,62 +239,68 @@ def get_recipes_by_ingredients():
 
         ingredients_data = cursor.fetchall()
 
-        # Check if ingredients_data is empty
+        cursor.execute(sql.SQL("""
+            SELECT dietary_preferences
+            FROM users
+            WHERE user_id = %s
+        """), (current_user,))
+
+        user_dietary_prefs = cursor.fetchone()
+
         if not ingredients_data:
             return jsonify({"error": "No matching ingredients found"}), 404
 
         ingredient_ids = [data[0] for data in ingredients_data]
-        print(ingredient_ids)
+        user_dietary_prefs = user_dietary_prefs[0] if user_dietary_prefs else []
+        user_dietary_prefs = list(user_dietary_prefs)
 
-        # Step 2: Build the query for prioritized recipes
         offset = (page - 1) * per_page
-
-        # Dynamically create placeholders based on number of ingredient IDs
         placeholders = ', '.join(['%s'] * len(ingredient_ids))
 
-        query = sql.SQL("""
+        dietary_filter = ""
+        dietary_params = ()
+
+        if use_prefs == '1' and user_dietary_prefs:
+            dietary_filter = "AND dietary_info && %s::numeric[]"
+            dietary_params = (user_dietary_prefs,)
+
+        query = f"""
             SELECT recipe_id, title, description, image, TRUE AS priority
             FROM recipes
-            WHERE ingredients @> ARRAY[{}]::numeric[]
+            WHERE ingredients @> ARRAY[{placeholders}]::numeric[]
+            {dietary_filter}
             UNION ALL
             SELECT recipe_id, title, description, image, FALSE AS priority
             FROM recipes
-            WHERE ingredients && ARRAY[{}]::numeric[] AND NOT (ingredients @> ARRAY[{}]::numeric[])
+            WHERE ingredients && ARRAY[{placeholders}]::numeric[] AND NOT (ingredients @> ARRAY[{placeholders}]::numeric[])
+            {dietary_filter}
             ORDER BY priority DESC
             LIMIT %s OFFSET %s
-        """).format(
-            sql.SQL(placeholders),  # For full match
-            sql.SQL(placeholders),  # For partial match
-            sql.SQL(placeholders)   # Exclude full match
-        )
+        """
 
-        # Execute the combined query
-        cursor.execute(query, (*ingredient_ids, *ingredient_ids, *ingredient_ids, per_page, offset))
+        cursor.execute(query, (*ingredient_ids, *dietary_params, *ingredient_ids, *ingredient_ids, *dietary_params, per_page, offset))
 
         recipes = cursor.fetchall()
 
-        # Fetch total count of recipes for pagination info
-        cursor.execute(sql.SQL("""
+        count_query = f"""
             SELECT COUNT(*)
             FROM (
                 SELECT recipe_id
                 FROM recipes
-                WHERE ingredients @> ARRAY[{}]::numeric[]
+                WHERE ingredients @> ARRAY[{placeholders}]::numeric[]
+                {dietary_filter}
                 UNION ALL
                 SELECT recipe_id
                 FROM recipes
-                WHERE ingredients && ARRAY[{}]::numeric[] AND NOT (ingredients @> ARRAY[{}]::numeric[])
+                WHERE ingredients && ARRAY[{placeholders}]::numeric[] AND NOT (ingredients @> ARRAY[{placeholders}]::numeric[])
+                {dietary_filter}
             ) AS total_recipes
-        """).format(
-            sql.SQL(placeholders),
-            sql.SQL(placeholders),
-            sql.SQL(placeholders)
-        ), (*ingredient_ids, *ingredient_ids, *ingredient_ids))
+        """
 
+        cursor.execute(count_query, (*ingredient_ids, *dietary_params, *ingredient_ids, *ingredient_ids, *dietary_params))
         total_count = cursor.fetchone()[0]
         total_pages = (total_count + per_page - 1) // per_page
 
-        # Step 3: Format results
         results = []
         for recipe in recipes:
             recipe_id = recipe[0]
@@ -312,11 +314,10 @@ def get_recipes_by_ingredients():
                 'title': title,
                 'description': description,
                 'image': image,
-                'priority': priority,  # Indicate if it matches all IDs
+                'priority': priority,
             }
             results.append(recipe_output)
 
-        # Close cursor and connection
         cursor.close()
         conn.close()
 
@@ -333,24 +334,22 @@ def get_recipes_by_ingredients():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/api/pagination/recipe', methods=['GET'])
 def get_recipes():
     # Retrieve page number from query parameters (default to 1)
     page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 10, type=int)  # Default to 10 recipes per page
+    per_page = request.args.get('per_page', 10, type=int)
 
-    # Get recipe names from query parameters
     recipe_names = request.args.getlist('recipes')
 
     if not recipe_names:
         return jsonify({"error": "No recipes provided"}), 400
 
     try:
-        # Create a database connection
         conn = get_db_connection()
         cursor = conn.cursor()
 
-        # Calculate offset for pagination
         offset = (page - 1) * per_page
 
         # Step 1: Retrieve recipe IDs by matching recipe names
@@ -379,18 +378,15 @@ def get_recipes():
             title = recipe[1]
             description = recipe[2]
             image = recipe[3]
-            #ingredients = 
-            # Step 6: Format recipe output as per the required format
             recipe_output = {
                 "recipe_id": recipe_id,
                 "title": title,
                 "description": description,
                 "image":image,
-                "ingredients":[1,2,3,4,5,6], #ingredients "(NameofIngredient, quantity, unit)""
+                "ingredients":[1,2,3,4,5,6]
             }
             results.append(recipe_output)
 
-        # Close cursor and connection
         cursor.close()
         conn.close()
 
@@ -429,7 +425,6 @@ def update_feedback():
                 VALUES (%s, %s, %s, %s, %s)
             """, (recipe_id, user_id, rating, comment, last_update_date))
         
-            # Fetch the feedback_id using recipe_id and user_id
             cursor.execute("""
                 SELECT feedback_id
                 FROM feedback
@@ -460,7 +455,7 @@ def update_feedback():
 @app.route('/api/deleteComment', methods=['POST'])
 def delete_comment():
     data = request.get_json()
-    comment_id = data.get('commentId')  # Extract `commentId` from the request body
+    comment_id = data.get('commentId')
 
     if not comment_id:
         return jsonify({"error": "Comment ID is required"}), 400
@@ -469,7 +464,7 @@ def delete_comment():
     cursor = conn.cursor()
 
     try:
-        # Delete the comment by ID
+        # Delete the comment based on user id
         cursor.execute("DELETE FROM feedback WHERE feedback_id = %s", (comment_id,))
         conn.commit()
         return jsonify({"message": "Comment deleted successfully"}), 200
@@ -494,7 +489,7 @@ def get_comments_for_recipe():
 
     try:
 
-        # Fetch comments for the recipe ID
+        # Fetch comments for the recipe id
         cursor.execute("""
         SELECT feedback_id, recipe_id, message, rating, user_id, last_update_date
         FROM feedback 
@@ -520,13 +515,13 @@ def get_comments_for_recipe():
                 username, profile_picture = user_info
                 base64_picture = base64.b64encode(profile_picture).decode('utf-8') if profile_picture else None
             else:
-                username, base64_picture = None, None  # Default values if user not found
+                username, base64_picture = None, None
 
             commentsWithUserInfo.append({
                 "feedback_id": int(feedback_id),
                 "recipe_id": int(recipe_id),
                 "message": message,
-                "rating": float(rating),  # Ensure rating is numeric
+                "rating": float(rating),
                 "user_id": int(user_id),
                 "user_name": username,
                 "last_update_date": last_update_date,
@@ -726,7 +721,7 @@ def admin_recipe_details(recipe_id):
         }
 
         # Get dietary preference IDs
-        dietary_pref_ids = recipe[6]  # Assuming dietary_info is a list of IDs
+        dietary_pref_ids = recipe[6]
 
         # Fetch dietary preferences from the dietary_preferences table
         if dietary_pref_ids:
@@ -742,7 +737,7 @@ def admin_recipe_details(recipe_id):
         recipe_data['dietary_info'] = dietary_preferences
 
         # Get the ingredient list (ingredient IDs) from the recipe table
-        ingredient_data = recipe[8]  # Assuming this is a list of lists: [[id, unit, qty], ...]
+        ingredient_data = recipe[8]
 
         # Extract only the ingredient IDs (first element of each sublist)
         ingredient_ids = [item[0] for item in ingredient_data if isinstance(item, list) and len(item) > 0]
@@ -774,7 +769,6 @@ def admin_recipe_details(recipe_id):
                 'username': user[1]
             }
 
-        # Return the detailed recipe information as JSON
         return jsonify(recipe_data)
 
     except Exception as e:
@@ -842,7 +836,6 @@ def search_recipes():
 @app.route('/api/update_approval', methods=['POST'])
 def update_approval():
     try:
-        # Get data from request
         data = request.json
         user_id = data.get('user_id')
         recipe_id = data.get('recipe_id')
@@ -914,7 +907,6 @@ def update_approval():
 @app.route('/api/update-saved-recipes', methods=['POST'])
 def update_saved_recipes():
     try:
-        # Parse data from the request body
         data = request.get_json()
         user_id = data.get('user_id')
         recipe_id = int(data.get('recipe_id'))
@@ -922,7 +914,6 @@ def update_saved_recipes():
         if not user_id or not recipe_id:
             return jsonify({'error': 'user-id and recipe-id are required'}), 400
 
-        # Connect to the database
         conn = get_db_connection()
         cursor = conn.cursor()
 
@@ -933,7 +924,7 @@ def update_saved_recipes():
         if result is None:
             return jsonify({'error': 'User not found'}), 404
 
-        saved_recipes = result[0] or []  # Default to empty list if NULL
+        saved_recipes = result[0] or []
 
         # Update the saved_recipes list
         if recipe_id not in saved_recipes:
@@ -966,7 +957,6 @@ def isSaved():
     if not user_id or recipe_id=="":
         return jsonify({"error": "user_id and recipe_id are required"}), 400
     
-    # Establish a connection to the database
     conn = get_db_connection()
     cursor = conn.cursor()
     
@@ -991,9 +981,8 @@ def isSaved():
 
 @app.route('/api/saved', methods=['POST'])
 def saved():
-    user_id = request.json.get('user_id')  # Retrieve user_id from the frontend request
+    user_id = request.json.get('user_id')
 
-    # Establish a connection to the database
     conn = get_db_connection()
     cursor = conn.cursor()
 
@@ -1004,7 +993,7 @@ def saved():
         if user is None:
             return jsonify({"message": "User not found"}), 404
 
-        saved_recipe_ids = user[0]  # Get the saved_recipe column (an array of recipe ids)
+        saved_recipe_ids = user[0]
         if not saved_recipe_ids:
             return jsonify({"message": "No saved recipes found"}), 404
 
@@ -1013,7 +1002,6 @@ def saved():
                         FROM recipes WHERE recipe_id = ANY(%s);''', (saved_recipe_ids,))
         recipes = cursor.fetchall()
 
-        # Extract recipe titles from the query result
         recipe_titles = [
                     {
                         "title" : recipe[1],
@@ -1024,8 +1012,6 @@ def saved():
                     }
                     for recipe in recipes
                 ]
-
-        # Return the list of recipe titles
         return jsonify({"recipes": recipe_titles})
 
     except Exception as e:
