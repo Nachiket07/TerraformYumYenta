@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
 
 interface Recipe {
     id: string;
@@ -8,6 +9,7 @@ interface Recipe {
 }
 
 const SearchRecipes = () => {
+    const navigate = useNavigate(); 
     const [searchType, setSearchType] = useState<string>("id");
     const [searchInput, setSearchInput] = useState<string>("");
     const [startDate, setStartDate] = useState<string>("");
@@ -18,7 +20,7 @@ const SearchRecipes = () => {
     const [searchTriggered, setSearchTriggered] = useState(false);
 
     // Boolean to toggle between server search and dummy data
-    const useServerSearch = false;
+    const useServerSearch = true;
 
     const itemsPerPage = 10;
 
@@ -64,12 +66,12 @@ const SearchRecipes = () => {
                 if (searchType === "id") {
                     query = `id=${searchInput}`;
                 } else if (searchType === "approval_date") {
-                    query = `startDate=${startDate}&endDate=${endDate}&type=approval`;
+                    query = `startDate=${startDate}&endDate=${endDate}&type=approved`;
                 } else if (searchType === "rejected_date") {
                     query = `startDate=${startDate}&endDate=${endDate}&type=rejected`;
                 }
 
-                const response = await fetch(`/api/search-recipes?${query}`);
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/searching?${query}`);
                 if (!response.ok) throw new Error("Failed to search recipes");
                 const data = await response.json();
                 setSearchResults(data);
@@ -185,7 +187,9 @@ const SearchRecipes = () => {
                         {paginatedResults.map((recipe) => (
                             <tr key={recipe.id}>
                                 <td style={{ border: "1px solid black", padding: "8px" }}>
-                                    <a href={`/recipe-details?title=${recipe.name}`}>{recipe.id}</a>
+                                <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.id)}`)} style={{ textDecoration: "underline", color: "green", cursor: "pointer" }}>
+                                    {recipe.id}
+                                </a>
                                 </td>
                                 <td style={{ border: "1px solid black", padding: "8px" }}>
                                     {recipe.name}

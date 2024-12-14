@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 interface Recipe {
     id: string;
@@ -6,11 +8,12 @@ interface Recipe {
 }
 
 const PendingRequests = () => {
+    const navigate = useNavigate(); 
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
 
-    const useDummyData = true;
+    const useDummyData = false;
     const itemsPerPage = 10;
 
     const dummyData: Recipe[] = Array.from({ length: 25 }, (_, i) => ({
@@ -26,7 +29,7 @@ const PendingRequests = () => {
                 const paginatedData = dummyData.slice(startIndex, startIndex + itemsPerPage);
                 setRecipes(paginatedData);
             } else {
-                const response = await fetch(`/api/pending-recipes?page=${currentPage}&limit=${itemsPerPage}`);
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/pending-recipes?page=${currentPage}&limit=${itemsPerPage}`);
                 if (!response.ok) throw new Error("Failed to fetch pending recipes");
                 const data = await response.json();
                 setRecipes(data);
@@ -69,7 +72,9 @@ const PendingRequests = () => {
                     {recipes.map((recipe) => (
                         <tr key={recipe.id}>
                             <td style={{ border: "1px solid black", padding: "8px" }}>
-                                <a href={`/recipe-details?title=${recipe.name}`}>{recipe.id}</a>
+                            <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.id)}`)} style={{ textDecoration: "underline", color: "green", cursor: "pointer" }}>
+                                {recipe.id}
+                            </a>
                             </td>
                             <td style={{ border: "1px solid black", padding: "8px" }}>
                                 {recipe.name}
