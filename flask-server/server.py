@@ -640,21 +640,24 @@ def get_pending_recipes():
     cursor = conn.cursor()
 
     try:
-        # SQL query to fetch all recipes with status 'Pending'
-        query = sql.SQL("SELECT recipe_id, title, last_update_date FROM recipes WHERE approvalstatus = %s")
-        cursor.execute(query, ['Pending'])
-        
-        # Fetch the result
-        pending_recipes = cursor.fetchall()
+        page = int(request.args.get('page', 1))
+        limit = int(request.args.get('limit', 10))
+        offset = (page - 1) * limit 
 
-        # Prepare the response data
-        result = [{'id': recipe[0], 'name': recipe[1], 'Pending_since': recipe[2]} for recipe in pending_recipes]
-        
-        # Return the result as a JSON response
+        query = sql.SQL("""
+            SELECT recipe_id, title, last_update_date
+            FROM recipes
+            WHERE approvalstatus = %s
+            LIMIT %s OFFSET %s
+        """)
+        cursor.execute(query, ('Pending', limit, offset))
+        pending_recipes = cursor.fetchall()
+        result = [{'id': recipe[0], 'name': recipe[1]} for recipe in pending_recipes]
         return jsonify(result)
-    
+
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
     finally:
         cursor.close()
         conn.close()
@@ -759,43 +762,36 @@ def validate_date_format(date_str):
     except ValueError:
         return False
 
-@app.route('/api/searching/admin', methods=['GET'])
+@app.route('/api/admin/searching', methods=['GET'])
 def search_recipes():
-    # Get query parameters
-    recipe_id = request.args.get('recipe_id')
-    last_update_date = request.args.get('last_update_date')
-    # updated_since = request.args.get('updated_since')  # For range search
+    recipe_id = request.args.get('id')
+    type1 = request.args.get('type')
+    start_date = request.args.get('startDate')
+    end_date = request.args.get('endDate')
 
-    # Validate date formats
-    if last_update_date and not validate_date_format(last_update_date):
+    if start_date and not validate_date_format(start_date):
         return jsonify({"error": "Invalid format for last_update_date. Use YYYY-MM-DD"}), 400
-    # if updated_since and not validate_date_format(updated_since):
-    #     return jsonify({"error": "Invalid format for updated_since. Use YYYY-MM-DD"}), 400
+    
+    if end_date and not validate_date_format(end_date):
+        return jsonify({"error": "Invalid format for last_update_date. Use YYYY-MM-DD"}), 400
+    if not (recipe_id or (start_date and end_date)):
+        return jsonify({"error": "Provide at least one of recipe_id, or date range"}), 400
 
-    # Ensure at least one parameter is provided
-    if not recipe_id and not last_update_date:
-        return jsonify({"error": "Provide at least one of recipe_id, last_update_date, or updated_since"}), 400
-
-    # Build the query dynamically based on input
-    query = "SELECT title, approvalstatus FROM recipes WHERE "
+    query = "SELECT recipe_id, title FROM recipes WHERE "
     params = []
-    conditions = []
 
     if recipe_id:
-        conditions.append("recipe_id = %s")
+        query = query + "recipe_id = %s"
         params.append(recipe_id)
-
-    if last_update_date:
-        conditions.append("last_update_date = %s")
-        params.append(last_update_date)
-
-    # if updated_since:
-    #     conditions.append("last_update_date >= %s")
-    #     params.append(updated_since)
-
-    query += " AND ".join(conditions)
-
-    # Execute the query
+        query += "ORDER BY recipe_id"
+    elif start_date and end_date:
+        query = "SELECT recipe_id, title, last_update_date FROM recipes WHERE "
+        query = query + "last_update_date BETWEEN %s AND %s AND approvalstatus = %s"
+        params.append(start_date)
+        params.append(end_date)
+        params.append(type1)
+        query += "ORDER BY last_update_date"
+    
     conn = get_db_connection()
     if not conn:
         return jsonify({"error": "Database connection failed"}), 500
@@ -804,10 +800,12 @@ def search_recipes():
         with conn.cursor() as cur:
             cur.execute(query, tuple(params))
             results = cur.fetchall()
-            columns = [desc[0] for desc in cur.description]  # Get column names
-            recipes = [dict(zip(columns, row)) for row in results]  # Format results as list of dicts
+            if recipe_id:
+                result = [{'id': recipe[0], 'name': recipe[1]} for recipe in results]
+            else:
+                result = [{'id': recipe[0], 'name': recipe[1], "approvalDate" if type1 == 'approved' else "rejectionDate": recipe[2].strftime("%Y-%m-%d")} for recipe in results]
         conn.close()
-        return jsonify(recipes), 200
+        return jsonify(result), 200
     except Exception as e:
         print("Error executing query:", e)
         return jsonify({"error": "Query execution failed"}), 500
