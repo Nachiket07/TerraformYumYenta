@@ -92,8 +92,8 @@ import base64  # Import Base64 for encoding binary data
 # Retrieves user profile picture from DB
 @edit_profile.route('/api/getuserpicture', methods=['GET'])
 def get_user_picture():
-    user_id = session.get("user_id")
-    #user_id = request.args.get("user_id")
+    #user_id = session.get("user_id")
+    user_id = request.args.get("user_id")
     if not user_id:
         return jsonify({"error": "User ID is required"}), 400
 
@@ -153,20 +153,22 @@ def get_creator_details():
             cursor.execute("SELECT username,profile_picture,description,creation_date FROM users WHERE user_id = %s", (creator_id,))
             result = cursor.fetchone()
 
+            creationDate = result[3].strftime("%Y-%m-%d")
+
             if result and result[1]:
                 base64_picture = base64.b64encode(result[1]).decode('utf-8')
                 creatorDetails=[{
                 "picture_url": f"data:image/jpeg;base64,{base64_picture}",
                 "username": result[0],
                 "description": result[2],
-                "creation_date": result[3]
+                "creation_date": creationDate
                 }]   
             else:
                 creatorDetails=[{
                 "picture_url": "",
                 "username": result[0],
                 "description": result[2],
-                "creation_date": result[3]
+                "creation_date": creationDate
                 }]   
         else:
             creatorDetails=[{

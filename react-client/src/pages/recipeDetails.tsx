@@ -179,7 +179,7 @@ export const RecipeDetails = () => {
             console.error("Error deleting feedback:", error);
         }
 
-        
+
         setUserComment((prevComment) => ({
             ...prevComment,
             feedback_id: -1,
@@ -240,7 +240,10 @@ export const RecipeDetails = () => {
             const data: RecipeDetails = await getResponse.json();
             setRecipeDetails(data);
             setIngredientList(data.ingredients);
-            const numberingRegex = /^[0-9]+[.]?\s*/gm; 
+            // data.instructions.includes("<li>")
+            //     ? setInstructionsList1(data.instructions)
+            //     : setInstructionsList(data.instructions.split("\n"));
+            const numberingRegex = /^[0-9]+[.]?\s*/gm;
             var ins = data.instructions.replace(numberingRegex, "");
             const parser = new DOMParser();
             const parsedDoc = parser.parseFromString(ins, "text/html");
@@ -270,38 +273,38 @@ export const RecipeDetails = () => {
         console.log(userData)
         console.log(currentUser)
     };
-     
-    const[avgRating, setAvgRating] = useState("N/A")
-    const getAvgRating = async () =>{
+
+    const [avgRating, setAvgRating] = useState("N/A")
+    const getAvgRating = async () => {
         try {
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/fetch_avg_rating?recipe_id=${recipe_id}`)
-            if (!response.ok){
+            if (!response.ok) {
                 //setAvgRating(response.avgRating)
                 console.log("Error getting fetch_avg_rating from the server!")
             }
-            else{
+            else {
                 const data = await response.json()
                 setAvgRating(data.avgRating)
             }
         }
-        catch(error){
+        catch (error) {
             console.log("Exception thrown at client side while getting fetch_avg_rating", error)
         }
     }
-    
+
     useEffect(() => {
         if (!called) {
             fetchUserId();
         }
     }, [called]);
 
-    useEffect(() =>{
+    useEffect(() => {
         recipeDataPreprocessing();
         getComments();
         giveCall(true);
     }, [currentUser])
 
-    useEffect(() =>{
+    useEffect(() => {
         getAvgRating()
     }, [userComment])
 
@@ -313,7 +316,7 @@ export const RecipeDetails = () => {
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
-                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails.title}</h2></Navbar.Brand>
+                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break text-wrap">{recipeDetails.title}</h2></Navbar.Brand>
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
@@ -355,7 +358,7 @@ export const RecipeDetails = () => {
                             <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
                             <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
                             <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
-                            <h6><b>Rating: </b>{avgRating === "N/A"? avgRating:avgRating+"/5"}</h6>
+                            <h6><b>Rating: </b>{avgRating === "N/A" ? avgRating : avgRating + "/5"}</h6>
                             <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
