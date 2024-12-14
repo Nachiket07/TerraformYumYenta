@@ -219,15 +219,14 @@ def recipe_suggestions():
 
 @app.route('/api/pagination/ingredients', methods=['GET'])
 def get_recipes_by_ingredients():
-    
     # Get page number and items per page from query parameters
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 10, type=int)  # Default to 10 recipes per page
 
     # Get ingredient names from query parameters
-    ingredient_names = request.args.get('ingredients').split(',')
-
-    if not ingredient_names:
+    ingredient_names = request.args.get('ingredients', '').split(',')
+    print(ingredient_names)
+    if not ingredient_names or ingredient_names == ['']:
         return jsonify({"error": "No ingredients provided"}), 400
 
     try:
@@ -249,26 +248,53 @@ def get_recipes_by_ingredients():
             return jsonify({"error": "No matching ingredients found"}), 404
 
         ingredient_ids = [data[0] for data in ingredients_data]
+        print(ingredient_ids)
 
-        # Step 2: Query to find matching recipes (pagination)
+        # Step 2: Build the query for prioritized recipes
         offset = (page - 1) * per_page
 
-        cursor.execute(sql.SQL("""
-            SELECT recipe_id, title, description, image
+        # Dynamically create placeholders based on number of ingredient IDs
+        placeholders = ', '.join(['%s'] * len(ingredient_ids))
+
+        query = sql.SQL("""
+            SELECT recipe_id, title, description, image, TRUE AS priority
             FROM recipes
-            WHERE ingredients && ARRAY[{}]::numeric[]
+            WHERE ingredients @> ARRAY[{}]::numeric[]
+            UNION ALL
+            SELECT recipe_id, title, description, image, FALSE AS priority
+            FROM recipes
+            WHERE ingredients && ARRAY[{}]::numeric[] AND NOT (ingredients @> ARRAY[{}]::numeric[])
+            ORDER BY priority DESC
             LIMIT %s OFFSET %s
-        """).format(sql.SQL(', ').join(sql.Literal(id) for id in ingredient_ids)), (per_page, offset))
+        """).format(
+            sql.SQL(placeholders),  # For full match
+            sql.SQL(placeholders),  # For partial match
+            sql.SQL(placeholders)   # Exclude full match
+        )
+
+        # Execute the combined query
+        cursor.execute(query, (*ingredient_ids, *ingredient_ids, *ingredient_ids, per_page, offset))
 
         recipes = cursor.fetchall()
 
         # Fetch total count of recipes for pagination info
         cursor.execute(sql.SQL("""
             SELECT COUNT(*)
-            FROM recipes
-            WHERE ingredients && ARRAY[{}]::numeric[]
-        """).format(sql.SQL(', ').join(sql.Literal(id) for id in ingredient_ids)))
-        
+            FROM (
+                SELECT recipe_id
+                FROM recipes
+                WHERE ingredients @> ARRAY[{}]::numeric[]
+                UNION ALL
+                SELECT recipe_id
+                FROM recipes
+                WHERE ingredients && ARRAY[{}]::numeric[] AND NOT (ingredients @> ARRAY[{}]::numeric[])
+            ) AS total_recipes
+        """).format(
+            sql.SQL(placeholders),
+            sql.SQL(placeholders),
+            sql.SQL(placeholders)
+        ), (*ingredient_ids, *ingredient_ids, *ingredient_ids))
+
         total_count = cursor.fetchone()[0]
         total_pages = (total_count + per_page - 1) // per_page
 
@@ -279,20 +305,24 @@ def get_recipes_by_ingredients():
             title = recipe[1]
             description = recipe[2]
             image = recipe[3]
-            
+            priority = recipe[4]
 
             recipe_output = {
                 'recipe_id': recipe_id,
                 'title': title,
                 'description': description,
                 'image': image,
-                'ingredients' : [1,2,3,4,5,6]
+                'priority': priority,  # Indicate if it matches all IDs
             }
             results.append(recipe_output)
 
         # Close cursor and connection
         cursor.close()
         conn.close()
+
+        if not results:
+            return jsonify({"error": "No recipes found for the selected ingredients.",
+                            "hint": "Try fewer or different ingredients."}), 404
 
         return jsonify({
             "recipes": results,
