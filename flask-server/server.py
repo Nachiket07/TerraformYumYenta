@@ -222,7 +222,7 @@ def get_recipes_by_ingredients():
     per_page = request.args.get('per_page', 10, type=int)
     ingredient_names = request.args.get('ingredients', '').split(',')
     current_user = request.args.get('user_id')
-    use_prefs = request.args.get('use_prefs', '0')
+    use_prefs = request.args.get('use_prefs', '0')  # Default to '0' if not provided
 
     if not ingredient_names or ingredient_names == ['']:
         return jsonify({"error": "No ingredients provided"}), 400
@@ -231,29 +231,31 @@ def get_recipes_by_ingredients():
         conn = get_db_connection()
         cursor = conn.cursor()
 
+        # Step 1: Get ingredient IDs
         cursor.execute(sql.SQL("""
             SELECT ingredient_id, name
             FROM ingredients
             WHERE name = ANY(%s)
         """), (ingredient_names,))
-
         ingredients_data = cursor.fetchall()
-
-        cursor.execute(sql.SQL("""
-            SELECT dietary_preferences
-            FROM users
-            WHERE user_id = %s
-        """), (current_user,))
-
-        user_dietary_prefs = cursor.fetchone()
 
         if not ingredients_data:
             return jsonify({"error": "No matching ingredients found"}), 404
 
         ingredient_ids = [data[0] for data in ingredients_data]
-        user_dietary_prefs = user_dietary_prefs[0] if user_dietary_prefs else []
-        user_dietary_prefs = list(user_dietary_prefs)
 
+        # Step 2: Get user dietary preferences if applicable
+        cursor.execute(sql.SQL("""
+            SELECT dietary_preferences
+            FROM users
+            WHERE user_id = %s
+        """), (current_user,))
+        user_dietary_prefs = cursor.fetchone()
+        user_dietary_prefs = user_dietary_prefs[0] if user_dietary_prefs else []
+        if user_dietary_prefs:
+            user_dietary_prefs = list(user_dietary_prefs)
+
+        # Step 3: Build the query for fully and partially matching recipes
         offset = (page - 1) * per_page
         placeholders = ', '.join(['%s'] * len(ingredient_ids))
 
@@ -278,10 +280,14 @@ def get_recipes_by_ingredients():
             LIMIT %s OFFSET %s
         """
 
-        cursor.execute(query, (*ingredient_ids, *dietary_params, *ingredient_ids, *ingredient_ids, *dietary_params, per_page, offset))
-
+        # Execute the query
+        cursor.execute(
+            query,
+            (*ingredient_ids, *dietary_params, *ingredient_ids, *ingredient_ids, *dietary_params, per_page, offset)
+        )
         recipes = cursor.fetchall()
 
+        # Step 4: Fetch total count of recipes for pagination
         count_query = f"""
             SELECT COUNT(*)
             FROM (
@@ -301,6 +307,7 @@ def get_recipes_by_ingredients():
         total_count = cursor.fetchone()[0]
         total_pages = (total_count + per_page - 1) // per_page
 
+        # Step 5: Format results
         results = []
         for recipe in recipes:
             recipe_id = recipe[0]
@@ -308,7 +315,6 @@ def get_recipes_by_ingredients():
             description = recipe[2]
             image = recipe[3]
             priority = recipe[4]
-
             recipe_output = {
                 'recipe_id': recipe_id,
                 'title': title,
