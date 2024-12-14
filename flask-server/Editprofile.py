@@ -53,7 +53,7 @@ def update_user_preferences():
     """
     Update user-specific dietary preferences
     """
-    user_id = session.get("user_id")  # Restored session-based user identification
+    user_id = session.get("user_id")
     data = request.json
     preferences = data.get('preferences', [])
 

@@ -3,20 +3,18 @@ import psycopg2
 from dotenv import load_dotenv
 from urllib.parse import urlparse
 
-load_dotenv()  # Load environment variables from .env file
+load_dotenv()
 
-# Parse DATABASE_URL from .env file
 database_url = os.getenv("DATABASE_URL")
 parsed_url = urlparse(database_url)
 
-# Extract individual components from the URL
-DB_NAME = parsed_url.path[1:]  # Skip the leading '/'
+DB_NAME = parsed_url.path[1:]
 DB_USER = parsed_url.username
 DB_PASSWORD = parsed_url.password
 DB_HOST = parsed_url.hostname
 DB_PORT = parsed_url.port
 
-# Function to connect to the database
+
 def get_db_connection():
     return psycopg2.connect(
         dbname=DB_NAME,
@@ -24,7 +22,7 @@ def get_db_connection():
         password=DB_PASSWORD,
         host=DB_HOST,
         port=DB_PORT,
-        sslmode='require'  # Enable SSL mode as required
+        sslmode='require'
     )
 
 # Helper function to sort by relevance
@@ -32,8 +30,8 @@ def sort_by_relevance(query, items):
     return sorted(
         items,
         key=lambda item: (
-            not item[0].lower().startswith(query.lower()),  # Prioritize items that start with the query
-            item[0].lower().find(query.lower())  # Earlier occurrence of query comes first
+            not item[0].lower().startswith(query.lower()),
+            item[0].lower().find(query.lower())
         )
     )
 
@@ -41,7 +39,7 @@ def sort_by_relevance(query, items):
 def get_ingredient_suggestions(query):
     connection = get_db_connection()
     cursor = connection.cursor()
-    # Only fetch ingredients where approval_status is 'approved'
+    # Only fetch ingredients where approval_status is approved
     cursor.execute(
         "SELECT name FROM ingredients WHERE name ILIKE %s AND approval_status = 'approved';",
         (f"%{query}%",)
