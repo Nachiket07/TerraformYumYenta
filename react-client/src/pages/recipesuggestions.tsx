@@ -6,6 +6,7 @@ import { default as FavButton } from '../components/favButton';
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from "react-router-dom";
 import { getUser } from "../components/UserContext";
+import Pagination from 'react-bootstrap/Pagination';
 
 const RecipeSuggestion: React.FC = () => {
   const [searchType, setSearchType] = useState('ingredient');
@@ -84,10 +85,10 @@ const RecipeSuggestion: React.FC = () => {
   };
 
   // Sends the selected ingredients to fetch recipes
-  const sendIngredients = async () => {
+  const sendIngredients = async (page = currentPage) => {
     try {
       const ingredientsQuery = selectedIngredients.join(',');
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/ingredients?use_prefs=${usePrefs}&user_id=${currentUser.id}&ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/ingredients?use_prefs=${usePrefs}&user_id=${currentUser.id}&ingredients=${encodeURIComponent(ingredientsQuery)}&page=${page}&per_page=10`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch recipes');
@@ -104,6 +105,7 @@ const RecipeSuggestion: React.FC = () => {
       setNoDataMessage('No recipes match your search parameters');
     }
   };
+
 
   // Sends the selected recipe name to fetch recipe details.
   const sendSelectedRecipe = async (recipeName: string) => {
@@ -128,7 +130,7 @@ const RecipeSuggestion: React.FC = () => {
   const loadPage = async (page: number) => {
     setCurrentPage(page);
     if (searchType === 'ingredient') {
-      await sendIngredients();
+      await sendIngredients(page);
     }
   };
 
@@ -231,17 +233,37 @@ const RecipeSuggestion: React.FC = () => {
             </tbody>
           </table>
         )}
-        {showPagination && (
-          <div style={{ marginTop: '20px' }}>
-            <button onClick={() => loadPage(currentPage - 1)} disabled={currentPage === 1}>Prev</button>
-            {getPaginationNumbers().map(page => (
-              <button key={page} onClick={() => loadPage(page)} disabled={page === currentPage} style={{ margin: '0 5px', fontWeight: page === currentPage ? 'bold' : 'normal' }}>
-                {page}
-              </button>
-            ))}
-            <button onClick={() => loadPage(currentPage + 1)} disabled={currentPage === totalPages}>Next</button>
+        {showPagination &&
+
+          <div className="mt-2 d-flex justify-content-center">
+            <Pagination>
+              <Pagination.Prev
+                onClick={() => loadPage(currentPage - 1)}
+                disabled={currentPage === 1}
+              >
+                Prev
+              </Pagination.Prev>
+
+              {getPaginationNumbers().map((page) => (
+                <Pagination.Item
+                  key={page}
+                  active={page === currentPage}
+                  onClick={() => loadPage(page)}
+                >
+                  {page}
+                </Pagination.Item>
+              ))}
+
+              <Pagination.Next
+                onClick={() => loadPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </Pagination.Next>
+            </Pagination>
           </div>
-        )}
+
+        }
       </div>
     </div>
   );
