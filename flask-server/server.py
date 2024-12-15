@@ -631,6 +631,8 @@ def get_recipe_details():
                 if preference:
                     dietary_preferences.append(preference)
 
+            dietary_preferences = ", ".join(dietary_preferences)
+
         response = {
             "title": recipe_title,
             "meal_type": meal_type,
@@ -1004,7 +1006,7 @@ def saved():
             return jsonify({"message": "No saved recipes found"}), 404
 
         # Query to fetch the recipe titles based on the saved_recipe ids
-        cursor.execute('''SELECT recipe_id, title, image, approvalstatus, creation_date
+        cursor.execute('''SELECT recipe_id, title, image, creation_date
                         FROM recipes WHERE recipe_id = ANY(%s);''', (saved_recipe_ids,))
         recipes = cursor.fetchall()
 
@@ -1012,8 +1014,7 @@ def saved():
                     {
                         "title" : recipe[1],
                         "image" : recipe[2],
-                        "approval_status":recipe[3],
-                        "creation_date":recipe[4].strftime("%Y-%m-%d"),
+                        "creation_date":recipe[3].strftime("%Y-%m-%d"),
                         "recipe_id":recipe[0]
                     }
                     for recipe in recipes
