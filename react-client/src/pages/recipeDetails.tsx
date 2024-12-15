@@ -326,7 +326,7 @@ export const RecipeDetails = () => {
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
-                                            <CopyToClipboardButton test2Copy={window.location.href} msg={'Title copied to clipboard'} type={'TITLE'} />
+                                            <CopyToClipboardButton test2Copy={recipeDetails.title} msg={'Title copied to clipboard'} type={'TITLE'} />
                                             <DownloadPDF pdfRef={pdfRef} />
                                             <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)} />
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'URL copied to clipboard'} type={'URL'} />

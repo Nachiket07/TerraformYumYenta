@@ -1,20 +1,14 @@
-// 1. Import Bootstrap's default variables
+$primary: #4D7B63;
+$secondary: #5E9B7A;
+$success: #3D8A5B;
+$info: #D3D1CC;
+$warning: #EDD8D7;
+$danger: #D75754;
+$light: #F5EFE8;
+$dark: #3A5246;
+$body-bg: #F7F2EB;
+$link-color: #65A984;
+$link-hover-color: #A8D1BF;
+$border-color: #D6D4CF;
 
-// 2. Override Bootstrap theme colors for vibrant greens and softer tans
-$primary: #4D7B63; // Vibrant green-gray for primary
-$secondary: #5E9B7A; // Brighter green for secondary elements
-$success: #3D8A5B; // Rich, vibrant green for success
-$info: #D3D1CC; // Soft, desaturated neutral for info
-$warning: #EDD8D7; // Very light pinkish-neutral for warning, toned down
-$danger: #D75754; // Strong, muted red for danger
-$light: #F5EFE8; // Very soft beige for light background
-$dark: #3A5246; // Deep green-gray for dark elements
-
-// 3. Additional complementary colors
-$body-bg: #F7F2EB; // Light, desaturated tan for body background
-$link-color: #65A984; // Brighter green for links to make them stand out
-$link-hover-color: #A8D1BF; // Soft mint green for link hover
-$border-color: #D6D4CF; // Light, desaturated neutral for borders
-
-// 4. Import Bootstrap
 @import "node_modules/bootstrap/scss/bootstrap.scss";
