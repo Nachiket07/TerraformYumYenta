@@ -24,7 +24,6 @@ export const CreateNewRecipe: React.FC = () => {
     const [recipeName, setRecipeName] = useState('');
     const [recipePreferences, setRecipePreferences] = useState<OptionType[]>([]);
     const [recipeImage, setRecipeImage] = useState<File | null>(null);
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [estimatedTime, setEstimatedTime] = useState(0);
     const [servings, setServings] = useState(0);
     const [creatingUser, setCreatingUser] = useState(-1);
@@ -124,14 +123,13 @@ export const CreateNewRecipe: React.FC = () => {
 
     const clearImage = () => {
         setRecipeImage(null);
-        setImageUrl(null);
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
     };
 
     const onFileUpload = async () => {
-        if (!recipeImage) return true;
+        if (!recipeImage) return;
 
         const clientId = "8b17c3300cb637f";
         const auth = "Client-ID " + clientId;
@@ -149,17 +147,16 @@ export const CreateNewRecipe: React.FC = () => {
             });
             const data = await response.json();
             if (data.success) {
-                setImageUrl(data.data.link);
-                return true;
+                return data.data.link;
             } else {
                 console.error("Failed to upload image:", data);
                 alert("Failed to upload image. Please try again.");
-                return false;
+                return;
             }
         } catch (error) {
             console.error("Error uploading image:", error);
             alert("An error occurred during image upload.");
-            return false;
+            return;
         }
     };
 
@@ -167,9 +164,11 @@ export const CreateNewRecipe: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        let uploadImg = null
+
         if (recipeImage) {
-            const uploadStatus = await onFileUpload();
-            if (uploadStatus == false) {
+            uploadImg = await onFileUpload();
+            if (uploadImg == false) {
                 return;
             }
         }
@@ -177,7 +176,7 @@ export const CreateNewRecipe: React.FC = () => {
 
         const recipeData = {
             title: recipeName,
-            image: imageUrl,
+            image: uploadImg,
             estimated_time: estimatedTime,
             description: description,
             instructions: instructions,
