@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import useScreenWidth from "./screenSize";
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
 
 interface FeedbackCard {
   feedback_id: number;
   user_name: string;
-  user_picture: string | null; // Allow null for default handling
+  user_picture: string | null;
   message: string;
   date: string;
   rating: number;
@@ -15,7 +16,6 @@ interface FeedbackProps {
 }
 
 const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
-  // Styles for the container and card elements
   const styles: { [key: string]: React.CSSProperties } = {
     cardContainer: {
       display: "flex",
@@ -37,27 +37,25 @@ const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
     },
   };
 
-  // Number of cards to show per set based on screen width
   const screenWidth = useScreenWidth();
   const cardsPerSet =
     screenWidth < 769 ? 1 : screenWidth < 1000 ? 2 : screenWidth < 1400 ? 3 : 4;
 
   const [currentSetIndex, setCurrentSetIndex] = useState(0);
 
-  // Calculate the cards to display based on the current set index
   const currentCards = feedbackData.slice(
     currentSetIndex * cardsPerSet,
     (currentSetIndex + 1) * cardsPerSet
   );
 
-  // Function to load the next set of cards
+
   const loadNextSet = () => {
     if ((currentSetIndex + 1) * cardsPerSet < feedbackData.length) {
       setCurrentSetIndex((prevIndex) => prevIndex + 1);
     }
   };
 
-  // Function to load the previous set of cards
+
   const loadPreviousSet = () => {
     if (currentSetIndex > 0) {
       setCurrentSetIndex((prevIndex) => prevIndex - 1);
@@ -67,7 +65,6 @@ const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
   return (
     <div>
       <div className="m-2" style={styles.cardContainer}>
-        {/* Previous Button */}
         {currentSetIndex > 0 && (
           <button
             className="border-0 bg-transparent"
@@ -78,11 +75,10 @@ const Feedback: React.FC<FeedbackProps> = ({ feedbackData }) => {
           </button>
         )}
 
-        {/* Feedback Cards */}
         {currentCards.map((card) => (
           <div key={card.feedback_id} style={styles.card}>
             <img
-              src={card.user_picture || "../default-image-path.jpg"} // Handle null
+              src={card.user_picture && card.user_picture != 'data:image/jpeg;base64,None' ? card.user_picture : YumYenta}
               alt="User"
               style={{
                 width: "100px",

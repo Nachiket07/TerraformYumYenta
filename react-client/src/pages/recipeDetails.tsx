@@ -9,8 +9,8 @@ import Favorite from "../components/favButton";
 import { Navbar, Nav } from 'react-bootstrap';
 import { Form, useLocation } from "react-router-dom";
 import { getCurrentUser } from '../components/UserAPIs'
-
-import { getUser } from "../components/UserContext"; // Import the context
+import DefaultFood from "../assets/images/default_food.jpg"
+import YumYenta from "../assets/logos/YumYenta-forkandknife-light.svg"
 import MyPopup from "../components/AdminRejectPopup";
 import RatingWithComment from "../components/Rating";
 
@@ -27,6 +27,9 @@ interface RecipeDetails {
     estimated_time: string;
     created_by: number;
     created_by_username: string;
+    created_by_picture: string;
+    created_by_creation_date: string;
+    created_by_description: string;
     creation_date: string;
     ingredients: Ingredient[];
     approvalstatus: string;
@@ -71,6 +74,9 @@ export const RecipeDetails = () => {
         estimated_time: "",
         created_by: -1,
         created_by_username: "",
+        created_by_picture: YumYenta,
+        created_by_creation_date: "",
+        created_by_description: "",
         creation_date: "",
         ingredients: [],
         approvalstatus: "",
@@ -82,7 +88,9 @@ export const RecipeDetails = () => {
     const [ingredientlist, setIngredientList] = useState<Ingredient[]>([]);
     const [instructionsList, setInstructionsList] = useState<string[]>([]);
     const [instructionsList1, setInstructionsList1] = useState<string>();
-    const { currentUser, setCurrentUser } = getUser();
+    //const { currentUser, setCurrentUser } = getUser();
+    const [currentUser, setCurrentUser] = useState({ id: -1, isadmin: false, username: "" });
+
     const [giveFeedback, setGiveFeedback] = useState(false);
 
     const location = useLocation();
@@ -96,13 +104,13 @@ export const RecipeDetails = () => {
         message: "",
         rating: "0",
         user_id: -1,
-        user_picture: "../src/assets/images/no-image.jpg",
+        user_picture: YumYenta,
         user_name: "Anonymous",
         last_update_date: ""
     });
 
     const getComments = async () => {
-        if (!currentUser || !currentUser.id) return; // Ensure `currentUser` is loaded
+        if (!currentUser || !currentUser.id) return;
 
         try {
             const response = await fetch(
@@ -115,7 +123,7 @@ export const RecipeDetails = () => {
             console.log(data)
             const updatedData = data.map((comment) => ({
                 ...comment,
-                user_picture: comment.user_picture || "../src/assets/images/no-image.jpg",
+                user_picture: comment.user_picture || YumYenta,
             }));
 
             const existingUserComment = updatedData.find(
@@ -127,7 +135,7 @@ export const RecipeDetails = () => {
                 setGiveFeedback(false);
             } else {
                 const response_picture = await fetch(
-                    `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture`,
+                    `${import.meta.env.VITE_BACKEND_URL}/api/getuserpicture?user_id=${currentUser.id}`,
                     { credentials: "include" }
                 );
                 const picture = await response_picture.json();
@@ -153,7 +161,7 @@ export const RecipeDetails = () => {
         }
     };
 
-    const [renderKey, setRenderKey] = useState(0); // Key for forced re-render
+    const [renderKey, setRenderKey] = useState(0);
 
     const handleDeleteFeedback = async () => {
         try {
@@ -175,7 +183,7 @@ export const RecipeDetails = () => {
             console.error("Error deleting feedback:", error);
         }
 
-        // Reset the userComment state
+
         setUserComment((prevComment) => ({
             ...prevComment,
             feedback_id: -1,
@@ -184,10 +192,8 @@ export const RecipeDetails = () => {
             recipe_id: Number(recipeDetails?.recipeid),
         }));
 
-        // Force a re-render by updating the key
         setRenderKey((prevKey) => prevKey + 1);
 
-        // Show "Give Feedback" button
         setGiveFeedback(false);
     };
 
@@ -216,10 +222,9 @@ export const RecipeDetails = () => {
                 const data = await response.json();
                 setUserComment((prevComment) => ({
                     ...prevComment,
-                    //recipe_id: data.recipe_id, // Set the recipe_id from the response
-                    feedback_id: data.feedback_id, // Set the feedback_id from the response
+                    feedback_id: data.feedback_id,
                 }));
-                setGiveFeedback(false); // Hide the "Give Feedback" button
+                setGiveFeedback(false);
                 console.log("Feedback added successfully with updated IDs:", data);
             } else {
                 console.error("Failed to add feedback. Response:", await response.json());
@@ -237,12 +242,20 @@ export const RecipeDetails = () => {
             }
             console.log(getResponse)
             const data: RecipeDetails = await getResponse.json();
-            setRecipeDetails(data);
+            if (recipeDetails.created_by < 0) {
+                setRecipeDetails(data);
+            }
             setIngredientList(data.ingredients);
-            data.instructions.includes("<li>")
-                ? setInstructionsList1(data.instructions)
-                : setInstructionsList(data.instructions.split("\n"));
-
+            // data.instructions.includes("<li>")
+            //     ? setInstructionsList1(data.instructions)
+            //     : setInstructionsList(data.instructions.split("\n"));
+            const numberingRegex = /^[0-9]+[.]?\s*/gm;
+            var ins = data.instructions.replace(numberingRegex, "");
+            const parser = new DOMParser();
+            const parsedDoc = parser.parseFromString(ins, "text/html");
+            parsedDoc.body.children.length > 0
+                ? setInstructionsList1(ins)
+                : setInstructionsList(ins.split("\n"));
             if (currentUser.id > -1) {
                 const setResponse = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/add_recently_viewed`, {
                     method: "POST",
@@ -260,27 +273,60 @@ export const RecipeDetails = () => {
         }
     };
 
+    const fetchUserId = async () => {
+        const userData = await getCurrentUser();
+        setCurrentUser(userData);
+        console.log(userData)
+        console.log(currentUser)
+    };
+
+    const [avgRating, setAvgRating] = useState("N/A")
+    const getAvgRating = async () => {
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/fetch_avg_rating?recipe_id=${recipe_id}`)
+            if (!response.ok) {
+                //setAvgRating(response.avgRating)
+                console.log("Error getting fetch_avg_rating from the server!")
+            }
+            else {
+                const data = await response.json()
+                setAvgRating(data.avgRating)
+            }
+        }
+        catch (error) {
+            console.log("Exception thrown at client side while getting fetch_avg_rating", error)
+        }
+    }
+
     useEffect(() => {
         if (!called) {
-            recipeDataPreprocessing();
-            getComments();
-            // callIsSaved(12, 11)
-            giveCall(true);
+            fetchUserId();
         }
     }, [called]);
+
+    useEffect(() => {
+        recipeDataPreprocessing();
+        getComments();
+        giveCall(true);
+    }, [currentUser])
+
+    useEffect(() => {
+        getAvgRating()
+    }, [userComment])
 
     return (
         <>
             <div className="container">
                 <div ref={pdfRef}>
-                    <div className="row border m-1 p-1">
+                    <div className="row border border-3 border-success rounded m-1 p-1">
                         <div>
                             <Navbar expand="lg" className="bg-light m-0 p-0">
                                 <Container>
-                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break">{recipeDetails.title}</h2></Navbar.Brand>
+                                    <Navbar.Brand className="col-lg-10 text-break"><h2 className="text-break text-wrap">{recipeDetails.title}</h2></Navbar.Brand>
                                     <Navbar.Toggle aria-controls="navbarResponsive" />
                                     <Navbar.Collapse className="col-1" id="navbarResponsive">
                                         <Nav>
+                                            <CopyToClipboardButton test2Copy={recipeDetails.title} msg={'Title copied to clipboard'} type={'TITLE'} />
                                             <DownloadPDF pdfRef={pdfRef} />
                                             <Favorite user_id={currentUser.id} recipe_id={Number(recipeDetails?.recipeid)} />
                                             <CopyToClipboardButton test2Copy={window.location.href} msg={'URL copied to clipboard'} type={'URL'} />
@@ -290,20 +336,20 @@ export const RecipeDetails = () => {
                             </Navbar>
                         </div>
                     </div>
-                    <div className="row justify-content-evenly m-2 p-2">
-                        <div className="col-6 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
+                    <div className="row justify-content-center m-2 p-2">
+                        <div className="col-lg-6 col-12 rounded justify-content-center" style={{ backgroundColor: 'transparent' }}>
                             <div className='row' style={{ aspectRatio: '2 / 1', width: '100%' }}>
-                                <img src={recipeDetails?.image} alt="Recipe" className="rounded" style={imgstyle} />
+                                <img src={recipeDetails?.image || DefaultFood} alt="Recipe" className="rounded" style={imgstyle} />
                             </div>
                         </div>
-                        <div className="col-6 p-3 shadow rounded">
+                        <div className="col-lg-6 col-12 m-lg-0 mt-2 p-3 shadow rounded">
                             <h4>About the recipe:</h4>
                             <div dangerouslySetInnerHTML={{ __html: recipeDetails?.description ?? "" }} />
                         </div>
                     </div>
-                    <div className="row border m-1 p-1 justify-content-start">
-                        <div className="col-lg-9 col-12 mx-auto">
-                            <div className="border m-1 p-1">
+                    <div className="row m-1 p-1 justify-content-evenly">
+                        <div className="col-lg-6 col-12 border border-3 border-success rounded">
+                            <div className="m-1 p-1">
                                 <h4>Ingredients:</h4>
                                 <ul>
                                     {ingredientlist.map((item, index) => (
@@ -314,19 +360,19 @@ export const RecipeDetails = () => {
                                 </ul>
                             </div>
                         </div>
-                        <div className="col-3 shadow p-3 rounded">
+                        <div className="col-lg-3 col-6 shadow m-lg-0 mt-2 p-3 rounded">
                             <h6 className="text-break"><b>Meal Type: </b><br />{recipeDetails.meal_type}</h6>
                             <h6><b>Dietary Information: </b>{recipeDetails.dietary_preferences}</h6>
                             <h6><b>Estimated Time: </b>{recipeDetails.estimated_time}</h6>
-                            <h6><b>Rating: </b>5/5</h6>
+                            <h6><b>Rating: </b>{avgRating === "N/A" ? avgRating : avgRating + "/5"}</h6>
                             <h6><b>Created By: </b>{recipeDetails?.created_by_username || "YumYenta"}</h6>
                             <h6><b>Created Date: </b>{recipeDetails?.creation_date}</h6>
                         </div>
-                        <div className="col-3 border-0 mx-auto d-none d-lg-inline">
-                            <ProfileInfo creatorId={recipeDetails.created_by} />
+                        <div className="col-lg-3 col-6 rounded m-lg-0 mt-2 d-flex">
+                            <ProfileInfo creatorId={recipeDetails.created_by} creatorUsername={recipeDetails.created_by_username} creatorPic={recipeDetails.created_by_picture} creatorDescription={recipeDetails.created_by_description} creatorActiveSince={recipeDetails.created_by_creation_date} />
                         </div>
                     </div>
-                    <div className="row border m-1 p-1 justify-content-evenly">
+                    <div className="row border border-3 border-dark rounded m-1 p-1 justify-content-evenly">
                         <div>
                             <h4>Instructions:</h4>
                             <div dangerouslySetInnerHTML={{ __html: instructionsList1 ?? "" }} />
@@ -339,7 +385,7 @@ export const RecipeDetails = () => {
                     </div>
                 </div>
                 {currentUser?.id > 0 && recipeDetails?.approvalstatus === "approved" && (
-                    <div className="row border m-1 p-1 justify-content-evenly">
+                    <div className="row border border-3 border-success rounded m-1 p-1 justify-content-evenly">
                         <div className="border-0 mx-auto">
                             <h4>Feedback</h4>
                             <div key={renderKey}>

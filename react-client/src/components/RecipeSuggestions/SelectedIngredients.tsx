@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface SelectedIngredientsProps {
-  ingredients: string[]; // Only passing names
+  ingredients: string[];
   onRemoveIngredient: (name: string) => void;
 }
 

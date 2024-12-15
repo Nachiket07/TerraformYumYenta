@@ -1,76 +1,63 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import ToggleButtons from '../components/RecipeSuggestions/ToggleButtons';
 import InputWithSuggestions from '../components/RecipeSuggestions/InputWithSuggestions';
 import SelectedIngredients from '../components/RecipeSuggestions/SelectedIngredients';
-import { Suggestion } from '../components/RecipeSuggestions/types';
 import { default as FavButton } from '../components/favButton';
 import { useNavigate } from 'react-router-dom';
 import { useLocation } from "react-router-dom";
-
+import { getUser } from "../components/UserContext";
+import Pagination from 'react-bootstrap/Pagination';
 
 const RecipeSuggestion: React.FC = () => {
   const [searchType, setSearchType] = useState('ingredient');
   const [selectedIngredients, setSelectedIngredients] = useState<string[]>([]);
   const [suggestEnabled, setSuggestEnabled] = useState(false);
-  const [recipeNameSuggestions, setRecipeNameSuggestions] = useState<Suggestion[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [noSuggestions, setNoSuggestions] = useState(false);
   const [ingredientSearchResults, setIngredientSearchResults] = useState<any[]>([]);
-  const [nameSearchResults, setNameSearchResults] = useState<any | null>(null); // For single recipe result
   const [recipes, setRecipes] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [showPagination, setShowPagination] = useState(false);
-  const [noDataMessage, setNoDataMessage] = useState(''); // To display when no data is returned
+  const [noDataMessage, setNoDataMessage] = useState('');
+  const [usePrefs, setUsePrefs] = useState(1);
 
-  const navigate = useNavigate(); // useNavigate for programmatic navigation
-
-  const useApiForIngredients = true;
-  const useApiForRecipes = true;
-
+  const navigate = useNavigate();
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const user_id = searchParams.get("user_id") || "";
+  const { currentUser } = getUser();
 
+  // Fetches ingredient suggestions based on user input
   const fetchIngredientSuggestions = async (input: string): Promise<string[]> => {
-    if (useApiForIngredients) {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/ingredients?query=${input}`);
-      const data = await response.json();
-      return data || [];
-    } else {
-      const mockData = ['Tomato', 'Onion', 'Garlic', 'Carrot', 'Pepper'];
-      return mockData.filter(item => item.toLowerCase().includes(input.toLowerCase()));
-    }
+    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/ingredients?query=${input}`);
+    const data = await response.json();
+    return data || [];
   };
 
+  // Fetches recipe name suggestions based on user input
   const fetchRecipeNameSuggestions = async (input: string): Promise<string[]> => {
-    if (useApiForRecipes) {
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/recipes?query=${input}`);
-      const data = await response.json();
-      return data || [];
-    } else {
-      const mockRecipes = ['Spaghetti Bolognese', 'Chicken Curry', 'Vegetable Stir Fry'];
-      return mockRecipes.filter(recipe => recipe.toLowerCase().includes(input.toLowerCase()));
-    }
+    const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/recipes?query=${input}`);
+    const data = await response.json();
+    return data || [];
   };
 
+  // Handles toggling between ingredient search and recipe name search
   const handleToggle = (type: string) => {
     setSearchType(type);
-    setRecipeNameSuggestions([]);
     setInputValue('');
     setNoSuggestions(false);
     setSuggestEnabled(selectedIngredients.length > 0);
-
     if (type === 'ingredient') {
-      setRecipes(ingredientSearchResults); // Restore ingredient search results
-      setShowPagination(true); // Show pagination for ingredient search
+      setRecipes(ingredientSearchResults);
+      setShowPagination(true);
     } else {
-      setRecipes([]); // Clear ingredient search results
-      setShowPagination(false); // Hide pagination for name search
-      if (nameSearchResults) setRecipes([nameSearchResults]); // Show name search result if it exists
+      setRecipes([]);
+      setShowPagination(false);
     }
   };
 
+  // Adds an ingredient to the selected list
   const handleIngredientSelect = (ingredient: string) => {
     if (!selectedIngredients.includes(ingredient)) {
       setSelectedIngredients([...selectedIngredients, ingredient]);
@@ -78,12 +65,14 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
+  // Removes an ingredient from the selected list
   const handleRemoveIngredient = (ingredient: string) => {
     const updatedIngredients = selectedIngredients.filter(item => item !== ingredient);
     setSelectedIngredients(updatedIngredients);
     setSuggestEnabled(updatedIngredients.length > 0);
   };
 
+  // Handles input changes and fetches suggestions based on the search type
   const handleInputChange = async (input: string) => {
     setInputValue(input);
     if (searchType === 'ingredient') {
@@ -91,15 +80,15 @@ const RecipeSuggestion: React.FC = () => {
       setNoSuggestions(suggestions.length === 0);
     } else {
       const suggestions = await fetchRecipeNameSuggestions(input);
-      setRecipeNameSuggestions(suggestions);
       setNoSuggestions(suggestions.length === 0);
     }
   };
 
-  const sendIngredients = async () => {
+  // Sends the selected ingredients to fetch recipes
+  const sendIngredients = async (page = currentPage) => {
     try {
       const ingredientsQuery = selectedIngredients.join(',');
-      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/ingredients?ingredients=${encodeURIComponent(ingredientsQuery)}&page=${currentPage}&per_page=10`);
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/ingredients?use_prefs=${usePrefs}&user_id=${currentUser.id}&ingredients=${encodeURIComponent(ingredientsQuery)}&page=${page}&per_page=10`);
 
       if (!response.ok) {
         throw new Error('Failed to fetch recipes');
@@ -107,16 +96,18 @@ const RecipeSuggestion: React.FC = () => {
 
       const data = await response.json();
       setRecipes(data.recipes);
-      setIngredientSearchResults(data.recipes); // Store ingredient search results
+      setIngredientSearchResults(data.recipes);
       setTotalPages(data.total_pages);
-      setShowPagination(true); // Show pagination only after "Suggest" is clicked
+      setShowPagination(true);
       setNoDataMessage(data.recipes.length === 0 ? 'No recipes found for the selected ingredients.' : '');
     } catch (error) {
       console.error('Error:', error);
-      setNoDataMessage('An error occurred while fetching recipes.');
+      setNoDataMessage('No recipes match your search parameters');
     }
   };
 
+
+  // Sends the selected recipe name to fetch recipe details.
   const sendSelectedRecipe = async (recipeName: string) => {
     try {
       const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/pagination/recipe?recipes=${encodeURIComponent(recipeName)}`);
@@ -126,9 +117,8 @@ const RecipeSuggestion: React.FC = () => {
       }
 
       const data = await response.json();
-      setRecipes([data.recipes[0]]); // Display single recipe in table format
-      setNameSearchResults(data.recipes[0]); // Store result for Name Search
-      setShowPagination(false); // Hide pagination for single recipe result
+      setRecipes([data.recipes[0]]);
+      setShowPagination(false);
       setNoDataMessage(data.recipes.length === 0 ? 'No recipe found for the selected name.' : '');
     } catch (error) {
       console.error('Error:', error);
@@ -136,13 +126,15 @@ const RecipeSuggestion: React.FC = () => {
     }
   };
 
+  // Loads recipes for the specified page.
   const loadPage = async (page: number) => {
     setCurrentPage(page);
     if (searchType === 'ingredient') {
-      await sendIngredients();
+      await sendIngredients(page);
     }
   };
 
+  // Generates pagination numbers for navigation.
   const getPaginationNumbers = () => {
     const pages = [];
     const start = Math.max(currentPage - 1, 1);
@@ -157,9 +149,7 @@ const RecipeSuggestion: React.FC = () => {
   return (
     <div style={{ textAlign: 'center', padding: '20px' }}>
       <h1 style={{ marginBottom: '20px' }}>Search Recipe</h1>
-
       <ToggleButtons onToggle={handleToggle} activeType={searchType} />
-
       <div style={{ marginTop: '20px', maxWidth: '600px', marginLeft: 'auto', marginRight: 'auto' }}>
         {searchType === 'ingredient' ? (
           <>
@@ -167,17 +157,24 @@ const RecipeSuggestion: React.FC = () => {
               placeholder="Enter ingredient"
               fetchSuggestions={fetchIngredientSuggestions}
               onSelectSuggestion={handleIngredientSelect}
-              style={{
-                width: '100%',
-                borderColor: noSuggestions ? 'red' : 'initial',
-              }}
+              style={{ width: '100%', borderColor: noSuggestions ? 'red' : 'initial' }}
               inputValue={inputValue}
               onInputChange={handleInputChange}
             />
-            {noSuggestions && (
-              <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>
-            )}
+            {noSuggestions && <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>}
             <SelectedIngredients ingredients={selectedIngredients} onRemoveIngredient={handleRemoveIngredient} />
+            <div className="form-check" style={{ textAlign: 'left', marginTop: '10px' }}>
+              <input
+                className="form-check-input"
+                type="checkbox"
+                id="usePrefsCheckbox"
+                checked={usePrefs === 1}
+                onChange={() => setUsePrefs(usePrefs === 1 ? 0 : 1)}
+              />
+              <label className="form-check-label" htmlFor="usePrefsCheckbox">
+                Use Dietary Preferences
+              </label>
+            </div>
             <button
               onClick={() => loadPage(1)}
               disabled={!suggestEnabled}
@@ -189,9 +186,6 @@ const RecipeSuggestion: React.FC = () => {
                 border: 'none',
                 borderRadius: '4px',
                 cursor: suggestEnabled ? 'pointer' : 'not-allowed',
-                display: 'block',
-                marginLeft: 'auto',
-                marginRight: '0',
               }}
             >
               Suggest
@@ -202,87 +196,74 @@ const RecipeSuggestion: React.FC = () => {
             <InputWithSuggestions
               placeholder="Enter recipe name"
               fetchSuggestions={fetchRecipeNameSuggestions}
-              onSelectSuggestion={(recipe) => {
-                sendSelectedRecipe(recipe);
-              }}
-              style={{
-                width: '100%',
-                borderColor: noSuggestions ? 'red' : 'initial',
-              }}
+              onSelectSuggestion={(recipe) => sendSelectedRecipe(recipe)}
+              style={{ width: '100%', borderColor: noSuggestions ? 'red' : 'initial' }}
               inputValue={inputValue}
               onInputChange={handleInputChange}
             />
-            {noSuggestions && (
-              <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>
-            )}
+            {noSuggestions && <div style={{ color: 'red', marginTop: '10px' }}>No suggestions found</div>}
           </>
         )}
-
-        {/* No Data Message */}
-        {noDataMessage && (
-          <div style={{ color: 'red', marginTop: '20px' }}>{noDataMessage}</div>
-        )}
-
-
-
-        {/* Recipe Table Display */}
+        {noDataMessage && <div style={{ color: 'red', marginTop: '20px' }}>{noDataMessage}</div>}
         {recipes.length > 0 && (
-          <table style={{
-            width: '100%',
-            marginTop: '20px',
-            borderCollapse: 'collapse',
-            border: '2px solid black'
-          }}>
+          <table style={{ width: '100%', marginTop: '20px', borderCollapse: 'collapse', border: '2px solid black' }}>
             <thead>
               <tr>
-                <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Title</th>
-                <th style={{ borderBottom: '2px solid #ccc', padding: '10px', borderRight: '2px solid black' }}>Image</th>
+                <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Title</th>
+                <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Image</th>
                 <th style={{ borderBottom: '2px solid #ccc', padding: '10px' }}>Like</th>
               </tr>
             </thead>
             <tbody>
               {recipes.map((recipe, index) => (
-                <tr key={index} style={{ borderBottom: '1px solid #ccc' }}>
-                  <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+                <tr key={index}>
+                  <td style={{ padding: '10px' }}>
                     <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.recipe_id)}`)} style={{ textDecoration: 'none', color: 'inherit' }}>
                       {recipe.title}
                     </a>
                   </td>
-                  <td style={{ padding: '10px', borderRight: '2px solid black' }}>
+                  <td style={{ padding: '10px' }}>
                     <img src={recipe.image} alt={recipe.title} style={{ maxWidth: '100px', maxHeight: '100px' }} />
                   </td>
                   <td style={{ padding: '10px' }}>
-                    <FavButton />
+                    <FavButton user_id={currentUser.id} recipe_id={Number(recipe.recipe_id)} />
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        {showPagination &&
 
-
-
-        {/* Pagination Controls */}
-        {showPagination && (
-          <div style={{ marginTop: '20px' }}>
-            <button onClick={() => loadPage(currentPage - 1)} disabled={currentPage === 1}>
-              Prev
-            </button>
-            {getPaginationNumbers().map(page => (
-              <button
-                key={page}
-                onClick={() => loadPage(page)}
-                disabled={page === currentPage}
-                style={{ margin: '0 5px', fontWeight: page === currentPage ? 'bold' : 'normal' }}
+          <div className="mt-2 d-flex justify-content-center">
+            <Pagination>
+              <Pagination.Prev
+                onClick={() => loadPage(currentPage - 1)}
+                disabled={currentPage === 1}
               >
-                {page}
-              </button>
-            ))}
-            <button onClick={() => loadPage(currentPage + 1)} disabled={currentPage === totalPages}>
-              Next
-            </button>
+                Prev
+              </Pagination.Prev>
+
+              {getPaginationNumbers().map((page) => (
+                <Pagination.Item
+                  key={page}
+                  active={page === currentPage}
+                  onClick={() => loadPage(page)}
+                >
+                  {page}
+                </Pagination.Item>
+              ))}
+
+              <Pagination.Next
+                onClick={() => loadPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+              >
+                Next
+              </Pagination.Next>
+            </Pagination>
           </div>
-        )}
+
+        }
       </div>
     </div>
   );

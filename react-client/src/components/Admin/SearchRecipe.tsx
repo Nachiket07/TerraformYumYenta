@@ -1,13 +1,15 @@
 import React, { useState } from "react";
+import { useNavigate } from 'react-router-dom';
 
 interface Recipe {
     id: string;
     name: string;
-    approvalDate?: string; // Optional for approval date
-    rejectionDate?: string; // Optional for rejection date
+    approvalDate?: string;
+    rejectionDate?: string;
 }
 
 const SearchRecipes = () => {
+    const navigate = useNavigate(); 
     const [searchType, setSearchType] = useState<string>("id");
     const [searchInput, setSearchInput] = useState<string>("");
     const [startDate, setStartDate] = useState<string>("");
@@ -18,28 +20,26 @@ const SearchRecipes = () => {
     const [searchTriggered, setSearchTriggered] = useState(false);
 
     // Boolean to toggle between server search and dummy data
-    const useServerSearch = false;
+    const useServerSearch = true;
 
-    // Items per page for pagination
     const itemsPerPage = 10;
 
-    // Dummy data for search
     const dummySearchData: Recipe[] = Array.from({ length: 25 }, (_, i) => ({
         id: `R-${String(i + 1).padStart(3, "0")}`,
         name: `Recipe ${i + 1}`,
-        approvalDate: `2024-11-${String((i % 30) + 1).padStart(2, "0")}`, // Dummy approval dates
-        rejectionDate: `2024-10-${String((i % 30) + 1).padStart(2, "0")}`, // Dummy rejection dates
+        approvalDate: `2024-11-${String((i % 30) + 1).padStart(2, "0")}`, 
+        rejectionDate: `2024-10-${String((i % 30) + 1).padStart(2, "0")}`, 
     }));
 
-    // Reset search fields and results when dropdown changes
+
     const handleSearchTypeChange = (newSearchType: string) => {
         setSearchType(newSearchType);
-        setSearchInput(""); // Clear ID input
-        setStartDate(""); // Clear start date
-        setEndDate(""); // Clear end date
-        setSearchResults([]); // Reset results
-        setCurrentPage(1); // Reset pagination
-        setSearchTriggered(false); // Reset search triggered state
+        setSearchInput(""); 
+        setStartDate(""); 
+        setEndDate(""); 
+        setSearchResults([]); 
+        setCurrentPage(1); 
+        setSearchTriggered(false); 
     };
 
     const fetchPaginatedResults = () => {
@@ -51,27 +51,27 @@ const SearchRecipes = () => {
         const start = new Date(startDate);
         const end = new Date(endDate);
         return dummySearchData.filter((recipe) => {
-            const date = new Date(recipe[dateKey]!); // Get the approval or rejection date
+            const date = new Date(recipe[dateKey]!); 
             return date >= start && date <= end;
         });
     };
 
     const handleSearch = async () => {
         setLoading(true);
-        setSearchTriggered(true); // Mark that a search has been triggered
+        setSearchTriggered(true); 
         try {
             if (useServerSearch) {
-                // Fetch data from server based on search type
+                
                 let query = "";
                 if (searchType === "id") {
                     query = `id=${searchInput}`;
                 } else if (searchType === "approval_date") {
-                    query = `startDate=${startDate}&endDate=${endDate}&type=approval`;
+                    query = `startDate=${startDate}&endDate=${endDate}&type=approved`;
                 } else if (searchType === "rejected_date") {
                     query = `startDate=${startDate}&endDate=${endDate}&type=rejected`;
                 }
 
-                const response = await fetch(`/api/search-recipes?${query}`);
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/admin/searching?${query}`);
                 if (!response.ok) throw new Error("Failed to search recipes");
                 const data = await response.json();
                 setSearchResults(data);
@@ -113,7 +113,7 @@ const SearchRecipes = () => {
                 <select
                     id="searchType"
                     value={searchType}
-                    onChange={(e) => handleSearchTypeChange(e.target.value)} // Handle dropdown change
+                    onChange={(e) => handleSearchTypeChange(e.target.value)} 
                     style={{ marginLeft: "10px" }}
                 >
                     <option value="id">ID</option>
@@ -187,7 +187,9 @@ const SearchRecipes = () => {
                         {paginatedResults.map((recipe) => (
                             <tr key={recipe.id}>
                                 <td style={{ border: "1px solid black", padding: "8px" }}>
-                                    <a href={`/recipe-details?title=${recipe.name}`}>{recipe.id}</a>
+                                <a onClick={() => navigate(`/rd?recipe_id=${encodeURIComponent(recipe.id)}`)} style={{ textDecoration: "underline", color: "green", cursor: "pointer" }}>
+                                    {recipe.id}
+                                </a>
                                 </td>
                                 <td style={{ border: "1px solid black", padding: "8px" }}>
                                     {recipe.name}

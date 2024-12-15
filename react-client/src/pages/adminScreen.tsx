@@ -1,46 +1,34 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import PendingRequests from "../components/Admin/PendingRequests";
 import SearchRecipes from "../components/Admin/SearchRecipe";
 
 const AdminScreen = () => {
     return (
-        <div style={{ padding: "20px" }}>
-            {/* Header */}
-            <h2 style={{ textAlign: "center", marginBottom: "30px", color: "#2f4f4f" }}>
+        <div className="container py-4">
+            <h2 className="text-center mb-4" style={{ color: "#2f4f4f" }}>
                 Admin Approval Panel
             </h2>
-
-            {/* Horizontal Separation */}
-            <hr style={{ border: "1px solid #ccc", marginBottom: "20px" }} />
-
-            {/* Main Content */}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "20px 10px" }}>
-                {/* Left-hand side: Pending Requests */}
-                <div
-                    style={{
-                        flex: 1,
-                        marginRight: "20px",
-                        border: "1px solid #ddd",
-                        borderRadius: "8px",
-                        padding: "20px",
-                        boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                    }}
-                >
-                    <PendingRequests />
+            <hr className="mb-4" style={{ borderColor: "#ccc" }} />
+            <div className="row">
+                <div className="col-12 col-md-6 mb-4">
+                    <div
+                        className="border rounded p-3 shadow-sm"
+                        style={{
+                            borderColor: "#ddd",
+                        }}
+                    >
+                        <PendingRequests />
+                    </div>
                 </div>
-
-                {/* Right-hand side: Search */}
-                <div
-                    style={{
-                        flex: 1,
-                        marginLeft: "20px",
-                        border: "1px solid #ddd",
-                        borderRadius: "8px",
-                        padding: "20px",
-                        boxShadow: "0 4px 6px rgba(0, 0, 0, 0.1)",
-                    }}
-                >
-                    <SearchRecipes />
+                <div className="col-12 col-md-6">
+                    <div
+                        className="border rounded p-3 shadow-sm"
+                        style={{
+                            borderColor: "#ddd",
+                        }}
+                    >
+                        <SearchRecipes />
+                    </div>
                 </div>
             </div>
         </div>

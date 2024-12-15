@@ -62,7 +62,7 @@ def forgotPassword():
     return jsonify(userEmail)
 
 
-# Route to handle upating a users password
+# Handles upating a users password
 @forgot_password.route('/api/updatepassword', methods=['POST'])
 def update_password():
     from server import bcrypt
