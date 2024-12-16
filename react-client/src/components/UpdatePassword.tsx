@@ -20,11 +20,6 @@ const UpdatePassword: React.FC = () => {
             return;
         }
 
-        if (newPassword === currentPassword) {
-            setError("New password cannot match current password.");
-            return;
-        }
-
         try {
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/updatepassword`, {
                 method: "POST",
@@ -33,14 +28,12 @@ const UpdatePassword: React.FC = () => {
                 },
                 body: JSON.stringify({
                     userId: userId,
-                    currentPassword: currentPassword,
                     newPassword: newPassword,
                 }),
             });
 
             if (response.ok) {
                 setMessage("Password updated successfully.");
-                setCurrentPassword("");
                 setNewPassword("");
                 setConfirmPassword("");
             } else {
@@ -60,19 +53,6 @@ const UpdatePassword: React.FC = () => {
                     {message && <div className="alert alert-success">{message}</div>}
                     {error && <div className="alert alert-danger">{error}</div>}
                     <form onSubmit={handleSubmit}>
-                        <div className="mb-3">
-                            <label htmlFor="currentPassword" className="form-label">
-                                Current Password
-                            </label>
-                            <input
-                                type="password"
-                                id="currentPassword"
-                                className="form-control bg-white"
-                                value={currentPassword}
-                                onChange={(e) => setCurrentPassword(e.target.value)}
-                                required
-                            />
-                        </div>
 
                         <div className="mb-2">
                             <label htmlFor="newPassword" className="form-label">
