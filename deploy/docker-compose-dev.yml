@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: yumyenta_postgres
+
+    environment:
+      POSTGRES_USER: yumyenta
+      POSTGRES_PASSWORD: yumyenta_password
+      POSTGRES_DB: yumyenta_db
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+
+  redis:
+    image: redis:7
+    container_name: yumyenta_redis
+
+
+  flask:
+    build: ../backend
+    container_name: yumyenta_flask
+
+    depends_on:
+      - postgres
+      - redis
+
+    env_file:
+      - ../backend/env/.env
+
+    environment:
+      DATABASE_URL: postgresql://yumyenta:yumyenta_password@postgres:5432/yumyenta_db
+      REDIS_URL: redis://redis:6379
+
+    ports:
+      - "8080:8080"
+
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL}
+
+    container_name: yumyenta_frontend
+
+    env_file:
+      - ../frontend/env/.env
+
+    depends_on:
+      - flask
+
+    ports:
+      - "3000:80"
+
+
+volumes:
+  postgres_data:
